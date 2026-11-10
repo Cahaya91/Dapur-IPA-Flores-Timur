@@ -1,0 +1,1191 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Suhu, Kalor, dan Pemuaian - IPA Kelas VII</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #fffbeb; color: #1f2937; }
+        
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #fef3c7; }
+        ::-webkit-scrollbar-thumb { background: #fbbf24; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #f59e0b; }
+
+        .fade-in { animation: fadeIn 0.4s ease-in-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        
+        .heat-wave { animation: heatWave 2s infinite alternate; }
+        @keyframes heatWave { 0% { transform: scale(1); opacity: 0.8; } 100% { transform: scale(1.05); opacity: 1; text-shadow: 0 0 10px #ef4444; } }
+
+        .cold-shiver { animation: coldShiver 0.5s infinite; }
+        @keyframes coldShiver { 0% { transform: translateX(0); } 25% { transform: translateX(2px); } 50% { transform: translateX(-2px); } 75% { transform: translateX(1px); } 100% { transform: translateX(0); } }
+
+        /* Animation for Expansion */
+        .bar-expand { transition: width 1s ease-in-out; }
+    </style>
+</head>
+<body class="flex flex-col min-h-screen">
+
+    <!-- Navbar -->
+    <nav class="bg-gradient-to-r from-orange-500 to-red-500 text-white shadow-md sticky top-0 z-50">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex items-center cursor-pointer" onclick="navigate('home')">
+                    <span class="text-xl font-extrabold tracking-wider">🌡️ SUHU & KALOR</span>
+                </div>
+                <div class="hidden md:block">
+                    <div class="ml-10 flex items-baseline space-x-2">
+                        <button onclick="navigate('home')" class="hover:bg-white hover:text-orange-600 px-3 py-2 rounded-md font-semibold transition">Beranda</button>
+                        <button onclick="navigate('menu')" class="hover:bg-white hover:text-orange-600 px-3 py-2 rounded-md font-semibold transition">Materi</button>
+                        <button onclick="navigate('assessment')" class="hover:bg-white hover:text-orange-600 px-3 py-2 rounded-md font-semibold transition">Asesmen</button>
+                        <button onclick="navigate('reflection')" class="hover:bg-white hover:text-orange-600 px-3 py-2 rounded-md font-semibold transition">Refleksi</button>
+                    </div>
+                </div>
+                <!-- Mobile menu button -->
+                <div class="-mr-2 flex md:hidden">
+                    <button onclick="toggleMobileMenu()" class="inline-flex items-center justify-center p-2 rounded-md text-white hover:bg-orange-600 focus:outline-none">
+                        <svg class="h-6 w-6" stroke="currentColor" fill="none" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <!-- Mobile Menu -->
+        <div class="md:hidden hidden bg-orange-600" id="mobile-menu">
+            <div class="px-2 pt-2 pb-3 space-y-1 sm:px-3">
+                <button onclick="navigate('home'); toggleMobileMenu();" class="block hover:bg-orange-500 px-3 py-2 rounded-md font-medium w-full text-left">Beranda</button>
+                <button onclick="navigate('menu'); toggleMobileMenu();" class="block hover:bg-orange-500 px-3 py-2 rounded-md font-medium w-full text-left">Materi</button>
+                <button onclick="navigate('assessment'); toggleMobileMenu();" class="block hover:bg-orange-500 px-3 py-2 rounded-md font-medium w-full text-left">Asesmen</button>
+                <button onclick="navigate('reflection'); toggleMobileMenu();" class="block hover:bg-orange-500 px-3 py-2 rounded-md font-medium w-full text-left">Refleksi</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content Area -->
+    <main id="app-content" class="flex-grow w-full max-w-5xl mx-auto p-4 sm:p-6 lg:p-8">
+        <!-- Content will be injected here via JavaScript -->
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-white text-center py-4 mt-auto">
+        <p class="text-sm">© 2026 Petualangan Suhu, Kalor, dan Pemuaian | IPA Kelas VII<br>SMPN SATAP WULUBLOLONG - Penyusun: Nurbaiti | Kurikulum Merdeka</p>
+    </footer>
+
+    <!-- JavaScript Application Logic -->
+    <script>
+        // --- DATA CONTENT ---
+        const modulesData = [
+            {
+                id: 1,
+                title: "1. Mengenal Suhu",
+                icon: "🌡️",
+                content: `
+                    <div class="space-y-5 text-gray-800">
+                        <h2 class="text-2xl font-bold text-orange-600">1.1 Apa itu Suhu?</h2>
+                        <p>Pernahkah kamu memegang gelas berisi es teh, lalu menyentuh cangkir berisi teh panas? Kamu pasti merasakan perbedaan tingkat "panas" atau "dingin" dari kedua benda tersebut. Tingkat panas atau dinginnya suatu benda inilah yang disebut dengan <strong>Suhu</strong>.</p>
+                        
+                        <div class="bg-orange-50 p-4 rounded-lg border-l-4 border-orange-500">
+                            <strong>Secara ilmiah:</strong> Suhu adalah besaran yang menyatakan derajat (tingkat) panas atau dinginnya suatu benda. Suhu berkaitan erat dengan energi kinetik (gerakan) partikel zat. Semakin cepat partikel bergerak, semakin tinggi suhunya.
+                        </div>
+
+                        <p><strong>Mengapa kulit kita bukan pengukur suhu yang baik?</strong><br>
+                        Kulit kita memang bisa merasakan panas atau dingin, namun perasaan ini <em>relatif</em>. Jika tangan kananmu dicelupkan ke air es, dan tangan kirimu ke air hangat, lalu keduanya dimasukkan ke air biasa secara bersamaan, tangan kananmu akan merasa air itu hangat, sedangkan tangan kirimu merasa air itu dingin. Oleh karena itu, kita butuh alat ukur yang pasti.</p>
+
+                        <h2 class="text-2xl font-bold text-orange-600 mt-6">1.2 Alat Ukur Suhu: Termometer</h2>
+                        <p>Alat yang digunakan untuk mengukur suhu secara akurat disebut <strong>Termometer</strong> (dari bahasa Yunani: <em>thermos</em> = panas, dan <em>meter</em> = mengukur).</p>
+                        
+                        <h3 class="font-semibold text-lg">Jenis-jenis Termometer:</h3>
+                        <ul class="list-disc ml-6 space-y-2">
+                            <li><strong>Termometer Klinis (Badan):</strong> Digunakan untuk mengukur suhu tubuh manusia (skala 35°C - 42°C).</li>
+                            <li><strong>Termometer Laboratorium:</strong> Biasanya berisi cairan raksa atau alkohol, skalanya luas (misal -10°C hingga 110°C).</li>
+                            <li><strong>Termometer Digital:</strong> Menggunakan sensor elektronik untuk menampilkan angka suhu secara langsung.</li>
+                            <li><strong>Termometer Inframerah (Thermo Gun):</strong> Mengukur suhu tanpa menyentuh benda, mendeteksi radiasi panas.</li>
+                            <li><strong>Termometer Ruangan:</strong> Dipasang di dinding untuk mengukur suhu udara di kamar/ruangan.</li>
+                        </ul>
+
+                        <h2 class="text-2xl font-bold text-orange-600 mt-6">1.3 Cara Mengukur Suhu dengan Benar</h2>
+                        <div class="grid md:grid-cols-2 gap-4">
+                            <div class="bg-white p-4 shadow rounded border">
+                                <h4 class="font-bold mb-2">Langkah Mengukur Air:</h4>
+                                <ol class="list-decimal ml-5 text-sm space-y-1">
+                                    <li>Gunakan termometer laboratorium.</li>
+                                    <li>Masukkan ujung (reservoir) termometer ke dalam air.</li>
+                                    <li>Pastikan ujung termometer tidak menyentuh dasar atau dinding wadah.</li>
+                                    <li>Tunggu sampai cairan raksa/alkohol berhenti bergerak.</li>
+                                    <li>Baca skala sejajar dengan mata (tidak dari atas atau bawah).</li>
+                                </ol>
+                            </div>
+                            <div class="bg-white p-4 shadow rounded border">
+                                <h4 class="font-bold mb-2">Aktivitas Mandiri (Lab Virtual) 🔬</h4>
+                                <p class="text-sm">Siapkan tiga wadah: A (Air Es), B (Air Keran), C (Air Hangat). Masukkan jarimu secara berurutan, lalu ukur dengan termometer raksa. Catat perbedaan rasamu vs angka termometer!</p>
+                            </div>
+                        </div>
+                    </div>
+                `,
+                quiz: [
+                    { q: "Mengapa tangan manusia tidak dapat digunakan sebagai alat ukur suhu yang baku?", options: ["A. Karena tangan mudah terbakar", "B. Karena kulit merasakan suhu secara relatif dan subjektif", "C. Karena tangan tidak memiliki skala", "D. Karena tangan hanya bisa merasakan dingin"], answer: 1, pembahasan: "Perasaan panas/dingin pada kulit dipengaruhi oleh suhu lingkungan sebelumnya, sehingga tidak akurat dan objektif (relatif)." },
+                    { q: "Alat yang tepat digunakan untuk mengukur suhu air mendidih dalam kegiatan praktikum IPA adalah...", options: ["A. Termometer klinis", "B. Termometer ruangan", "C. Termometer laboratorium", "D. Termometer bimetal"], answer: 2, pembahasan: "Termometer laboratorium dirancang dengan rentang skala yang luas (biasanya -10°C sampai 110°C) cocok untuk air mendidih." },
+                    { q: "Semakin tinggi suhu suatu benda, maka gerakan partikel penyusun benda tersebut akan...", options: ["A. Semakin lambat", "B. Berhenti bergerak", "C. Semakin cepat", "D. Berubah menjadi kristal"], answer: 2, pembahasan: "Suhu berbanding lurus dengan energi kinetik rata-rata partikel. Makin tinggi suhu, gerak partikel makin cepat." }
+                ]
+            },
+            {
+                id: 2,
+                title: "2. Skala & Konversi Suhu",
+                icon: "📏",
+                content: `
+                    <div class="space-y-5 text-gray-800">
+                        <h2 class="text-2xl font-bold text-blue-600">2.1 Macam-Macam Skala Suhu</h2>
+                        <p>Di dunia ini, ada beberapa patokan (skala) yang digunakan untuk menyebutkan angka suhu. Ada 4 skala yang umum dipelajari:</p>
+                        
+                        <div class="overflow-x-auto">
+                            <table class="min-w-full bg-white border border-gray-300 rounded-lg text-sm text-center">
+                                <thead class="bg-blue-100">
+                                    <tr>
+                                        <th class="py-2 px-4 border-b">Skala</th>
+                                        <th class="py-2 px-4 border-b">Titik Beku Air (Bawah)</th>
+                                        <th class="py-2 px-4 border-b">Titik Didih Air (Atas)</th>
+                                        <th class="py-2 px-4 border-b">Jumlah Skala</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td class="py-2 px-4 border-b font-bold">Celsius (°C)</td>
+                                        <td class="py-2 px-4 border-b">0 °C</td>
+                                        <td class="py-2 px-4 border-b">100 °C</td>
+                                        <td class="py-2 px-4 border-b">100</td>
+                                    </tr>
+                                    <tr class="bg-gray-50">
+                                        <td class="py-2 px-4 border-b font-bold">Reamur (°R)</td>
+                                        <td class="py-2 px-4 border-b">0 °R</td>
+                                        <td class="py-2 px-4 border-b">80 °R</td>
+                                        <td class="py-2 px-4 border-b">80</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="py-2 px-4 border-b font-bold">Fahrenheit (°F)</td>
+                                        <td class="py-2 px-4 border-b">32 °F</td>
+                                        <td class="py-2 px-4 border-b">212 °F</td>
+                                        <td class="py-2 px-4 border-b">180</td>
+                                    </tr>
+                                    <tr class="bg-gray-50">
+                                        <td class="py-2 px-4 border-b font-bold text-blue-700">Kelvin (K) *SI</td>
+                                        <td class="py-2 px-4 border-b">273 K</td>
+                                        <td class="py-2 px-4 border-b">373 K</td>
+                                        <td class="py-2 px-4 border-b">100</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <p class="text-xs text-gray-500">*Kelvin adalah Satuan Internasional (SI) untuk suhu. Penulisannya tidak menggunakan derajat (°).</p>
+
+                        <h2 class="text-2xl font-bold text-blue-600 mt-6">2.2 Rumus Perbandingan & Konversi</h2>
+                        <p>Berdasarkan jumlah skala (100 : 80 : 180), perbandingan C : R : F adalah <strong>5 : 4 : 9</strong>. (Khusus F, karena mulai dari 32, selalu ditambah/dikurang 32). Sedangkan K selalu C + 273.</p>
+                        
+                        <div class="bg-blue-50 p-4 rounded grid md:grid-cols-2 gap-4">
+                            <div>
+                                <h4 class="font-bold">Dari Celsius (C):</h4>
+                                <ul class="text-sm space-y-1">
+                                    <li>Reamur (R) = 4/5 × C</li>
+                                    <li>Fahrenheit (F) = (9/5 × C) + 32</li>
+                                    <li>Kelvin (K) = C + 273</li>
+                                </ul>
+                            </div>
+                            <div>
+                                <h4 class="font-bold">Contoh Soal:</h4>
+                                <p class="text-sm">Suhu air 40°C. Berapa Reamur dan Fahrenheit?</p>
+                                <p class="text-sm bg-white p-2 border mt-1 font-mono">
+                                    R = 4/5 × 40 = 32 °R<br>
+                                    F = (9/5 × 40) + 32 = 72 + 32 = 104 °F
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- KALKULATOR KONVERSI -->
+                        <div class="mt-8 bg-gradient-to-r from-blue-100 to-indigo-100 p-6 rounded-xl shadow border border-blue-200">
+                            <h3 class="text-xl font-bold text-center mb-4">🧮 Kalkulator Konversi Suhu</h3>
+                            <div class="flex flex-col md:flex-row gap-4 items-end justify-center mb-4">
+                                <div class="w-full md:w-1/3">
+                                    <label class="block text-sm font-bold mb-1">Nilai Suhu:</label>
+                                    <input type="number" id="temp-input" class="w-full p-2 border rounded" placeholder="Masukkan angka...">
+                                </div>
+                                <div class="w-full md:w-1/3">
+                                    <label class="block text-sm font-bold mb-1">Dari Satuan:</label>
+                                    <select id="temp-scale" class="w-full p-2 border rounded bg-white">
+                                        <option value="C">Celsius (°C)</option>
+                                        <option value="R">Reamur (°R)</option>
+                                        <option value="F">Fahrenheit (°F)</option>
+                                        <option value="K">Kelvin (K)</option>
+                                    </select>
+                                </div>
+                                <button onclick="calculateTemp()" class="w-full md:w-auto bg-blue-600 text-white font-bold py-2 px-6 rounded hover:bg-blue-700 transition">Konversi</button>
+                            </div>
+                            <div id="temp-result" class="grid grid-cols-2 md:grid-cols-4 gap-2 text-center mt-4">
+                                <!-- Results will be injected here -->
+                            </div>
+                        </div>
+                    </div>
+                `,
+                quiz: [
+                    { q: "Titik tetap bawah skala Fahrenheit ditetapkan berdasarkan titik lebur es, yaitu pada suhu...", options: ["A. 0 °F", "B. 32 °F", "C. 212 °F", "D. 273 °F"], answer: 1, pembahasan: "Skala Fahrenheit menggunakan 32 °F sebagai titik beku air (titik lebur es) dan 212 °F sebagai titik didih air." },
+                    { q: "Suhu tubuh Budi saat diukur menggunakan termometer Celsius menunjukkan angka 35 °C. Jika diukur menggunakan termometer Reamur, maka angkanya adalah...", options: ["A. 28 °R", "B. 30 °R", "C. 40 °R", "D. 43,75 °R"], answer: 0, pembahasan: "R = 4/5 × C. Maka R = 4/5 × 35 = 4 × 7 = 28 °R." },
+                    { q: "Hubungan konversi yang benar antara skala Celsius dan Kelvin adalah...", options: ["A. C = K + 273", "B. K = C - 273", "C. K = C + 273", "D. C = 273 - K"], answer: 2, pembahasan: "Suhu dalam Kelvin diperoleh dengan menambahkan 273 ke angka pada skala Celsius." }
+                ]
+            },
+            {
+                id: 3,
+                title: "3. Mengenal Kalor",
+                icon: "🔥",
+                content: `
+                    <div class="space-y-5 text-gray-800">
+                        <h2 class="text-2xl font-bold text-red-600">3.1 Apa itu Kalor?</h2>
+                        <p>Jika suhu adalah <em>ukuran</em> seberapa panas suatu benda, maka <strong>Kalor (Panas)</strong> adalah <strong>bentuk energinya</strong>. Kalor adalah energi panas yang berpindah dari benda bersuhu lebih tinggi ke benda bersuhu lebih rendah.</p>
+                        
+                        <div class="grid md:grid-cols-2 gap-4">
+                            <div class="bg-red-50 p-4 border rounded">
+                                <h3 class="font-bold text-red-700">Sifat Kalor:</h3>
+                                <ul class="list-disc ml-5 text-sm space-y-1">
+                                    <li>Selalu mengalir dari panas ke dingin.</li>
+                                    <li>Dapat menaikkan/menurunkan suhu benda.</li>
+                                    <li>Dapat mengubah wujud benda (misal es mencair).</li>
+                                </ul>
+                            </div>
+                            <div class="bg-blue-50 p-4 border rounded">
+                                <h3 class="font-bold text-blue-700">Suhu vs Kalor</h3>
+                                <p class="text-sm"><strong>Suhu:</strong> Derajat panasnya. (Satuan: Celsius, Kelvin).<br>
+                                <strong>Kalor:</strong> Jumlah energi panasnya. (Satuan: Joule atau Kalori).</p>
+                            </div>
+                        </div>
+
+                        <h2 class="text-2xl font-bold text-red-600 mt-6">3.2 Tiga Cara Perpindahan Kalor</h2>
+                        <p>Kalor dapat berpindah dengan tiga cara utama:</p>
+
+                        <div class="space-y-4">
+                            <div class="flex items-start bg-white p-4 rounded shadow border-l-4 border-gray-400">
+                                <div class="text-3xl mr-4">🥄</div>
+                                <div>
+                                    <h4 class="font-bold text-lg">1. Konduksi (Hantaran)</h4>
+                                    <p class="text-sm">Perpindahan panas melalui benda padat <strong>tanpa</strong> disertai perpindahan partikel benda tersebut. Partikel hanya bergetar menularkan panas.</p>
+                                    <p class="text-sm mt-1"><em>Contoh:</em> Ujung sendok logam yang terasa panas saat digunakan untuk mengaduk kopi panas.</p>
+                                </div>
+                            </div>
+                            <div class="flex items-start bg-white p-4 rounded shadow border-l-4 border-blue-400">
+                                <div class="text-3xl mr-4">♨️</div>
+                                <div>
+                                    <h4 class="font-bold text-lg">2. Konveksi (Aliran)</h4>
+                                    <p class="text-sm">Perpindahan panas melalui zat cair atau gas <strong>disertai perpindahan</strong> bagian-bagian zat tersebut akibat perbedaan massa jenis.</p>
+                                    <p class="text-sm mt-1"><em>Contoh:</em> Air yang mendidih berputar-putar, terjadinya angin darat dan angin laut.</p>
+                                </div>
+                            </div>
+                            <div class="flex items-start bg-white p-4 rounded shadow border-l-4 border-yellow-400">
+                                <div class="text-3xl mr-4">☀️</div>
+                                <div>
+                                    <h4 class="font-bold text-lg">3. Radiasi (Pancaran)</h4>
+                                    <p class="text-sm">Perpindahan panas <strong>tanpa memerlukan zat perantara</strong> (medium). Panas merambat dalam bentuk gelombang elektromagnetik.</p>
+                                    <p class="text-sm mt-1"><em>Contoh:</em> Panas matahari sampai ke bumi melalui ruang hampa, badan terasa hangat di dekat api unggun.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- GAME PERPINDAHAN KALOR -->
+                        <div class="mt-6 bg-yellow-50 p-6 rounded-xl border border-yellow-300 text-center">
+                            <h3 class="text-xl font-bold mb-2 text-yellow-800">🎮 Game Mini: Tebak Perpindahan!</h3>
+                            <p class="text-sm mb-4">Peristiwa: <strong id="ht-event" class="text-lg text-blue-700">Menetaskan telur ayam menggunakan cahaya lampu pijar.</strong></p>
+                            <div class="flex justify-center space-x-2 md:space-x-4">
+                                <button onclick="checkHT('Konduksi')" class="px-4 py-2 bg-gray-500 text-white rounded hover:bg-gray-600">Konduksi</button>
+                                <button onclick="checkHT('Konveksi')" class="px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600">Konveksi</button>
+                                <button onclick="checkHT('Radiasi')" class="px-4 py-2 bg-yellow-500 text-white rounded hover:bg-yellow-600">Radiasi</button>
+                            </div>
+                            <p id="ht-result" class="mt-4 font-bold h-6 text-green-600"></p>
+                        </div>
+                    </div>
+                `,
+                quiz: [
+                    { q: "Pernyataan yang tepat tentang perbedaan suhu dan kalor adalah...", options: ["A. Suhu adalah energi, kalor adalah pengukurnya", "B. Suhu adalah derajat panas, sedangkan kalor adalah energi yang mengalir", "C. Suhu memiliki satuan Joule, kalor bersatuan Kelvin", "D. Benda yang suhunya sama pasti memiliki jumlah kalor yang sama"], answer: 1, pembahasan: "Suhu adalah tingkat (derajat) kepanasan, sedangkan kalor adalah energi yang dipindahkan akibat perbedaan suhu." },
+                    { q: "Pakaian basah yang dijemur di siang hari yang terik menjadi kering. Proses perpindahan panas dari matahari ke pakaian terjadi secara...", options: ["A. Konduksi", "B. Konveksi", "C. Radiasi", "D. Evaporasi"], answer: 2, pembahasan: "Panas matahari merambat ke bumi (atau ke pakaian) tanpa melalui zat perantara (melalui ruang hampa) dengan cara radiasi pancaran." },
+                    { q: "Saat merebus air, air di bagian bawah akan panas lebih dulu, menjadi lebih ringan, dan naik ke atas, sedangkan air dingin di atas akan turun. Peristiwa ini disebut...", options: ["A. Konduksi", "B. Konveksi", "C. Radiasi", "D. Isolasi"], answer: 1, pembahasan: "Pergerakan aliran benda cair (atau gas) akibat perbedaan kerapatan dan perpindahan materi panasnya disebut Konveksi." }
+                ]
+            },
+            {
+                id: 4,
+                title: "4. Kalor Jenis & Perhitungan Kalor",
+                icon: "🔢",
+                content: `
+                    <div class="space-y-5 text-gray-800">
+                        <h2 class="text-2xl font-bold text-green-600">4.1 Apa itu Kalor Jenis?</h2>
+                        <p>Mengapa saat kamu pergi ke pantai di siang hari, pasir terasa sangat panas di kaki, sedangkan air laut masih terasa sejuk, padahal keduanya disinari matahari yang sama?</p>
+                        <p>Jawabannya karena <strong>Kalor Jenis (c)</strong> pasir lebih kecil daripada air. Kalor jenis adalah kemampuan suatu zat untuk menyerap kalor.</p>
+                        
+                        <div class="bg-green-50 p-4 border-l-4 border-green-500 rounded">
+                            <strong>Definisi:</strong> Kalor Jenis (c) adalah banyaknya kalor yang diperlukan oleh 1 kg zat untuk menaikkan suhunya sebesar 1°C. Semakin besar kalor jenis, semakin lambat zat tersebut panas (dan lambat dingin). Air punya kalor jenis sangat besar!
+                        </div>
+
+                        <h2 class="text-2xl font-bold text-green-600 mt-6">4.2 Rumus Menghitung Kalor</h2>
+                        <p>Untuk mengetahui seberapa besar energi kalor (Q) yang diserap atau dilepas oleh sebuah benda, kita gunakan rumus sakti ini:</p>
+                        
+                        <div class="text-center py-4 bg-white border rounded shadow my-4">
+                            <span class="text-3xl font-black text-gray-800">Q = m × c × ΔT</span>
+                        </div>
+                        
+                        <ul class="list-disc ml-6 text-sm">
+                            <li><strong>Q</strong> = Kalor yang diperlukan (Joule atau J)</li>
+                            <li><strong>m</strong> = Massa benda (kg)</li>
+                            <li><strong>c</strong> = Kalor jenis zat (J/kg°C)</li>
+                            <li><strong>ΔT</strong> (Delta T) = Perubahan suhu (°C) ➔ (Suhu akhir - Suhu awal)</li>
+                        </ul>
+
+                        <div class="bg-gray-100 p-4 rounded mt-4 text-sm font-mono">
+                            <strong>Contoh Soal:</strong><br>
+                            Air bermassa 2 kg dipanaskan dari 25°C menjadi 45°C. Jika kalor jenis air 4.200 J/kg°C, berapa kalor yang dibutuhkan?<br><br>
+                            <strong>Diketahui:</strong> m = 2 kg, c = 4.200, ΔT = 45 - 25 = 20°C.<br>
+                            <strong>Penyelesaian:</strong> Q = m × c × ΔT = 2 × 4200 × 20 = 168.000 Joule.
+                        </div>
+
+                        <!-- KALKULATOR KALOR -->
+                        <div class="mt-8 bg-green-100 p-6 rounded-xl border border-green-300">
+                            <h3 class="text-xl font-bold text-center mb-4 text-green-800">🧮 Kalkulator Kalor Benda</h3>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+                                <div><label class="block font-bold">Massa (m) dalam kg:</label><input type="number" id="calc-m" class="w-full p-2 border rounded" placeholder="Contoh: 2"></div>
+                                <div><label class="block font-bold">Kalor Jenis (c) J/kg°C:</label><input type="number" id="calc-c" class="w-full p-2 border rounded" placeholder="Contoh: 4200"></div>
+                                <div><label class="block font-bold">Suhu Awal (T1) °C:</label><input type="number" id="calc-t1" class="w-full p-2 border rounded" placeholder="Contoh: 20"></div>
+                                <div><label class="block font-bold">Suhu Akhir (T2) °C:</label><input type="number" id="calc-t2" class="w-full p-2 border rounded" placeholder="Contoh: 50"></div>
+                            </div>
+                            <div class="mt-4 text-center">
+                                <button onclick="calculateHeatQ()" class="bg-green-600 text-white font-bold py-2 px-8 rounded shadow hover:bg-green-700 transition">Hitung Kalor (Q)</button>
+                            </div>
+                            <div id="q-result" class="mt-4 bg-white p-4 rounded hidden text-center border"></div>
+                        </div>
+                    </div>
+                `,
+                quiz: [
+                    { q: "Minyak goreng lebih cepat panas saat dimasak dibandingkan dengan air. Hal ini membuktikan bahwa...", options: ["A. Massa jenis minyak lebih besar", "B. Kalor jenis minyak lebih kecil dari air", "C. Minyak mengandung api", "D. Kalor jenis minyak lebih besar dari air"], answer: 1, pembahasan: "Zat yang lebih cepat panas (dengan sumber panas yang sama) memiliki nilai kalor jenis (c) yang lebih kecil karena butuh energi sedikit untuk menaikkan suhunya." },
+                    { q: "Sebongkah besi bermassa 1 kg dipanaskan hingga suhunya naik sebesar 10°C. Jika kalor jenis besi adalah 450 J/kg°C, kalor yang diserap besi tersebut adalah...", options: ["A. 450 Joule", "B. 4.500 Joule", "C. 45.000 Joule", "D. 45 Joule"], answer: 1, pembahasan: "Q = m × c × ΔT = 1 × 450 × 10 = 4.500 Joule." },
+                    { q: "Dalam rumus kalor, ΔT (Delta T) melambangkan...", options: ["A. Waktu pemanasan", "B. Suhu tertinggi yang dicapai", "C. Perubahan atau selisih suhu (Akhir - Awal)", "D. Kalor yang dilepaskan"], answer: 2, pembahasan: "Delta (Δ) dalam fisika melambangkan perubahan atau selisih. Jadi ΔT adalah perubahan suhu." }
+                ]
+            },
+            {
+                id: 5,
+                title: "5. Konduktor dan Isolator",
+                icon: "🛡️",
+                content: `
+                    <div class="space-y-5 text-gray-800">
+                        <h2 class="text-2xl font-bold text-gray-800">5.1 Konduktor Panas</h2>
+                        <p><strong>Konduktor</strong> adalah bahan atau zat yang <strong>sangat baik/mudah</strong> menghantarkan panas. Partikel-partikel pada bahan konduktor letaknya berdekatan dan elektronnya mudah bergerak menularkan getaran panas.</p>
+                        <p class="text-sm bg-gray-100 p-2 rounded border border-gray-300"><strong>Contoh:</strong> Besi, Baja, Aluminium, Seng, Tembaga, Emas, Perak.</p>
+
+                        <h2 class="text-2xl font-bold text-gray-800 mt-6">5.2 Isolator Panas</h2>
+                        <p><strong>Isolator</strong> adalah bahan atau zat yang <strong>buruk/sulit</strong> menghantarkan panas. Bahan ini digunakan untuk menahan panas agar tidak keluar, atau melindungi tangan kita dari panas.</p>
+                        <p class="text-sm bg-orange-100 p-2 rounded border border-orange-300"><strong>Contoh:</strong> Kayu, Karet, Plastik ebonit, Kain, Gabus (Styrofoam), Udara kering.</p>
+
+                        <h2 class="text-2xl font-bold text-gray-800 mt-6">5.3 Penerapan dalam Benda Sehari-hari</h2>
+                        <p>Banyak benda di sekitar kita dirancang menggabungkan konduktor dan isolator.</p>
+                        <ul class="list-disc ml-6 space-y-2 text-sm">
+                            <li><strong>Panci/Wajan:</strong> Bagian dasarnya terbuat dari aluminium (konduktor) agar panas api cepat merata ke masakan. Gagangnya terbuat dari kayu/plastik tahan panas (isolator) agar tangan tidak kepanasan.</li>
+                            <li><strong>Termos Air:</strong> Dinding dalam termos dilapisi perak memantulkan radiasi, dan ada ruang hampa udara (isolator terbaik) di antara dua dinding kaca agar panas air tidak merambat ke luar.</li>
+                        </ul>
+
+                        <!-- GAME: SORTING KONDUKTOR ISOLATOR -->
+                        <div class="mt-6 bg-white border-2 border-gray-300 rounded-xl p-6">
+                            <h3 class="text-xl font-bold text-center mb-4">🎮 Game: Sortir Bahan!</h3>
+                            <p class="text-center text-sm mb-4">Bahan ini termasuk konduktor atau isolator?</p>
+                            <div class="flex flex-col items-center">
+                                <div id="sort-item" class="text-3xl font-black text-blue-700 bg-blue-100 px-8 py-4 rounded-xl shadow mb-6 animate-pulse">ALUMINIUM</div>
+                                <div class="flex gap-4">
+                                    <button onclick="checkSort('konduktor')" class="px-6 py-2 bg-gray-700 text-white rounded font-bold hover:bg-gray-800">KONDUKTOR (Penghantar)</button>
+                                    <button onclick="checkSort('isolator')" class="px-6 py-2 bg-orange-500 text-white rounded font-bold hover:bg-orange-600">ISOLATOR (Penahan)</button>
+                                </div>
+                                <p id="sort-result" class="mt-4 font-bold text-lg h-6"></p>
+                            </div>
+                        </div>
+                    </div>
+                `,
+                quiz: [
+                    { q: "Mengapa pegangan setrika selalu dibuat dari bahan plastik ebonit atau kayu?", options: ["A. Agar mudah dibersihkan", "B. Agar setrika menjadi ringan", "C. Karena plastik dan kayu adalah isolator panas yang baik", "D. Karena plastik dapat mencair jika kena panas"], answer: 2, pembahasan: "Plastik ebonit dan kayu tidak mudah menghantarkan panas (isolator), sehingga aman saat dipegang oleh tangan." },
+                    { q: "Berikut ini yang merupakan kelompok bahan konduktor panas yang sangat baik adalah...", options: ["A. Besi, kayu, dan kaca", "B. Aluminium, tembaga, dan besi", "C. Karet, kain, dan seng", "D. Baja, styrofoam, dan udara"], answer: 1, pembahasan: "Aluminium, tembaga, dan besi adalah logam-logam yang memiliki sifat konduktivitas termal (menghantar panas) tinggi." },
+                    { q: "Fungsi ruang hampa udara pada termos air panas adalah untuk...", options: ["A. Mencegah perpindahan panas secara konduksi dan konveksi", "B. Memantulkan panas ke dalam air", "C. Membuat termos tidak terlalu berat", "D. Menambah massa jenis air"], answer: 0, pembahasan: "Ruang hampa (tidak ada zat perantara) mencegah panas berpindah melalui zat padat (konduksi) atau udara (konveksi)." }
+                ]
+            },
+            {
+                id: 6,
+                title: "6. Pemuaian Zat",
+                icon: "📏",
+                content: `
+                    <div class="space-y-5 text-gray-800">
+                        <h2 class="text-2xl font-bold text-purple-600">6.1 Apa itu Pemuaian?</h2>
+                        <p>Jika suatu zat dipanaskan, partikel-partikel penyusunnya akan bergerak lebih cepat dan saling menjauh. Akibatnya, benda tersebut akan bertambah ukurannya. Peristiwa bertambahnya ukuran benda akibat kenaikan suhu disebut <strong>Pemuaian</strong>. Sebaliknya, saat didinginkan benda akan <em>menyusut</em>.</p>
+
+                        <div class="grid md:grid-cols-3 gap-4 mt-4 text-sm">
+                            <div class="bg-white p-4 border-t-4 border-red-400 rounded shadow">
+                                <h3 class="font-bold mb-2">A. Pemuaian Zat Padat</h3>
+                                <p>Zat padat bisa mengalami pemuaian <strong>Panjang</strong> (misal kawat/kabel), pemuaian <strong>Luas</strong> (misal lempengan pelat baja), dan pemuaian <strong>Volume</strong> (misal bola besi pejal).</p>
+                            </div>
+                            <div class="bg-white p-4 border-t-4 border-blue-400 rounded shadow">
+                                <h3 class="font-bold mb-2">B. Pemuaian Zat Cair</h3>
+                                <p>Zat cair tidak punya panjang tetap, jadi ia hanya mengalami pemuaian <strong>Volume</strong>. Contoh: Naiknya cairan raksa dalam pipa termometer saat mengukur tubuh panas.</p>
+                            </div>
+                            <div class="bg-white p-4 border-t-4 border-gray-400 rounded shadow">
+                                <h3 class="font-bold mb-2">C. Pemuaian Gas</h3>
+                                <p>Gas memuai jauh lebih besar dibanding zat padat dan cair jika dipanaskan. Contoh: Balon meletus jika ditinggal di bawah terik matahari lama.</p>
+                            </div>
+                        </div>
+
+                        <h2 class="text-2xl font-bold text-purple-600 mt-6">6.2 Contoh Pemuaian dalam Kehidupan</h2>
+                        <ul class="list-disc ml-6 space-y-2 text-sm">
+                            <li><strong>Rel Kereta Api:</strong> Sambungan rel sengaja diberi celah (renggang) agar rel tidak melengkung saat memuai di siang hari yang panas.</li>
+                            <li><strong>Kabel Listrik/Telepon:</strong> Pemasangannya sengaja dibuat kendur agar kabel tidak putus saat menyusut di malam hari yang dingin.</li>
+                            <li><strong>Gelas Kaca Retak:</strong> Jika gelas kaca tebal tiba-tiba dituang air mendidih, bagian dalam gelas memuai mendadak tapi luarnya belum, sehingga pecah.</li>
+                            <li><strong>Tutup Botol Macet:</strong> Bisa dibuka mudah dengan menyiram tutup logamnya pakai air hangat, karena logam memuai lebih cepat dari kaca botolnya.</li>
+                        </ul>
+
+                        <!-- SIMULASI PEMUAIAN -->
+                        <div class="mt-6 bg-purple-50 p-6 border border-purple-200 rounded-xl">
+                            <h3 class="font-bold text-center text-purple-800 text-xl mb-4">🔬 Lab Virtual: Simulasi Pemuaian Logam</h3>
+                            <p class="text-sm text-center mb-4">Tekan dan tahan tombol <strong>Panaskan</strong> untuk melihat batangan logam besi memuai (bertambah panjang).</p>
+                            
+                            <div class="relative w-full h-12 bg-gray-200 rounded-full overflow-hidden border-2 border-gray-400 mb-6">
+                                <!-- The metal bar -->
+                                <div id="metal-bar" class="h-full bg-gradient-to-r from-gray-500 to-gray-700 bar-expand" style="width: 50%;"></div>
+                                <!-- Ruler markings just for visual -->
+                                <div class="absolute bottom-0 w-full flex justify-between px-2 text-[10px] text-gray-500">
+                                    <span>|</span><span>|</span><span>|</span><span>|</span><span>|</span><span>|</span><span>|</span><span>|</span><span>|</span><span>|</span>
+                                </div>
+                            </div>
+
+                            <div class="flex justify-center gap-4">
+                                <button onmousedown="expandMetal()" onmouseup="shrinkMetal()" ontouchstart="expandMetal()" ontouchend="shrinkMetal()" class="bg-red-500 hover:bg-red-600 text-white font-bold py-3 px-8 rounded-full shadow-lg transition select-none">🔥 PANASKAN (Tahan)</button>
+                            </div>
+                        </div>
+                    </div>
+                `,
+                quiz: [
+                    { q: "Pemasangan sambungan rel kereta api sengaja diberi celah. Tujuannya adalah...", options: ["A. Agar rel melengkung saat memuai", "B. Agar kereta api dapat berjalan lancar", "C. Memberikan ruang pemuaian pada siang hari agar rel tidak bengkok", "D. Menghemat bahan baku rel logam"], answer: 2, pembahasan: "Siang hari matahari memanaskan rel besi sehingga bertambah panjang (memuai). Celah mencegah rel saling berdesakan dan melengkung." },
+                    { q: "Kaca jendela kadang bisa pecah sendiri pada siang hari yang sangat terik. Hal ini disebabkan karena...", options: ["A. Kaca mengalami penyusutan tiba-tiba", "B. Kaca memuai mendesak bingkai jendela yang kurang renggang", "C. Kaca terbuat dari bahan isolator", "D. Tekanan gas di luar lebih kuat"], answer: 1, pembahasan: "Kaca memuai membesar karena panas terik. Jika bingkai tidak diberi celah muai, kaca akan tertahan bingkai dan pecah." },
+                    { q: "Balon udara dapat terbang ke atas karena udara di dalamnya dipanaskan oleh api. Prinsip sains di baliknya adalah...", options: ["A. Udara yang dipanaskan memuai sehingga massa jenisnya mengecil dan balon terangkat", "B. Api membakar balon dari dalam", "C. Kalor jenis balon sangat besar", "D. Udara menjadi padat saat dipanaskan"], answer: 0, pembahasan: "Gas yang dipanaskan akan memuai volumenya, hal ini menyebabkan kerapatannya (massa jenis) menjadi kecil sehingga mengapung di udara dingin." }
+                ]
+            },
+            {
+                id: 7,
+                title: "7. Penerapan di Alam Sekitar",
+                icon: "🌍",
+                content: `
+                    <div class="space-y-5 text-gray-800">
+                        <h2 class="text-2xl font-bold text-teal-600">7.1 Angin Darat dan Angin Laut</h2>
+                        <p>Bagi siswa yang tinggal di daerah pesisir pantai, kamu pasti merasakan angin darat dan angin laut. Ini adalah contoh nyata perpindahan kalor secara <strong>Konveksi</strong> di alam raya, yang didorong oleh perbedaan <strong>Kalor Jenis</strong> daratan dan lautan.</p>
+                        
+                        <div class="grid md:grid-cols-2 gap-4 my-4">
+                            <div class="bg-white p-4 border border-teal-200 rounded shadow-md text-sm">
+                                <h4 class="font-bold text-blue-700 text-lg mb-2">🌬️ Angin Laut (Siang Hari)</h4>
+                                <p><strong>Kenapa?</strong> Daratan (pasir/tanah) lebih cepat panas dari laut. Udara panas di atas darat naik ke atas. Udara sejuk dari arah laut bergerak ke daratan untuk mengisi kekosongan. Nelayan pakai angin ini untuk pulang.</p>
+                            </div>
+                            <div class="bg-white p-4 border border-teal-200 rounded shadow-md text-sm">
+                                <h4 class="font-bold text-gray-700 text-lg mb-2">🌬️ Angin Darat (Malam Hari)</h4>
+                                <p><strong>Kenapa?</strong> Daratan lebih cepat dingin dari laut. Udara di laut masih hangat dan naik. Udara dingin dari daratan bergerak ke arah laut. Nelayan pakai angin ini untuk berangkat melaut mencari ikan.</p>
+                            </div>
+                        </div>
+
+                        <h2 class="text-2xl font-bold text-teal-600 mt-6">7.2 Mengapa Pakaian Gelap Bikin Gerah?</h2>
+                        <p>Pernahkah kamu memakai kaos hitam di siang bolong? Pasti terasa lebih panas dibanding kaos putih. Ini terjadi karena penerapan sifat <strong>Radiasi</strong> benda.</p>
+                        <p class="bg-yellow-50 p-3 rounded text-sm italic">Benda berwarna gelap/hitam adalah <strong>penyerap panas (kalor) yang sangat baik</strong>, sekaligus pemancar panas yang baik. Sebaliknya, warna putih berkilau sifatnya <strong>memantulkan radiasi panas</strong>.</p>
+                        
+                        <h2 class="text-2xl font-bold text-teal-600 mt-6">7.3 Teknologi Menjaga Suhu Benda</h2>
+                        <p>Manusia menggunakan sains untuk menahan laju kalor. Contohnya <strong>Termos Air</strong>.</p>
+                        <ul class="list-disc ml-6 space-y-1 text-sm">
+                            <li><strong>Tutup plastik/gabus:</strong> Isolator mencegah konveksi ke luar gelas.</li>
+                            <li><strong>Ruang hampa udara (vakum) antar dinding:</strong> Mencegah panas berpindah lewat konduksi maupun konveksi (karena tak ada partikel medium).</li>
+                            <li><strong>Dinding perak mengkilap:</strong> Memantulkan radiasi panas agar kembali ke dalam air.</li>
+                        </ul>
+                    </div>
+                `,
+                quiz: [
+                    { q: "Terjadinya angin laut pada siang hari disebabkan oleh...", options: ["A. Daratan menyerap panas lebih lama daripada laut", "B. Daratan lebih cepat panas dari laut sehingga udara di darat naik", "C. Laut memantulkan radiasi matahari lebih kuat ke darat", "D. Air laut memuai dan mendesak daratan"], answer: 1, pembahasan: "Siang hari kalor jenis darat yang kecil membuatnya cepat panas, udara di darat naik dan udara dari laut mengalir mengisi posisi tersebut." },
+                    { q: "Mengapa tangki penyimpanan minyak, pesawat terbang, dan mobil sering dicat warna putih cerah?", options: ["A. Agar mudah menyerap panas matahari", "B. Agar terlihat elegan dan bersih", "C. Agar memantulkan radiasi panas sehingga isi di dalamnya tidak kepanasan", "D. Agar tidak terjadi pemuaian panjang"], answer: 2, pembahasan: "Warna terang / putih berkilau adalah pemantul kalor radiasi yang baik, mencegah benda menyerap panas berlebih." },
+                    { q: "Prinsip utama termos mempertahankan air agar tetap panas lama adalah...", options: ["A. Memberi pemanas di dalam termos", "B. Memanfaatkan ruang hampa untuk mencegah konduksi dan konveksi", "C. Mengurangi massa jenis air", "D. Mengubah energi cahaya menjadi kalor"], answer: 1, pembahasan: "Tanpa partikel di ruang hampa, getaran konduksi dan aliran konveksi panas keluar termos tidak dapat terjadi." }
+                ]
+            }
+        ];
+
+        // --- FINAL ASSESSMENT DATA (HOTS) ---
+        const finalQuizData = [
+            {
+                q: "Di sebuah klinik, Suster Dina selalu mengibaskan (mengayunkan dengan kuat) termometer raksa ke bawah sebelum digunakan ke pasien baru. Dari kacamata IPA, mengapa suster melakukan hal ini alih-alih langsung mengukurnya?",
+                options: [
+                    "A. Agar bakteri di ujung termometer terlepas akibat gaya sentrifugal.",
+                    "B. Termometer raksa memiliki penyempitan pipa; kibasan diperlukan agar raksa kembali turun ke suhu awal bawah sebelum diukur ulang.",
+                    "C. Mengubah skala termometer dari Fahrenheit ke Celsius secara mekanik.",
+                    "D. Agar suhu termometer menyesuaikan dengan suhu ruangan klinik sebelum mengukur tubuh panas."
+                ],
+                answer: 1,
+                explanation: "Termometer klinis raksa dirancang dengan pipa menyempit agar angka tidak langsung turun setelah ditarik dari tubuh. Harus dikibas kuat agar raksa turun lagi ke wadah bawah."
+            },
+            {
+                q: "Ani, Budi, dan Cika berdebat. Ani bilang es batu bersuhu 0°C tidak punya kalor. Budi bilang benda panas punya suhu tapi tidak punya kalor. Cika bilang kalor baru muncul dan bisa diukur jika ada benda panas bertemu benda dingin. Siapakah yang berpendapat paling tepat secara keilmuan IPA?",
+                options: [
+                    "A. Ani, karena 0°C adalah titik nol mutlak tanpa panas.",
+                    "B. Budi, karena kalor hanya ada dalam api.",
+                    "C. Cika, karena kalor didefinisikan sebagai energi panas yang sedang berpindah akibat perbedaan suhu.",
+                    "D. Semua salah, kalor adalah satuan massa suatu benda cair."
+                ],
+                answer: 2,
+                explanation: "Kalor secara fisika adalah energi yang transit/berpindah. Energi internal suatu benda disebut energi dalam, sedangkan energi yang 'mengalir' karena beda suhu baru disebut kalor."
+            },
+            {
+                q: "Turis dari Amerika Serikat yang sedang ke Bali melihat suhu di aplikasi ponselnya tertulis 30°C. Ia terbiasa menggunakan skala Fahrenheit dan bingung seberapa panas itu. Bantulah turis tersebut mengonversi ke satuan yang ia pahami!",
+                options: [
+                    "A. 102 °F",
+                    "B. 86 °F",
+                    "C. 54 °F",
+                    "D. 70 °F"
+                ],
+                answer: 1,
+                explanation: "F = (9/5 × C) + 32. 9/5 × 30 = 54. 54 + 32 = 86 °F."
+            },
+            {
+                q: "Sebuah pabrik wajan panci sedang merancang produk baru. Mereka ingin bagian dasar wajan sangat cepat menghantarkan panas agar hemat gas, tetapi makanan tidak cepat hangus walau apinya besar. Berdasarkan tabel kalor jenis, logam manakah yang paling ideal direkayasa untuk dasar wajan tersebut?",
+                options: [
+                    "A. Air (c = 4200 J/kg°C), karena paling besar.",
+                    "B. Tembaga (c = 390 J/kg°C) karena kalor jenisnya sangat kecil sehingga sangat responsif panas dan cepat menghantar.",
+                    "C. Aluminium (c = 900 J/kg°C), dipadukan kayu.",
+                    "D. Styrofoam, karena tidak dapat memuai."
+                ],
+                answer: 1,
+                explanation: "Nilai kalor jenis yang sangat kecil (tembaga 390) berarti logam tersebut tidak butuh banyak kalor untuk cepat menaikkan suhu. Sangat baik untuk alat masak responsif (konduktor super)."
+            },
+            {
+                q: "Ibu memanaskan 1 liter air (massa sekitar 1 kg) dari 20°C menggunakan kompor listrik untuk membuat kopi. Kompor tersebut secara total telah memberikan energi kalor sebanyak 210.000 Joule ke air. Jika kalor jenis air 4.200 J/kg°C, apakah air tersebut sudah mendidih (mencapai 100°C)?",
+                options: [
+                    "A. Belum, suhunya baru mencapai 70°C.",
+                    "B. Belum, air baru memanas menjadi 50°C.",
+                    "C. Sudah mendidih sempurna menjadi gas seluruhnya.",
+                    "D. Sudah mencapai titik uap karena air laut berbeda."
+                ],
+                answer: 0,
+                explanation: "Kita cari kenaikan suhunya (ΔT). Q = m.c.ΔT -> 210.000 = 1 × 4200 × ΔT -> ΔT = 50°C. Suhu awal 20 + naik 50 = 70°C. Belum mendidih (100°C)."
+            },
+            {
+                q: "Dalam sebuah eksperimen bertahan hidup (survival) di hutan dingin salju, seorang pendaki membungkus tubuhnya dengan aluminium foil darurat yang mengkilap untuk mencegah hipotermia. Apa fungsi utama selimut foil mengkilap tersebut dalam mencegah hilangnya panas tubuh?",
+                options: [
+                    "A. Memantulkan panas tubuh pendaki (radiasi) kembali ke dalam sehingga tubuh tetap hangat.",
+                    "B. Menghasilkan gesekan (konduksi) panas dengan kulit.",
+                    "C. Aluminium menyerap panas salju dan mengalirkannya ke tubuh.",
+                    "D. Foil mencegah udara masuk lewat paru-paru."
+                ],
+                answer: 0,
+                explanation: "Sifat permukaan mengkilap/perak seperti cermin akan memantulkan radiasi panas. Tubuh memancarkan radiasi, selimut darurat memantulkannya kembali."
+            },
+            {
+                q: "Seorang insinyur sipil merancang jembatan layang. Ia harus menempatkan 'expansion joint' (celah baja bergerigi) di antara segmen-segmen jalan beton bertulang. Jika ia lupa menaruh celah ini dan cuaca musim kemarau menyengat, skenario terburuk yang ilmiah adalah...",
+                options: [
+                    "A. Beton menyusut ekstrem sehingga jembatan berlubang.",
+                    "B. Jalan beton memuai mendesak satu sama lain sehingga aspal melengkung, retak, atau jembatan runtuh karena tekanan hebat.",
+                    "C. Jembatan berubah warna menjadi hitam menyerap panas.",
+                    "D. Tidak terjadi apa-apa karena beton adalah isolator."
+                ],
+                answer: 1,
+                explanation: "Beton bertulang memiliki koefisien muai panjang. Jika memuai karena suhu tinggi siang hari dan tak ada ruang, ia mendesak kuat hingga struktur melengkung/hancur (buckling)."
+            },
+            {
+                q: "Paman montir kesulitan membuka sebuah mur (baut lubang) yang menancap sangat kuat di mesin mobil berbahan besi tebal. Ia lalu memanaskan area mur tersebut dengan api las obor kecil sebentar. Ajaibnya, setelah itu mur mudah diputar. Rahasia sains tindakan paman adalah...",
+                options: [
+                    "A. Api las membakar karat pada mur jadi debu.",
+                    "B. Api memuai baut sehingga mengecil.",
+                    "C. Lubang mur memuai (bertambah besar ukurannya) akibat panas, sehingga mur yang tadinya macet jadi longgar.",
+                    "D. Api las berfungsi sebagai pelumas cair bagi logam."
+                ],
+                answer: 2,
+                explanation: "Saat dipanaskan, cincin/lubang mur mengalami pemuaian luas/volume sehingga celah tengahnya membesar, membuat baut di dalamnya menjadi longgar."
+            },
+            {
+                q: "Pada percobaan bimetal (dua logam yang dikeling menyatu, misalnya besi dan kuningan), ketika dipanaskan, bimetal tersebut melengkung ke arah besi. Fenomena ini membuktikan bahwa...",
+                options: [
+                    "A. Besi memuai lebih cepat/panjang daripada kuningan, mendorongnya melengkung.",
+                    "B. Kuningan memiliki koefisien muai panjang yang lebih besar daripada besi sehingga memuai lebih panjang dan menekan melengkung ke arah besi.",
+                    "C. Kuningan adalah benda lunak, besi benda keras.",
+                    "D. Api tidak rata membakar bimetal."
+                ],
+                answer: 1,
+                explanation: "Logam yang koefisien muainya LEBIH BESAR akan memuai LEBIH PANJANG saat dipanaskan, sehingga ia akan melengkung mendorong ke arah logam yang muainya lebih kecil (besi)."
+            },
+            {
+                q: "Kamu ingin mendinginkan sebotol teh manis hangat secepat mungkin untuk dihidangkan. Kamu punya dua pilihan: (1) Menaruh es batu di dasar teh, atau (2) Menaruh potongan es batu mengapung di bagian atas permukaan teh. Pilihan paling efektif berdasarkan prinsip konveksi adalah...",
+                options: [
+                    "A. Pilihan 1, karena dingin bergerak dari bawah ke atas.",
+                    "B. Pilihan 2, karena teh bersuhu dingin dari es yang mencair akan memiliki massa jenis lebih berat, sehingga langsung turun menyapu seluruh isi gelas ke bawah.",
+                    "C. Keduanya sama saja karena es pasti mencair.",
+                    "D. Tidak bisa dijelaskan dengan teori kalor."
+                ],
+                answer: 1,
+                explanation: "Fluida dingin (air teh yang didinginkan es di permukaan) memiliki kerapatan (massa jenis) yang lebih berat sehingga akan turun ke dasar gelas, menghasilkan arus konveksi yang mendinginkan isi cairan lebih merata dan cepat."
+            }
+        ];
+
+        // --- APP STATE ---
+        let appState = {
+            currentView: 'home',
+            currentModuleIndex: 0,
+            finalAssessmentAnswers: [],
+            finalAssessmentIndex: 0
+        };
+
+        // --- CORE NAVIGATION ---
+        function navigate(view, data = null) {
+            appState.currentView = view;
+            const container = document.getElementById('app-content');
+            window.scrollTo(0,0);
+            
+            if (view === 'home') {
+                container.innerHTML = renderHomeHTML();
+            } else if (view === 'menu') {
+                container.innerHTML = renderMenuHTML();
+            } else if (view === 'module') {
+                appState.currentModuleIndex = data;
+                container.innerHTML = renderModuleHTML(data);
+                // Attach event listener for inputs
+            } else if (view === 'assessment') {
+                appState.finalAssessmentIndex = 0;
+                appState.finalAssessmentAnswers = new Array(finalQuizData.length).fill(null);
+                renderFinalAssessment();
+            } else if (view === 'reflection') {
+                container.innerHTML = renderReflectionHTML();
+            }
+        }
+
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobile-menu');
+            menu.classList.toggle('hidden');
+        }
+
+        // --- RENDERERS ---
+
+        function renderHomeHTML() {
+            return `
+                <div class="flex flex-col items-center justify-center text-center mt-6 md:mt-16 fade-in">
+                    <div class="bg-white p-8 md:p-12 rounded-3xl shadow-2xl max-w-3xl w-full border-t-8 border-orange-500">
+                        <div class="flex justify-center items-center space-x-4 mb-6 text-5xl">
+                            <span class="heat-wave">☀️</span> 
+                            <span>🌡️</span> 
+                            <span class="cold-shiver inline-block">🧊</span>
+                        </div>
+                        <h1 class="text-3xl md:text-5xl font-extrabold text-gray-800 mb-4 tracking-tight leading-tight">Petualangan Suhu,<br>Kalor & Pemuaian</h1>
+                        <h2 class="text-lg md:text-xl font-semibold text-orange-600 mb-2 italic">"Memahami Panas, Mengukur Suhu, Menjelajahi Perubahan Benda!"</h2>
+                        
+                        <div class="mb-6 text-gray-600">
+                            <p class="font-bold text-lg">SMPN SATAP WULUBLOLONG</p>
+                            <p class="text-sm font-medium">Penyusun: Nurbaiti</p>
+                        </div>
+                        
+                        <div class="bg-orange-50 text-gray-700 p-5 rounded-2xl text-left mb-8 border border-orange-200">
+                            <p class="font-bold text-orange-800 mb-2">🎯 Tujuan Pembelajaran Kita Hari Ini:</p>
+                            <ul class="list-disc ml-5 space-y-1 text-sm md:text-base">
+                                <li>Terampil mengukur dan mengonversi suhu.</li>
+                                <li>Mendeskripsikan perbedaan suhu (derajat panas) dan kalor (energi).</li>
+                                <li>Menghitung kalor & menganalisis kalor jenis.</li>
+                                <li>Mengidentifikasi perpindahan panas & pemuaian alam sekitar.</li>
+                            </ul>
+                        </div>
+                        
+                        <div class="flex flex-col sm:flex-row justify-center gap-4">
+                            <button onclick="navigate('menu')" class="px-10 py-4 bg-gradient-to-r from-orange-500 to-red-600 hover:from-orange-600 hover:to-red-700 text-white rounded-full font-black text-lg shadow-xl transition transform hover:-translate-y-1 hover:scale-105">Mulai Eksplorasi 🚀</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderMenuHTML() {
+            let cardsHTML = modulesData.map((m, i) => `
+                <div onclick="navigate('module', ${i})" class="bg-white p-6 rounded-2xl shadow border-b-4 border-orange-400 cursor-pointer hover:shadow-xl transition transform hover:-translate-y-1 flex flex-col items-center text-center">
+                    <div class="text-5xl mb-4 bg-orange-50 p-4 rounded-full">${m.icon}</div>
+                    <h3 class="font-bold text-gray-800 leading-tight">${m.title}</h3>
+                    <div class="mt-auto pt-4 w-full">
+                        <span class="text-sm font-semibold text-orange-600 hover:text-orange-800">Buka Bab ➔</span>
+                    </div>
+                </div>
+            `).join('');
+
+            return `
+                <div class="fade-in max-w-5xl mx-auto">
+                    <div class="flex justify-between items-center mb-8">
+                        <h2 class="text-3xl font-extrabold text-gray-800 border-l-8 border-orange-500 pl-4">Peta Petualangan Materi</h2>
+                    </div>
+                    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-6">
+                        ${cardsHTML}
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderModuleHTML(index) {
+            const module = modulesData[index];
+            const hasPrev = index > 0;
+            const hasNext = index < modulesData.length - 1;
+
+            let quizHTML = module.quiz.map((q, qIndex) => {
+                const optionsHTML = q.options.map((opt, oIndex) => `
+                    <label class="block p-3 border rounded-lg hover:bg-orange-50 cursor-pointer transition mb-2 font-medium text-gray-700">
+                        <input type="radio" name="formative_${index}_${qIndex}" value="${oIndex}" class="mr-2 accent-orange-500" onchange="submitFormative(${index}, ${qIndex}, ${oIndex}, ${q.answer})">
+                        ${opt}
+                    </label>
+                `).join('');
+                return `
+                    <div class="mb-6 bg-white p-5 rounded-xl border border-gray-200 shadow-sm" id="formative_container_${index}_${qIndex}">
+                        <p class="font-bold text-gray-800 mb-3">${qIndex + 1}. ${q.q}</p>
+                        <div class="space-y-2">
+                            ${optionsHTML}
+                        </div>
+                        <div id="feedback_${index}_${qIndex}" class="mt-3 p-3 rounded-lg hidden text-sm"></div>
+                    </div>
+                `;
+            }).join('');
+
+            return `
+                <div class="fade-in max-w-4xl mx-auto">
+                    <!-- Navigasi Atas -->
+                    <div class="mb-4 flex items-center justify-between text-sm text-gray-500">
+                        <button onclick="navigate('menu')" class="hover:text-orange-600 flex items-center font-bold">← Kembali ke Peta</button>
+                        <span class="font-bold text-gray-400">Bab ${index + 1} / ${modulesData.length}</span>
+                    </div>
+
+                    <!-- Header Materi -->
+                    <div class="bg-gradient-to-r from-orange-500 to-red-500 p-6 md:p-8 rounded-t-3xl shadow-md text-white flex items-center">
+                        <div class="text-6xl mr-6 bg-white bg-opacity-20 p-2 rounded-xl">${module.icon}</div>
+                        <h1 class="text-2xl md:text-4xl font-extrabold tracking-tight">${module.title}</h1>
+                    </div>
+
+                    <!-- Konten Materi -->
+                    <div class="bg-white p-6 md:p-8 rounded-b-3xl shadow-md border-x border-b border-gray-200 text-gray-800 leading-relaxed text-base md:text-lg mb-8">
+                        ${module.content}
+                    </div>
+
+                    <!-- Latihan Formatif -->
+                    <div class="bg-yellow-100 p-6 md:p-8 rounded-3xl border border-yellow-300 mb-8 shadow-inner">
+                        <div class="flex items-center mb-6 border-b-2 border-yellow-400 pb-2">
+                            <span class="text-3xl mr-3">✍️</span>
+                            <h3 class="text-2xl font-black text-yellow-800">Latihan Cek Pemahaman</h3>
+                        </div>
+                        ${quizHTML}
+                    </div>
+
+                    <!-- Navigasi Bawah -->
+                    <div class="flex justify-between items-center bg-white p-5 rounded-2xl shadow border border-gray-200">
+                        ${hasPrev ? `<button onclick="navigate('module', ${index - 1})" class="px-5 py-2.5 bg-gray-200 hover:bg-gray-300 rounded-lg font-bold transition text-gray-700">← Bab Sebelumnya</button>` : '<div></div>'}
+                        ${hasNext ? `<button onclick="navigate('module', ${index + 1})" class="px-6 py-2.5 bg-orange-500 hover:bg-orange-600 text-white rounded-lg font-bold transition shadow transform hover:scale-105">Lanjut Bab ${index + 2} →</button>` : `<button onclick="navigate('assessment')" class="px-6 py-2.5 bg-green-500 hover:bg-green-600 text-white rounded-lg font-bold transition shadow transform hover:scale-105">Masuk Asesmen Akhir 🚀</button>`}
+                    </div>
+                </div>
+            `;
+        }
+
+        // --- INTERACTIVE LOGIC (Tools & Games) ---
+
+        // Konversi Suhu
+        function calculateTemp() {
+            let val = parseFloat(document.getElementById('temp-input').value);
+            let from = document.getElementById('temp-scale').value;
+            let resultBox = document.getElementById('temp-result');
+            
+            if(isNaN(val)) {
+                resultBox.innerHTML = "<p class='col-span-4 text-red-500 font-bold'>Masukkan angka suhu terlebih dahulu.</p>";
+                return;
+            }
+
+            let c, r, f, k;
+            
+            if(from === 'C') { c = val; }
+            else if(from === 'R') { c = (5/4) * val; }
+            else if(from === 'F') { c = (5/9) * (val - 32); }
+            else if(from === 'K') { c = val - 273; }
+
+            // Hitung sisa
+            r = (4/5) * c;
+            f = (9/5 * c) + 32;
+            k = c + 273;
+
+            resultBox.innerHTML = `
+                <div class="bg-blue-100 p-3 rounded font-bold">Celsius<br>${c.toFixed(2)} °C</div>
+                <div class="bg-blue-200 p-3 rounded font-bold">Reamur<br>${r.toFixed(2)} °R</div>
+                <div class="bg-blue-300 p-3 rounded font-bold">Fahrenheit<br>${f.toFixed(2)} °F</div>
+                <div class="bg-blue-400 p-3 rounded font-bold text-white">Kelvin<br>${k.toFixed(2)} K</div>
+            `;
+        }
+
+        // Game Perpindahan Kalor
+        const htEvents = [
+            { t: "Menetaskan telur ayam menggunakan cahaya lampu pijar.", a: "Radiasi" },
+            { t: "Asap pembakaran pabrik membumbung tinggi ke udara.", a: "Konveksi" },
+            { t: "Menyetrika pakaian seragam agar licin.", a: "Konduksi" },
+            { t: "Merasakan kehangatan saat menjemur badan di pagi hari.", a: "Radiasi" },
+            { t: "Panci logam panas semua meski hanya bawahnya yang kena api.", a: "Konduksi" },
+        ];
+        let currentHt = 0;
+        function checkHT(answer) {
+            let p = document.getElementById('ht-result');
+            let q = document.getElementById('ht-event');
+            if(answer === htEvents[currentHt].a) {
+                p.innerHTML = "✅ BENAR! (" + answer + ")";
+                p.className = "mt-4 font-bold h-6 text-green-600 bounce";
+                currentHt = (currentHt + 1) % htEvents.length;
+                setTimeout(()=> {
+                    q.innerHTML = htEvents[currentHt].t;
+                    p.innerHTML = "";
+                }, 1500);
+            } else {
+                p.innerHTML = "❌ Salah, coba analisa lagi!";
+                p.className = "mt-4 font-bold h-6 text-red-600";
+            }
+        }
+
+        // Kalkulator Kalor Q=mcDT
+        function calculateHeatQ() {
+            let m = parseFloat(document.getElementById('calc-m').value);
+            let c = parseFloat(document.getElementById('calc-c').value);
+            let t1 = parseFloat(document.getElementById('calc-t1').value);
+            let t2 = parseFloat(document.getElementById('calc-t2').value);
+            let res = document.getElementById('q-result');
+            
+            if(isNaN(m) || isNaN(c) || isNaN(t1) || isNaN(t2)) {
+                res.innerHTML = "<span class='text-red-500 font-bold'>Lengkapi semua kotak angka!</span>";
+                res.style.display = 'block';
+                return;
+            }
+            
+            let dT = Math.abs(t2 - t1);
+            let Q = m * c * dT;
+            
+            res.innerHTML = `
+                <div class="text-sm font-mono text-left mb-2">
+                    ΔT (Perubahan) = ${Math.max(t2,t1)} - ${Math.min(t2,t1)} = ${dT}°C<br>
+                    Q = m × c × ΔT<br>
+                    Q = ${m} × ${c} × ${dT}
+                </div>
+                <div class="text-2xl font-black text-green-700 bg-green-50 py-2 border rounded border-green-200">
+                    Q = ${Q.toLocaleString('id-ID')} Joule
+                </div>
+            `;
+            res.style.display = 'block';
+        }
+
+        // Game Sortir Benda (Konduktor / Isolator)
+        const sortItems = [
+            { name: "ALUMINIUM", type: "konduktor" },
+            { name: "KAYU KERING", type: "isolator" },
+            { name: "TEMBAGA KABEL", type: "konduktor" },
+            { name: "PLASTIK EBONIT", type: "isolator" },
+            { name: "PAKU BESI", type: "konduktor" },
+            { name: "GABUS STYROFOAM", type: "isolator" }
+        ];
+        let currentSort = 0;
+        function checkSort(answer) {
+            let r = document.getElementById('sort-result');
+            let itemDisplay = document.getElementById('sort-item');
+            
+            if(answer === sortItems[currentSort].type) {
+                r.innerHTML = "✅ Tepat Sekali!";
+                r.className = "mt-4 font-bold text-lg h-6 text-green-600";
+                currentSort = (currentSort + 1) % sortItems.length;
+                setTimeout(()=> {
+                    itemDisplay.innerHTML = sortItems[currentSort].name;
+                    r.innerHTML = "";
+                    itemDisplay.classList.remove('animate-pulse');
+                    void itemDisplay.offsetWidth; // trigger reflow
+                    itemDisplay.classList.add('animate-pulse');
+                }, 1000);
+            } else {
+                r.innerHTML = "❌ Salah! Coba ingat sifat zat ini.";
+                r.className = "mt-4 font-bold text-lg h-6 text-red-600";
+            }
+        }
+
+        // Animasi Pemuaian
+        let expandInterval;
+        let metalWidth = 50;
+        function expandMetal() {
+            clearInterval(expandInterval);
+            let bar = document.getElementById('metal-bar');
+            bar.classList.add('bg-red-500'); // jadi merah panas
+            bar.classList.remove('from-gray-500', 'to-gray-700');
+            expandInterval = setInterval(() => {
+                if(metalWidth < 98) {
+                    metalWidth += 2;
+                    bar.style.width = metalWidth + '%';
+                }
+            }, 100);
+        }
+        function shrinkMetal() {
+            clearInterval(expandInterval);
+            let bar = document.getElementById('metal-bar');
+            bar.classList.remove('bg-red-500');
+            bar.classList.add('from-gray-500', 'to-gray-700'); // dingin abu2
+            expandInterval = setInterval(() => {
+                if(metalWidth > 50) {
+                    metalWidth -= 1;
+                    bar.style.width = metalWidth + '%';
+                } else {
+                    clearInterval(expandInterval);
+                }
+            }, 50);
+        }
+
+        // --- FORMATIVE QUIZ LOGIC ---
+        function submitFormative(modIndex, qIndex, selectedIndex, correctIndex) {
+            const feedbackBox = document.getElementById(`feedback_${modIndex}_${qIndex}`);
+            const radios = document.getElementsByName(`formative_${modIndex}_${qIndex}`);
+            radios.forEach(r => r.disabled = true);
+            
+            const explanation = modulesData[modIndex].quiz[qIndex].pembahasan;
+            
+            if(selectedIndex === correctIndex) {
+                feedbackBox.innerHTML = `<span class="text-xl">✅</span> <strong>Hebat! Jawaban Benar.</strong> <br> ${explanation}`;
+                feedbackBox.className = "mt-3 p-4 rounded-xl bg-green-50 text-green-900 border-2 border-green-400 text-sm fade-in block";
+            } else {
+                feedbackBox.innerHTML = `<span class="text-xl">❌</span> <strong>Ups, Kurang Tepat.</strong> <br> ${explanation}`;
+                feedbackBox.className = "mt-3 p-4 rounded-xl bg-red-50 text-red-900 border-2 border-red-400 text-sm fade-in block";
+            }
+        }
+
+        // --- FINAL ASSESSMENT (HOTS) LOGIC ---
+        function renderFinalAssessment() {
+            const container = document.getElementById('app-content');
+            let isComplete = appState.finalAssessmentAnswers.filter(a => a !== null).length === finalQuizData.length;
+
+            if (isComplete) {
+                showFinalAssessmentResult(container);
+                return;
+            }
+
+            const qIndex = appState.finalAssessmentIndex;
+            const q = finalQuizData[qIndex];
+            
+            const optionsHTML = q.options.map((opt, idx) => `
+                <div onclick="selectFinalAnswer(${idx})" class="p-4 border-2 rounded-xl mb-3 cursor-pointer transition-all duration-200 ${appState.finalAssessmentAnswers[qIndex] === idx ? 'border-orange-500 bg-orange-50 shadow-md scale-[1.01]' : 'border-gray-200 hover:border-orange-300 bg-white'}">
+                    <span class="font-bold text-gray-700 text-base md:text-lg flex items-start gap-3">
+                        <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-gray-200 text-xs flex-shrink-0 mt-0.5">${String.fromCharCode(65+idx)}</span>
+                        ${opt.substring(3)} <!-- removes the A. B. prefix as we styled it -->
+                    </span>
+                </div>
+            `).join('');
+
+            const progressWidth = ((qIndex + 1) / finalQuizData.length) * 100;
+
+            container.innerHTML = `
+                <div class="max-w-4xl mx-auto fade-in pb-10">
+                    <!-- Header -->
+                    <div class="bg-gradient-to-r from-red-600 to-orange-500 text-white p-6 md:p-8 rounded-t-3xl shadow-lg relative overflow-hidden">
+                        <div class="relative z-10">
+                            <h2 class="text-3xl md:text-4xl font-black mb-2">Asesmen Akhir HOTS 🧠</h2>
+                            <p class="text-orange-100 font-medium">Uji Nalar: Analisis masalah nyata berbekal ilmu IPA-mu!</p>
+                        </div>
+                        <div class="absolute -right-4 -top-4 text-9xl opacity-20">⚙️</div>
+                    </div>
+                    
+                    <!-- Progress -->
+                    <div class="bg-white border-x border-gray-200 p-5">
+                        <div class="flex justify-between text-sm font-bold text-gray-500 mb-2">
+                            <span>Tantangan ${qIndex + 1} dari ${finalQuizData.length}</span>
+                        </div>
+                        <div class="w-full bg-gray-100 rounded-full h-3 border shadow-inner">
+                            <div class="bg-gradient-to-r from-yellow-400 to-orange-500 h-full rounded-full transition-all duration-500" style="width: ${progressWidth}%"></div>
+                        </div>
+                    </div>
+
+                    <!-- Question Body -->
+                    <div class="bg-white border-x border-b border-gray-200 p-6 md:p-10 rounded-b-3xl shadow-lg mb-8">
+                        <p class="text-lg md:text-xl text-gray-800 font-bold mb-8 leading-relaxed">${q.q}</p>
+                        <div class="space-y-1">
+                            ${optionsHTML}
+                        </div>
+                    </div>
+
+                    <!-- Navigation -->
+                    <div class="flex justify-between items-center">
+                        <button onclick="navFinalQuiz('prev')" class="${qIndex === 0 ? 'invisible' : ''} px-6 py-3 bg-white hover:bg-gray-100 text-gray-800 font-bold border-2 border-gray-300 rounded-xl transition shadow">← Kembali</button>
+                        
+                        ${qIndex === finalQuizData.length - 1 
+                            ? `<button onclick="finishFinalQuiz()" class="px-8 py-3 bg-green-500 hover:bg-green-600 text-white font-black rounded-xl shadow-xl transition transform hover:scale-105">Kunci & Lihat Nilai 🎯</button>`
+                            : `<button onclick="navFinalQuiz('next')" class="px-8 py-3 bg-orange-500 hover:bg-orange-600 text-white font-bold rounded-xl shadow-lg transition">Simpan & Lanjut →</button>`
+                        }
+                    </div>
+                </div>
+            `;
+        }
+
+        function selectFinalAnswer(optIndex) {
+            appState.finalAssessmentAnswers[appState.finalAssessmentIndex] = optIndex;
+            renderFinalAssessment();
+        }
+
+        function navFinalQuiz(dir) {
+            if(dir === 'prev' && appState.finalAssessmentIndex > 0) {
+                appState.finalAssessmentIndex--;
+            } else if (dir === 'next' && appState.finalAssessmentIndex < finalQuizData.length - 1) {
+                appState.finalAssessmentIndex++;
+            }
+            renderFinalAssessment();
+        }
+
+        function finishFinalQuiz() {
+            if(appState.finalAssessmentAnswers.includes(null)) {
+                // simple custom toast
+                let toast = document.createElement('div');
+                toast.className = "fixed top-20 left-1/2 transform -translate-x-1/2 bg-red-600 text-white px-8 py-4 rounded-full shadow-2xl z-50 font-bold animate-bounce";
+                toast.innerText = "⚠️ Peringatan: Jawab semua soal sebelum menyelesaikan!";
+                document.body.appendChild(toast);
+                setTimeout(() => toast.remove(), 3500);
+                return;
+            }
+            renderFinalAssessment();
+        }
+
+        function showFinalAssessmentResult(container) {
+            let correctCount = 0;
+            let reviewHTML = '';
+
+            finalQuizData.forEach((q, i) => {
+                let userAns = appState.finalAssessmentAnswers[i];
+                let isCorrect = userAns === q.answer;
+                if(isCorrect) correctCount++;
+
+                reviewHTML += `
+                    <div class="mb-8 p-6 border-2 rounded-2xl ${isCorrect ? 'bg-green-50 border-green-300' : 'bg-red-50 border-red-300'} shadow-sm">
+                        <div class="flex gap-4 items-start">
+                            <div class="text-3xl">${isCorrect ? '✅' : '❌'}</div>
+                            <div class="w-full">
+                                <p class="font-bold text-gray-900 mb-3 text-lg">${i+1}. ${q.q}</p>
+                                <div class="space-y-2 mb-4">
+                                    <p class="text-sm bg-white p-2 border rounded ${isCorrect ? 'border-green-400 text-green-800 font-semibold' : 'text-gray-500'}"><strong>Jawabanmu:</strong> ${userAns !== null ? q.options[userAns] : '-'}</p>
+                                    ${!isCorrect ? `<p class="text-sm bg-green-100 p-2 border border-green-400 rounded text-green-800 font-bold"><strong>Jawaban Benar:</strong> ${q.options[q.answer]}</p>` : ''}
+                                </div>
+                                <div class="p-4 bg-white rounded-xl text-sm text-gray-700 border-l-4 ${isCorrect ? 'border-green-500' : 'border-red-500'} shadow-inner">
+                                    <strong>💡 Kunci Pembahasan Ilmiah:</strong><br> ${q.explanation}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+
+            let score = (correctCount / finalQuizData.length) * 100;
+            let gradeMsg = "";
+            let trophy = "";
+            if(score >= 80) { gradeMsg = "Sang Ahli Sains! 🌟 Analisismu Luar Biasa."; trophy="🏆"; }
+            else if(score >= 60) { gradeMsg = "Pencari Ilmu yang Hebat! 👍 Sedikit lagi sempurna."; trophy="🥈"; }
+            else { gradeMsg = "Pantang Menyerah! 💪 Mari baca ulang materinya perlahan."; trophy="🥉"; }
+
+            container.innerHTML = `
+                <div class="max-w-4xl mx-auto fade-in pb-10">
+                    <div class="bg-gradient-to-b from-white to-gray-50 p-8 md:p-12 rounded-3xl shadow-2xl border-t-8 border-orange-500 text-center mb-10">
+                        <div class="text-7xl mb-4 animate-bounce">${trophy}</div>
+                        <h2 class="text-3xl md:text-4xl font-black text-gray-800 mb-2">Raport Analisis HOTS</h2>
+                        
+                        <div class="text-[8rem] leading-none font-black text-${score >= 70 ? 'green' : 'red'}-500 my-6 drop-shadow-md">
+                            ${score}
+                        </div>
+                        
+                        <p class="text-2xl font-bold text-gray-700 mb-2">${gradeMsg}</p>
+                        <p class="text-gray-500 text-lg font-medium">Berhasil membongkar ${correctCount} dari ${finalQuizData.length} kasus fisika.</p>
+                        
+                        <div class="mt-10 flex flex-col sm:flex-row justify-center gap-4">
+                            <button onclick="navigate('assessment')" class="px-8 py-3 bg-white border-2 border-gray-300 hover:bg-gray-100 text-gray-800 rounded-xl font-bold shadow transition">🔄 Uji Ulang Otak</button>
+                            <button onclick="navigate('reflection')" class="px-8 py-3 bg-gradient-to-r from-blue-600 to-blue-500 hover:from-blue-700 hover:to-blue-600 text-white rounded-xl font-bold shadow-lg transition transform hover:scale-105">Lanjut Tulis Jurnal Refleksi 📝</button>
+                        </div>
+                    </div>
+
+                    <div class="bg-white p-6 md:p-10 rounded-3xl shadow-xl border border-gray-200">
+                        <div class="border-b-4 border-gray-200 pb-4 mb-8">
+                            <h3 class="text-2xl font-black text-gray-800">Bedah Kasus & Pembahasan</h3>
+                            <p class="text-gray-500">Pelajari letak kesalahanmu agar makin cerdas!</p>
+                        </div>
+                        ${reviewHTML}
+                    </div>
+                </div>
+            `;
+        }
+
+        // --- REFLECTION LOGIC ---
+        const reflectionQuestions = [
+            "Apa pengetahuan baru yang paling mengejutkan/menarik bagimu tentang Suhu dan Kalor?",
+            "Jelaskan singkat dengan bahasamu: Apa bedanya 'Suhu' dan 'Kalor'?",
+            "Mengapa kita sangat dilarang mengukur benda panas hanya dengan menyentuhnya (menggunakan kulit)?",
+            "Bagaimana cara mudahmu mengingat rumus mengubah Celsius ke Kelvin?",
+            "Mengapa besi di siang hari terasa panas, tetapi balok kayu tidak terlalu panas, padahal sama-sama dijemur?",
+            "Menurutmu, benda di rumahmu mana yang berfungsi sangat baik sebagai Isolator Panas? Sebutkan alasannya.",
+            "Bayangkan tidak ada celah pada rel kereta api. Apa bayangan terburukmu saat siang terik?",
+            "Fenomena pemuaian alam atau penyusutan apa yang sering kamu amati langsung di sekitarmu?",
+            "Topik bagian mana (dari 7 Bab) yang paling gampang dan paling bikin pusing? Mengapa?",
+            "Setelah belajar ini, tindakan cerdas apa yang akan kamu lakukan di dapur/kehidupan sehari-hari terkait panas?"
+        ];
+
+        function renderReflectionHTML() {
+            let savedData = JSON.parse(localStorage.getItem('ipa_skp_reflection')) || {};
+            let savedLevel = localStorage.getItem('ipa_skp_level') || '';
+
+            let questionsHTML = reflectionQuestions.map((q, i) => `
+                <div class="mb-6 bg-white p-5 rounded-2xl shadow-sm border border-gray-100">
+                    <label class="block text-gray-800 font-bold mb-3 text-lg">💡 ${i+1}. ${q}</label>
+                    <textarea id="ref_q_${i}" rows="3" class="w-full p-4 bg-gray-50 border border-gray-300 rounded-xl focus:ring-4 focus:ring-blue-200 focus:outline-none transition resize-none" placeholder="Tulis cerita logis dan jujurmu di sini...">${savedData[i] || ''}</textarea>
+                </div>
+            `).join('');
+
+            return `
+                <div class="max-w-4xl mx-auto fade-in pb-10">
+                    <div class="bg-white p-8 md:p-12 rounded-3xl shadow-xl border-t-[12px] border-blue-500">
+                        <div class="text-center mb-10">
+                            <h2 class="text-4xl font-black text-gray-800 mb-3">Jurnal Saintis Muda 📔</h2>
+                            <p class="text-gray-500 text-lg">Ilmuwan sejati selalu merefleksikan apa yang ia amati. Jawablah sesuai isi kepalamu!</p>
+                        </div>
+                        
+                        <div class="space-y-2 rounded-xl">
+                            ${questionsHTML}
+                        </div>
+
+                        <div class="mt-10 bg-gradient-to-r from-blue-50 to-indigo-50 p-8 rounded-2xl border-2 border-blue-200 text-center shadow-inner">
+                            <h3 class="font-black text-xl mb-6 text-blue-900">Jujur, seberapa nyangkut ilmu ini di kepalamu?</h3>
+                            <div class="flex flex-wrap justify-center gap-3 md:gap-6">
+                                <label class="cursor-pointer bg-white px-4 py-3 rounded-xl border-2 hover:border-blue-500 transition shadow-sm font-bold text-gray-700">
+                                    <input type="radio" name="ref_level" value="Sangat Memahami" class="mr-2 accent-blue-600 scale-125" ${savedLevel === 'Sangat Memahami' ? 'checked' : ''}> Sangat Paham 🧠
+                                </label>
+                                <label class="cursor-pointer bg-white px-4 py-3 rounded-xl border-2 hover:border-green-500 transition shadow-sm font-bold text-gray-700">
+                                    <input type="radio" name="ref_level" value="Memahami" class="mr-2 accent-green-600 scale-125" ${savedLevel === 'Memahami' ? 'checked' : ''}> Paham kok 👍
+                                </label>
+                                <label class="cursor-pointer bg-white px-4 py-3 rounded-xl border-2 hover:border-yellow-500 transition shadow-sm font-bold text-gray-700">
+                                    <input type="radio" name="ref_level" value="Cukup Memahami" class="mr-2 accent-yellow-600 scale-125" ${savedLevel === 'Cukup Memahami' ? 'checked' : ''}> Lumayan 🤔
+                                </label>
+                                <label class="cursor-pointer bg-white px-4 py-3 rounded-xl border-2 hover:border-red-500 transition shadow-sm font-bold text-gray-700">
+                                    <input type="radio" name="ref_level" value="Butuh Bimbingan" class="mr-2 accent-red-600 scale-125" ${savedLevel === 'Butuh Bimbingan' ? 'checked' : ''}> Blank, Butuh Guru 😭
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="mt-10 text-center relative">
+                            <button onclick="saveReflection()" class="px-10 py-4 bg-blue-600 hover:bg-blue-700 text-white font-black text-lg rounded-2xl shadow-xl transition transform hover:scale-105 active:scale-95">Simpan Jurnal di Browser 💾</button>
+                            <div id="save-msg" class="absolute left-0 right-0 -bottom-8 text-green-600 font-bold transition-opacity duration-300 opacity-0">Berhasil dikunci dalam memori! ✨</div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function saveReflection() {
+            let data = {};
+            for(let i=0; i<reflectionQuestions.length; i++){
+                data[i] = document.getElementById(`ref_q_${i}`).value;
+            }
+            let levelRadio = document.querySelector('input[name="ref_level"]:checked');
+            let level = levelRadio ? levelRadio.value : '';
+
+            localStorage.setItem('ipa_skp_reflection', JSON.stringify(data));
+            localStorage.setItem('ipa_skp_level', level);
+
+            let msg = document.getElementById('save-msg');
+            msg.style.opacity = '1';
+            setTimeout(() => { msg.style.opacity = '0'; }, 3000);
+        }
+
+        // Initialize App
+        window.onload = () => {
+            navigate('home');
+        };
+    </script>
+</body>
+</html>

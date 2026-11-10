@@ -1,0 +1,1265 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Petualangan Ilmuwan Muda - IPA Kelas VII</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        heading: ['Nunito', 'sans-serif'],
+                    },
+                    colors: {
+                        'edu-blue': '#3B82F6',
+                        'edu-green': '#10B981',
+                        'edu-yellow': '#FBBF24',
+                        'edu-orange': '#F97316',
+                        'edu-dark': '#1F2937',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom Animations & Styles */
+        body { font-family: 'Inter', sans-serif; background-color: #F0F9FF; }
+        h1, h2, h3, .heading-font { font-family: 'Nunito', sans-serif; }
+        
+        .page-section { display: none; animation: fadeIn 0.5s ease-in-out; }
+        .page-section.active { display: block; }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Glassmorphism cards */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(10px);
+            border-radius: 1rem;
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+
+        /* Simulation Styles */
+        .caliper-container { position: relative; width: 100%; height: 150px; background: #e2e8f0; border-radius: 8px; overflow: hidden; border: 2px solid #cbd5e1; }
+        .caliper-main-scale { position: absolute; top: 20px; left: 0; width: 2000px; height: 60px; background: #f8fafc; border-bottom: 2px solid #94a3b8; }
+        .caliper-mark { position: absolute; bottom: 0; width: 2px; background: #334155; }
+        .caliper-vernier { position: absolute; top: 80px; left: 0; width: 300px; height: 50px; background: rgba(59, 130, 246, 0.2); border: 2px solid #3b82f6; border-radius: 4px; transition: transform 0.1s; cursor: grab; }
+        
+        /* Interactive Elements */
+        .interactive-hover { transition: all 0.3s ease; cursor: pointer; }
+        .interactive-hover:hover { transform: translateY(-5px); box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1); }
+        
+        /* Hide scrollbar for clean UI */
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        .correct-anim { animation: pulseGreen 0.5s; }
+        .wrong-anim { animation: shakeRed 0.5s; }
+        @keyframes pulseGreen { 0% { background-color: #10B981; color: white; } 100% { background-color: white; color: black; } }
+        @keyframes shakeRed { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-5px); background-color: #EF4444; color: white; } 75% { transform: translateX(5px); background-color: #EF4444; color: white; } }
+    </style>
+</head>
+<body class="text-gray-800 flex h-screen overflow-hidden">
+
+    <!-- Mobile Menu Overlay -->
+    <div id="mobileMenu" class="fixed inset-0 bg-edu-dark bg-opacity-95 z-50 hidden flex-col justify-center items-center">
+        <button onclick="toggleMenu()" class="absolute top-6 right-6 text-white text-3xl">&times;</button>
+        <div id="mobileNavLinks" class="flex flex-col space-y-4 text-center w-full px-4 overflow-y-auto max-h-[80vh] no-scrollbar">
+            <!-- Populated by JS -->
+        </div>
+    </div>
+
+    <!-- Sidebar (Desktop) -->
+    <aside class="hidden md:flex w-72 bg-white shadow-xl flex-col z-10 h-full relative">
+        <div class="p-6 bg-gradient-to-br from-edu-blue to-edu-green text-white">
+            <h2 class="text-2xl font-bold heading-font leading-tight">Ilmuwan Muda</h2>
+            <p class="text-sm mt-2 opacity-90">SMPN Satap Wulublolong</p>
+        </div>
+        <nav id="desktopNavLinks" class="flex-1 overflow-y-auto py-4 space-y-1 custom-scrollbar">
+            <!-- Populated by JS -->
+        </nav>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 flex flex-col h-full relative overflow-hidden">
+        <!-- Header -->
+        <header class="bg-white shadow-sm p-4 flex justify-between items-center z-10">
+            <div class="flex items-center gap-3">
+                <button onclick="toggleMenu()" class="md:hidden text-2xl text-edu-blue p-2">
+                    &#9776;
+                </button>
+                <h2 id="currentSectionTitle" class="text-xl font-bold text-edu-dark heading-font">Beranda</h2>
+            </div>
+            <div class="flex gap-2">
+                <span class="bg-edu-yellow text-edu-dark text-xs font-bold px-3 py-1 rounded-full flex items-center shadow-sm">
+                    ⭐ <span id="userScore">0</span>
+                </span>
+            </div>
+        </header>
+
+        <!-- Content Container -->
+        <div class="flex-1 overflow-y-auto p-4 sm:p-8 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAiIGhlaWdodD0iMjAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGNpcmNsZSBjeD0iMiIgY3k9IjIiIHI9IjEiIGZpbGw9IiNDQkQ1RTEiLz48L3N2Zz4=')] bg-repeat" id="contentArea">
+            
+            <!-- SECTION 1: Beranda -->
+            <section id="sec-beranda" class="page-section active max-w-4xl mx-auto">
+                <div class="glass-card p-8 text-center bg-gradient-to-b from-white to-blue-50">
+                    <div class="text-6xl mb-4">🔬🚀</div>
+                    <h1 class="text-4xl md:text-5xl font-extrabold text-edu-blue heading-font mb-4">PETUALANGAN ILMUWAN MUDA</h1>
+                    <h3 class="text-xl text-edu-orange font-semibold mb-6">Jelajahi Sains, Lakukan Percobaan, Temukan Pengetahuan!</h3>
+                    <p class="text-gray-600 mb-8 max-w-2xl mx-auto">Selamat datang di Laboratorium Virtual IPA Kelas VII SMPN Satap Wulublolong. Di sini kamu akan belajar menjadi seorang ilmuwan sungguhan. Mari mulai petualanganmu menemukan hakikat sains dan memecahkan masalah dengan metode ilmiah!</p>
+                    <button onclick="navTo('sec-hakikat')" class="bg-edu-green hover:bg-green-600 text-white font-bold py-3 px-8 rounded-full shadow-lg transform transition hover:scale-105">
+                        Mulai Petualangan 🚀
+                    </button>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mt-8">
+                    <div class="glass-card p-6 text-center interactive-hover border-t-4 border-edu-blue">
+                        <div class="text-4xl mb-3">🧐</div>
+                        <h4 class="font-bold text-lg mb-2">Amati</h4>
+                        <p class="text-sm text-gray-600">Pelajari fenomena alam dan temukan rasa ingin tahumu.</p>
+                    </div>
+                    <div class="glass-card p-6 text-center interactive-hover border-t-4 border-edu-yellow">
+                        <div class="text-4xl mb-3">🧪</div>
+                        <h4 class="font-bold text-lg mb-2">Coba</h4>
+                        <p class="text-sm text-gray-600">Lakukan simulasi dan rancang percobaan di lab virtual.</p>
+                    </div>
+                    <div class="glass-card p-6 text-center interactive-hover border-t-4 border-edu-green">
+                        <div class="text-4xl mb-3">💡</div>
+                        <h4 class="font-bold text-lg mb-2">Temukan</h4>
+                        <p class="text-sm text-gray-600">Tarik kesimpulan dan jadilah pemecah masalah.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECTION 2: Hakikat Ilmu Sains -->
+            <section id="sec-hakikat" class="page-section max-w-4xl mx-auto">
+                <div class="glass-card p-6 mb-6">
+                    <h2 class="text-3xl font-bold text-edu-blue mb-4 flex items-center gap-2"><span class="text-4xl">🌍</span> Apa itu Sains?</h2>
+                    <p class="mb-4"><strong>Sains</strong> berasal dari bahasa Latin <em>scientia</em> yang berarti pengetahuan. Sains adalah ilmu pengetahuan yang mempelajari gejala alam melalui pengamatan, penyelidikan, percobaan, pengumpulan data, dan pembuktian secara sistematis.</p>
+                    
+                    <h3 class="text-xl font-bold text-edu-dark mt-6 mb-3 border-b-2 border-edu-yellow inline-block">Karakteristik Ilmu Sains</h3>
+                    <ul class="list-none space-y-2 mb-6">
+                        <li class="flex items-start gap-2">✅ <span><strong>Berdasarkan fakta:</strong> Bukan tebakan, melainkan bukti nyata.</span></li>
+                        <li class="flex items-start gap-2">✅ <span><strong>Pengamatan:</strong> Diperoleh dengan menggunakan pancaindra atau alat bantu.</span></li>
+                        <li class="flex items-start gap-2">✅ <span><strong>Metode Ilmiah:</strong> Dilakukan dengan langkah-langkah yang teratur.</span></li>
+                        <li class="flex items-start gap-2">✅ <span><strong>Dapat diuji:</strong> Orang lain bisa mengulang percobaan dan mendapat hasil yang sama.</span></li>
+                    </ul>
+
+                    <h3 class="text-xl font-bold text-edu-dark mt-6 mb-3 border-b-2 border-edu-green inline-block">Sains di Sekitarmu!</h3>
+                    <p class="text-sm text-gray-500 mb-4">Klik kartu di bawah ini untuk melihat penjelasan sainsnya.</p>
+                    <div class="grid grid-cols-2 md:grid-cols-3 gap-4" id="fenomena-sains-container">
+                        <!-- Generated by JS -->
+                    </div>
+                </div>
+
+                <div class="glass-card p-6 bg-blue-50 border-2 border-blue-200">
+                    <h3 class="text-xl font-bold text-edu-blue mb-4">Sikap Ilmiah Seorang Ilmuwan</h3>
+                    <p class="mb-4">Untuk menjadi ilmuwan muda, kamu harus memiliki sikap berikut:</p>
+                    <div class="flex flex-wrap gap-2 mb-6">
+                        <span class="bg-white px-3 py-1 rounded-full shadow-sm text-sm border border-gray-200">Rasa Ingin Tahu Tinggi</span>
+                        <span class="bg-white px-3 py-1 rounded-full shadow-sm text-sm border border-gray-200">Jujur pada Data</span>
+                        <span class="bg-white px-3 py-1 rounded-full shadow-sm text-sm border border-gray-200">Teliti & Sabar</span>
+                        <span class="bg-white px-3 py-1 rounded-full shadow-sm text-sm border border-gray-200">Objektif (Apa adanya)</span>
+                        <span class="bg-white px-3 py-1 rounded-full shadow-sm text-sm border border-gray-200">Terbuka pada Pendapat</span>
+                    </div>
+
+                    <!-- Mini Quiz -->
+                    <div class="bg-white p-4 rounded-lg shadow-inner">
+                        <h4 class="font-bold mb-2 text-edu-orange">Tantangan Cepat!</h4>
+                        <p class="text-sm mb-3">Andi melihat tanamannya layu. Ia langsung menyimpulkan bahwa tanamannya dimakan hama tanpa memeriksanya. Apakah Andi menunjukkan sikap ilmiah?</p>
+                        <div class="flex gap-2">
+                            <button onclick="checkMiniQuiz(this, false, 'Salah! Andi tidak objektif dan tidak mencari bukti fakta (menyimpulkan tanpa bukti).')" class="px-4 py-2 bg-gray-100 hover:bg-gray-200 rounded text-sm transition">Ya, sudah benar</button>
+                            <button onclick="checkMiniQuiz(this, true, 'Tepat! Seorang ilmuwan tidak boleh asal menyimpulkan tanpa melakukan pengamatan dan mencari bukti.')" class="px-4 py-2 bg-gray-100 hover:bg-gray-200 rounded text-sm transition">Tidak, itu salah</button>
+                        </div>
+                        <p class="text-sm mt-2 font-semibold hidden quiz-feedback"></p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECTION 3: Cabang Sains -->
+            <section id="sec-cabang" class="page-section max-w-5xl mx-auto">
+                <div class="text-center mb-8">
+                    <h2 class="text-3xl font-bold text-edu-blue heading-font">Pohon Pengetahuan Sains</h2>
+                    <p class="text-gray-600 mt-2">Sains itu sangat luas, lho! Oleh karena itu, sains dibagi menjadi beberapa cabang. Mari kita kenali!</p>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="cabang-sains-container">
+                    <!-- Populated by JS -->
+                </div>
+
+                <div class="mt-10 glass-card p-6 bg-gradient-to-r from-yellow-50 to-orange-50">
+                    <h3 class="font-bold text-xl mb-4 text-center">Permainan: Pasangkan Objek dengan Cabangnya!</h3>
+                    <div class="flex flex-col md:flex-row gap-8 justify-center items-center">
+                        <div class="flex flex-col gap-3 w-full max-w-xs" id="game-cabang-objek">
+                            <div class="p-3 bg-white shadow rounded border cursor-pointer hover:bg-gray-50 text-center font-semibold" draggable="true" ondragstart="drag(event)" id="obj-1" data-match="biologi">Pertumbuhan Bakteri</div>
+                            <div class="p-3 bg-white shadow rounded border cursor-pointer hover:bg-gray-50 text-center font-semibold" draggable="true" ondragstart="drag(event)" id="obj-2" data-match="fisika">Rangkaian Listrik</div>
+                            <div class="p-3 bg-white shadow rounded border cursor-pointer hover:bg-gray-50 text-center font-semibold" draggable="true" ondragstart="drag(event)" id="obj-3" data-match="astronomi">Gerhana Bulan</div>
+                            <div class="p-3 bg-white shadow rounded border cursor-pointer hover:bg-gray-50 text-center font-semibold" draggable="true" ondragstart="drag(event)" id="obj-4" data-match="kimia">Campuran Asam Basa</div>
+                        </div>
+                        <div class="text-2xl font-bold text-gray-300 hidden md:block">&rarr;</div>
+                        <div class="grid grid-cols-2 gap-3 w-full max-w-md">
+                            <div class="p-4 border-2 border-dashed border-edu-green rounded-lg bg-green-50 min-h-[100px] flex flex-col items-center justify-center text-edu-green font-bold" ondrop="drop(event, 'biologi')" ondragover="allowDrop(event)">Biologi</div>
+                            <div class="p-4 border-2 border-dashed border-edu-blue rounded-lg bg-blue-50 min-h-[100px] flex flex-col items-center justify-center text-edu-blue font-bold" ondrop="drop(event, 'fisika')" ondragover="allowDrop(event)">Fisika</div>
+                            <div class="p-4 border-2 border-dashed border-edu-dark rounded-lg bg-gray-50 min-h-[100px] flex flex-col items-center justify-center text-edu-dark font-bold" ondrop="drop(event, 'astronomi')" ondragover="allowDrop(event)">Astronomi</div>
+                            <div class="p-4 border-2 border-dashed border-edu-orange rounded-lg bg-orange-50 min-h-[100px] flex flex-col items-center justify-center text-edu-orange font-bold" ondrop="drop(event, 'kimia')" ondragover="allowDrop(event)">Kimia</div>
+                        </div>
+                    </div>
+                    <p id="game-cabang-msg" class="text-center mt-4 font-bold text-edu-green hidden">Luar Biasa! Kamu berhasil memasangkan semuanya.</p>
+                </div>
+            </section>
+
+            <!-- SECTION 4: Laboratorium -->
+            <section id="sec-lab" class="page-section max-w-5xl mx-auto">
+                <div class="glass-card p-6 mb-6 text-center bg-gradient-to-b from-blue-50 to-white">
+                    <h2 class="text-3xl font-bold text-edu-blue mb-2">Laboratorium IPA</h2>
+                    <p class="text-gray-600">Tempat ajaib dimana ide-ide diuji dan penemuan besar dilahirkan.</p>
+                </div>
+
+                <div class="mb-6 flex gap-2 overflow-x-auto pb-2 custom-scrollbar">
+                    <button onclick="filterLab('all')" class="lab-btn px-4 py-2 bg-edu-blue text-white rounded-full whitespace-nowrap">Semua Alat</button>
+                    <button onclick="filterLab('mengamati')" class="lab-btn px-4 py-2 bg-gray-200 hover:bg-gray-300 rounded-full whitespace-nowrap">Untuk Mengamati</button>
+                    <button onclick="filterLab('mengukur')" class="lab-btn px-4 py-2 bg-gray-200 hover:bg-gray-300 rounded-full whitespace-nowrap">Untuk Mengukur</button>
+                    <button onclick="filterLab('menampung')" class="lab-btn px-4 py-2 bg-gray-200 hover:bg-gray-300 rounded-full whitespace-nowrap">Menampung/Mencampur</button>
+                    <button onclick="filterLab('memanaskan')" class="lab-btn px-4 py-2 bg-gray-200 hover:bg-gray-300 rounded-full whitespace-nowrap">Memanaskan</button>
+                </div>
+
+                <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4" id="lab-tools-container">
+                    <!-- Populated by JS -->
+                </div>
+
+                <!-- Modal for Tool Details -->
+                <div id="toolModal" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden flex justify-center items-center p-4">
+                    <div class="bg-white rounded-xl max-w-md w-full p-6 relative shadow-2xl">
+                        <button onclick="closeToolModal()" class="absolute top-3 right-4 text-gray-500 hover:text-red-500 text-2xl font-bold">&times;</button>
+                        <div id="toolModalContent" class="text-center">
+                            <!-- Populated by JS -->
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECTION 5: Keselamatan -->
+            <section id="sec-keselamatan" class="page-section max-w-4xl mx-auto">
+                 <div class="glass-card p-6 border-l-8 border-edu-orange mb-6">
+                    <h2 class="text-3xl font-bold text-edu-dark mb-4">Keselamatan Kerja di Laboratorium</h2>
+                    <p class="mb-4">Laboratorium berisi alat dan bahan yang bisa berbahaya jika tidak digunakan dengan benar. Keselamatanmu dan teman-teman adalah yang utama!</p>
+                 </div>
+
+                 <div class="grid md:grid-cols-3 gap-6 mb-8">
+                    <div class="bg-white p-5 rounded-lg shadow-md border-t-4 border-yellow-400">
+                        <h3 class="font-bold text-lg mb-3 flex items-center gap-2"><span>⚠️</span> Sebelum Praktikum</h3>
+                        <ul class="text-sm space-y-2 text-gray-600 list-disc pl-4">
+                            <li>Baca petunjuk praktikum.</li>
+                            <li>Gunakan jas lab, kacamata, dan sarung tangan jika perlu.</li>
+                            <li>Kenali letak kotak P3K dan pemadam api.</li>
+                        </ul>
+                    </div>
+                    <div class="bg-white p-5 rounded-lg shadow-md border-t-4 border-blue-400">
+                        <h3 class="font-bold text-lg mb-3 flex items-center gap-2"><span>🔬</span> Selama Praktikum</h3>
+                        <ul class="text-sm space-y-2 text-gray-600 list-disc pl-4">
+                            <li>Dilarang makan, minum, atau bercanda.</li>
+                            <li>Jangan mencicipi atau menghirup bahan kimia langsung (kibas pakai tangan).</li>
+                            <li>Ikuti instruksi guru dengan ketat.</li>
+                        </ul>
+                    </div>
+                    <div class="bg-white p-5 rounded-lg shadow-md border-t-4 border-green-400">
+                        <h3 class="font-bold text-lg mb-3 flex items-center gap-2"><span>🧼</span> Setelah Praktikum</h3>
+                        <ul class="text-sm space-y-2 text-gray-600 list-disc pl-4">
+                            <li>Bersihkan alat dan meja kerja.</li>
+                            <li>Buang limbah pada tempat yang ditentukan guru.</li>
+                            <li>Cuci tangan dengan sabun.</li>
+                        </ul>
+                    </div>
+                 </div>
+
+                 <h3 class="text-2xl font-bold text-center mb-4">Simbol Bahaya (Hazard Symbols)</h3>
+                 <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8" id="simbol-bahaya-container">
+                    <!-- Populated by JS -->
+                 </div>
+
+                 <!-- Interactive Scenario -->
+                 <div class="glass-card p-6 bg-gray-50 border border-gray-200">
+                     <h3 class="text-xl font-bold text-edu-orange mb-2">Simulasi: Detektif Keselamatan</h3>
+                     <p class="text-sm mb-4">Ada tumpahan cairan bening yang tidak diketahui di atas meja. Apa yang harus kamu lakukan pertama kali?</p>
+                     <div class="flex flex-col gap-2">
+                        <button onclick="checkSafetyScenario(this, false, 'Sangat berbahaya! Jangan pernah menyentuh cairan tak dikenal dengan tangan kosong, bisa jadi itu zat korosif.')" class="p-3 text-left bg-white border rounded hover:bg-gray-100">A. Segera mengelapnya dengan tisu menggunakan tangan.</button>
+                        <button onclick="checkSafetyScenario(this, false, 'Salah! Cairan itu mungkin beracun atau mengiritasi pernapasan. Jangan pernah mencium zat di lab secara langsung.')" class="p-3 text-left bg-white border rounded hover:bg-gray-100">B. Mencium baunya dari dekat untuk mencari tahu cairan apa itu.</button>
+                        <button onclick="checkSafetyScenario(this, true, 'Benar sekali! Langkah paling aman adalah melapor kepada guru agar ditangani dengan prosedur dan alat yang tepat.')" class="p-3 text-left bg-white border rounded hover:bg-gray-100">C. Menjauh dari tumpahan dan segera melapor kepada guru.</button>
+                     </div>
+                     <div id="safety-feedback" class="mt-4 p-3 rounded hidden"></div>
+                 </div>
+            </section>
+
+            <!-- SECTION 6: Metode Ilmiah -->
+            <section id="sec-metode" class="page-section max-w-4xl mx-auto">
+                <div class="text-center mb-8">
+                    <h2 class="text-3xl font-bold text-edu-blue heading-font">Langkah-Langkah Metode Ilmiah</h2>
+                    <p class="text-gray-600 mt-2">Cara kerja sistematis para ilmuwan dalam memecahkan misteri alam semesta.</p>
+                </div>
+
+                <div class="relative wrap overflow-hidden p-4 h-full">
+                    <div class="absolute border-opacity-20 border-gray-700 h-full border" style="left: 50%"></div>
+                    <!-- Timeline generated by JS -->
+                    <div id="metode-timeline" class="flex flex-col"></div>
+                </div>
+            </section>
+
+            <!-- SECTION 7: Variabel Percobaan -->
+            <section id="sec-variabel" class="page-section max-w-4xl mx-auto">
+                <div class="glass-card p-6 bg-gradient-to-r from-blue-50 to-indigo-50 mb-6">
+                    <h2 class="text-3xl font-bold text-edu-dark mb-4">Mengenal Variabel Percobaan</h2>
+                    <p class="mb-4">Dalam sebuah percobaan, variabel adalah segala sesuatu yang berubah, diamati, atau diukur. Agar adil (fair test), kita harus mengenali 3 jenis variabel utama.</p>
+                </div>
+
+                <div class="grid md:grid-cols-3 gap-4 mb-8">
+                    <div class="bg-white p-5 rounded-xl shadow border-t-4 border-red-500 interactive-hover">
+                        <h3 class="font-bold text-xl text-red-600 mb-2">Variabel Bebas</h3>
+                        <p class="text-sm text-gray-600">Faktor yang <strong>sengaja diubah-ubah</strong> oleh peneliti untuk melihat pengaruhnya.</p>
+                        <p class="text-xs mt-2 bg-red-50 p-2 rounded"><em>Kunci: Apa yang kubuat beda?</em></p>
+                    </div>
+                    <div class="bg-white p-5 rounded-xl shadow border-t-4 border-blue-500 interactive-hover">
+                        <h3 class="font-bold text-xl text-blue-600 mb-2">Variabel Terikat</h3>
+                        <p class="text-sm text-gray-600">Faktor yang <strong>diamati atau diukur</strong> sebagai hasil (akibat) dari perubahan variabel bebas.</p>
+                        <p class="text-xs mt-2 bg-blue-50 p-2 rounded"><em>Kunci: Apa yang kuukur/amati?</em></p>
+                    </div>
+                    <div class="bg-white p-5 rounded-xl shadow border-t-4 border-green-500 interactive-hover">
+                        <h3 class="font-bold text-xl text-green-600 mb-2">Variabel Kontrol</h3>
+                        <p class="text-sm text-gray-600">Faktor-faktor lain yang <strong>dibuat tetap (sama)</strong> agar percobaan berlangsung adil.</p>
+                        <p class="text-xs mt-2 bg-green-50 p-2 rounded"><em>Kunci: Apa yang harus kujaga tetap?</em></p>
+                    </div>
+                </div>
+
+                <!-- Latihan Interaktif Variabel -->
+                <div class="glass-card p-6 border border-gray-200">
+                    <h3 class="font-bold text-xl mb-4 text-edu-blue">Latihan Detektif Variabel</h3>
+                    <p class="mb-4 text-sm font-semibold bg-gray-100 p-3 rounded">Judul Percobaan: "Pengaruh Banyaknya Air terhadap Tinggi Tanaman Kacang Hijau"</p>
+                    
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-bold mb-1">Tentukan Variabel Bebas:</label>
+                            <select id="var-bebas-ans" class="w-full p-2 border rounded" onchange="checkVariableAnswers()">
+                                <option value="">-- Pilih --</option>
+                                <option value="tinggi">Tinggi Tanaman</option>
+                                <option value="air">Banyaknya Air</option>
+                                <option value="pot">Jenis Pot dan Tanah</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-bold mb-1">Tentukan Variabel Terikat:</label>
+                            <select id="var-terikat-ans" class="w-full p-2 border rounded" onchange="checkVariableAnswers()">
+                                <option value="">-- Pilih --</option>
+                                <option value="tinggi">Tinggi Tanaman</option>
+                                <option value="air">Banyaknya Air</option>
+                                <option value="pot">Jenis Pot dan Tanah</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-bold mb-1">Tentukan Variabel Kontrol (salah satu):</label>
+                            <select id="var-kontrol-ans" class="w-full p-2 border rounded" onchange="checkVariableAnswers()">
+                                <option value="">-- Pilih --</option>
+                                <option value="tinggi">Tinggi Tanaman</option>
+                                <option value="air">Banyaknya Air</option>
+                                <option value="pot">Jenis Pot dan Tanah</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div id="var-feedback" class="mt-4 p-3 rounded text-sm font-bold hidden text-center"></div>
+                </div>
+            </section>
+
+            <!-- SECTION 8: Besaran & Satuan -->
+            <section id="sec-besaran" class="page-section max-w-4xl mx-auto">
+                <h2 class="text-3xl font-bold text-edu-blue mb-6 heading-font text-center">Besaran dan Satuan</h2>
+                
+                <div class="bg-white p-6 rounded-xl shadow mb-6">
+                    <p class="mb-2"><strong>Besaran</strong> adalah segala sesuatu yang dapat diukur dan dinyatakan dengan angka.</p>
+                    <p class="mb-4"><strong>Satuan</strong> adalah pembanding dalam suatu pengukuran.</p>
+                    
+                    <h3 class="text-xl font-bold text-edu-orange mb-3 mt-6">7 Besaran Pokok (SI)</h3>
+                    <div class="overflow-x-auto rounded-lg border border-gray-200 shadow-sm">
+                        <table class="min-w-full divide-y divide-gray-200">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Besaran Pokok</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Satuan SI</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Alat Ukur Utama</th>
+                                </tr>
+                            </thead>
+                            <tbody class="bg-white divide-y divide-gray-200" id="besaran-table-body">
+                                <!-- JS Populated -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="grid md:grid-cols-2 gap-6">
+                    <div class="glass-card p-5">
+                        <h3 class="font-bold text-lg mb-2 text-edu-green">Besaran Turunan</h3>
+                        <p class="text-sm mb-2 text-gray-600">Besaran yang diturunkan dari besaran pokok. Contoh:</p>
+                        <ul class="list-disc pl-5 text-sm space-y-1">
+                            <li><strong>Luas (Area):</strong> panjang × lebar (m²)</li>
+                            <li><strong>Volume:</strong> p × l × t (m³)</li>
+                            <li><strong>Kecepatan:</strong> jarak / waktu (m/s)</li>
+                            <li><strong>Massa Jenis:</strong> massa / volume (kg/m³)</li>
+                        </ul>
+                    </div>
+                    <div class="glass-card p-5">
+                        <h3 class="font-bold text-lg mb-2 text-edu-blue">Baku vs Tidak Baku</h3>
+                        <p class="text-sm mb-2"><strong>Baku:</strong> Diakui internasional, hasil ukur sama siapapun yang mengukur (Meter, Kg).</p>
+                        <p class="text-sm mb-2"><strong>Tidak Baku:</strong> Hasil bisa berbeda tiap orang. Contoh: Jengkal, Depa, Langkah.</p>
+                        <div class="bg-yellow-50 p-2 rounded text-xs mt-2 border border-yellow-200">
+                            Bayangkan mengukur baju dengan jengkal orang dewasa vs jengkal anak kecil. Pasti berbeda! Itulah perlunya satuan baku.
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECTION 9 & 10: Pengukuran & Lab Virtual (Gabungan untuk Efisiensi) -->
+            <section id="sec-lab-virtual" class="page-section max-w-5xl mx-auto">
+                <div class="text-center mb-6">
+                    <h2 class="text-3xl font-bold text-edu-blue heading-font">Laboratorium Virtual: Pengukuran</h2>
+                    <p class="text-gray-600">Mari berlatih menggunakan alat ukur yang butuh ketelitian tinggi!</p>
+                </div>
+
+                <!-- Tabs for Instruments -->
+                <div class="flex border-b border-gray-200 mb-6 justify-center">
+                    <button class="tab-btn active px-4 py-2 border-b-2 border-edu-blue text-edu-blue font-bold" onclick="switchToolTab('jangka')">Jangka Sorong</button>
+                    <button class="tab-btn px-4 py-2 border-b-2 border-transparent text-gray-500 hover:text-gray-700" onclick="switchToolTab('mikrometer')">Mikrometer Sekrup</button>
+                </div>
+
+                <!-- Tab Content: Jangka Sorong -->
+                <div id="tab-jangka" class="tool-content block">
+                    <div class="glass-card p-6 bg-white">
+                        <h3 class="text-xl font-bold mb-2">Simulasi Jangka Sorong (Ketelitian 0,01 cm / 0,1 mm)</h3>
+                        <p class="text-sm text-gray-600 mb-4">Geser rahang bawah (slider) untuk mengukur benda virtual.</p>
+                        
+                        <!-- Visualizer -->
+                        <div class="relative w-full max-w-2xl mx-auto h-40 bg-gray-100 border-2 border-gray-300 rounded overflow-hidden select-none" style="background-image: linear-gradient(90deg, #e5e7eb 1px, transparent 1px); background-size: 10px 100%;">
+                            <!-- Main Scale (Fixed, visual only, logic is math based) -->
+                            <div class="absolute top-0 left-0 w-full h-1/2 border-b-2 border-black bg-gray-50">
+                                <div class="absolute bottom-1 left-2 text-xs font-bold text-gray-500">Skala Utama (cm)</div>
+                                <!-- Generate marks in JS for visuals if needed, or rely on background -->
+                            </div>
+                            
+                            <!-- Vernier Scale (Sliding) -->
+                            <div id="jangka-slider-visual" class="absolute bottom-0 left-0 w-48 h-1/2 bg-blue-100 border-t-2 border-blue-500 border-l border-r opacity-90" style="transform: translateX(0px);">
+                                <div class="absolute top-1 left-2 text-xs font-bold text-blue-700">Skala Nonius</div>
+                                <!-- Nonius marks (0 to 10) -->
+                                <div class="flex justify-between px-2 pt-4 w-full">
+                                    <div class="h-3 border-l border-black"></div>
+                                    <div class="h-2 border-l border-gray-500"></div><div class="h-2 border-l border-gray-500"></div><div class="h-2 border-l border-gray-500"></div><div class="h-2 border-l border-gray-500"></div>
+                                    <div class="h-3 border-l border-black"></div>
+                                    <div class="h-2 border-l border-gray-500"></div><div class="h-2 border-l border-gray-500"></div><div class="h-2 border-l border-gray-500"></div><div class="h-2 border-l border-gray-500"></div>
+                                    <div class="h-3 border-l border-black"></div>
+                                </div>
+                            </div>
+                            <!-- Measurement Object visual -->
+                            <div id="jangka-object" class="absolute bottom-0 left-0 h-full bg-yellow-400 opacity-50 z-10" style="width: 0px;"></div>
+                        </div>
+
+                        <!-- Controls -->
+                        <div class="mt-6 flex flex-col items-center">
+                            <label class="text-sm font-bold mb-2">Geser Rahang (0 - 15 cm):</label>
+                            <input type="range" id="jangka-range" min="0" max="15" step="0.01" value="0" class="w-full max-w-md accent-edu-blue" oninput="updateJangka()">
+                        </div>
+
+                        <!-- Readout -->
+                        <div class="mt-8 grid grid-cols-1 md:grid-cols-3 gap-4 text-center">
+                            <div class="bg-gray-50 p-4 rounded border">
+                                <div class="text-sm text-gray-500">Skala Utama (SU)</div>
+                                <div class="text-2xl font-bold" id="jangka-su">0.0 cm</div>
+                                <div class="text-xs text-gray-400">Angka sblm nol nonius</div>
+                            </div>
+                            <div class="bg-gray-50 p-4 rounded border">
+                                <div class="text-sm text-gray-500">Skala Nonius (SN)</div>
+                                <div class="text-2xl font-bold text-blue-600" id="jangka-sn">0.00 cm</div>
+                                <div class="text-xs text-gray-400">Garis berimpit × 0.01 cm</div>
+                            </div>
+                            <div class="bg-blue-50 p-4 rounded border-2 border-edu-blue">
+                                <div class="text-sm text-blue-800 font-bold">Hasil Pengukuran</div>
+                                <div class="text-3xl font-extrabold text-edu-blue" id="jangka-hasil">0.00 cm</div>
+                                <div class="text-xs text-gray-500">SU + SN</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tab Content: Mikrometer -->
+                <div id="tab-mikrometer" class="tool-content hidden">
+                     <div class="glass-card p-6 bg-white">
+                        <h3 class="text-xl font-bold mb-2">Simulasi Mikrometer Sekrup (Ketelitian 0,01 mm)</h3>
+                        <p class="text-sm text-gray-600 mb-4">Putar selubung (slider) untuk mengukur ketebalan.</p>
+                        
+                        <!-- Visualizer -->
+                        <div class="relative w-full max-w-2xl mx-auto h-32 bg-gray-100 border rounded flex items-center justify-center overflow-hidden">
+                            <!-- Main Scale Sleeve -->
+                            <div class="relative w-40 h-16 bg-gray-200 border-y-2 border-l-2 border-gray-400">
+                                <div class="absolute top-1/2 left-0 w-full border-b border-black"></div> <!-- Datum line -->
+                                <div id="mikro-main-marks" class="absolute top-0 left-0 w-full h-full">
+                                    <!-- Rendered via JS -->
+                                </div>
+                            </div>
+                            <!-- Rotating Thimble -->
+                            <div id="mikro-thimble" class="relative w-20 h-20 bg-blue-100 border-2 border-blue-400 rounded-l-lg shadow-inner z-10 transition-transform duration-75" style="transform: translateX(0px);">
+                                <div class="absolute inset-y-0 left-0 w-2 bg-gradient-to-r from-blue-300 to-transparent"></div>
+                                <div id="mikro-thimble-marks" class="absolute inset-y-0 left-2 w-full flex flex-col justify-center gap-1 opacity-50">
+                                   <!-- Visual abstraction of rotating numbers -->
+                                   <div class="h-[1px] w-4 bg-black"></div>
+                                   <div class="h-[1px] w-3 bg-gray-600"></div>
+                                   <div class="h-[1px] w-4 bg-black"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Controls -->
+                        <div class="mt-6 flex flex-col items-center">
+                            <label class="text-sm font-bold mb-2">Putar Selubung (0 - 25 mm):</label>
+                            <input type="range" id="mikro-range" min="0" max="25" step="0.01" value="0" class="w-full max-w-md accent-edu-blue" oninput="updateMikro()">
+                        </div>
+
+                         <!-- Readout -->
+                         <div class="mt-8 grid grid-cols-1 md:grid-cols-3 gap-4 text-center">
+                            <div class="bg-gray-50 p-4 rounded border">
+                                <div class="text-sm text-gray-500">Skala Utama (SU)</div>
+                                <div class="text-2xl font-bold" id="mikro-su">0.0 mm</div>
+                            </div>
+                            <div class="bg-gray-50 p-4 rounded border">
+                                <div class="text-sm text-gray-500">Skala Putar (SP)</div>
+                                <div class="text-2xl font-bold text-blue-600" id="mikro-sp">0.00 mm</div>
+                                <div class="text-xs text-gray-400">Garis berimpit × 0.01 mm</div>
+                            </div>
+                            <div class="bg-blue-50 p-4 rounded border-2 border-edu-blue">
+                                <div class="text-sm text-blue-800 font-bold">Hasil Pengukuran</div>
+                                <div class="text-3xl font-extrabold text-edu-blue" id="mikro-hasil">0.00 mm</div>
+                                <div class="text-xs text-gray-500">SU + SP</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECTION 11: Asesmen (HOTS) -->
+            <section id="sec-asesmen" class="page-section max-w-3xl mx-auto">
+                <div id="quiz-intro" class="glass-card p-8 text-center">
+                    <h2 class="text-3xl font-bold text-edu-blue mb-4">Uji Pengetahuan Ilmuwan Muda</h2>
+                    <p class="mb-6">Jawab 10 pertanyaan analitis untuk membuktikan pemahamanmu. Baca soal dengan teliti!</p>
+                    <button onclick="startQuiz()" class="bg-edu-orange hover:bg-orange-600 text-white font-bold py-3 px-8 rounded-full">Mulai Asesmen</button>
+                </div>
+
+                <div id="quiz-container" class="glass-card p-6 hidden">
+                    <div class="flex justify-between items-center mb-4 border-b pb-2">
+                        <span class="font-bold text-gray-500">Soal <span id="q-current">1</span> dari <span id="q-total">10</span></span>
+                        <div class="w-1/2 bg-gray-200 rounded-full h-2.5">
+                          <div id="q-progress" class="bg-edu-blue h-2.5 rounded-full" style="width: 10%"></div>
+                        </div>
+                    </div>
+                    
+                    <div id="q-text" class="text-lg font-semibold mb-6">Pertanyaan muncul di sini...</div>
+                    
+                    <div id="q-options" class="flex flex-col space-y-3">
+                        <!-- Options generated by JS -->
+                    </div>
+
+                    <div class="mt-6 flex justify-end">
+                        <button id="btn-next-q" onclick="nextQuestion()" class="bg-edu-blue text-white px-6 py-2 rounded font-bold hidden">Selanjutnya &rarr;</button>
+                        <button id="btn-finish-q" onclick="finishQuiz()" class="bg-edu-green text-white px-6 py-2 rounded font-bold hidden">Selesaikan</button>
+                    </div>
+                </div>
+
+                <div id="quiz-result" class="glass-card p-8 text-center hidden">
+                    <h2 class="text-3xl font-bold mb-4">Hasil Asesmen</h2>
+                    <div class="text-6xl font-extrabold text-edu-blue mb-2" id="quiz-score">100</div>
+                    <p class="text-xl text-gray-600 mb-6" id="quiz-feedback-text">Luar Biasa!</p>
+                    
+                    <div class="mt-6 text-left" id="quiz-review">
+                        <h3 class="font-bold border-b pb-2 mb-4">Pembahasan Singkat:</h3>
+                        <!-- Review JS -->
+                    </div>
+                    
+                    <button onclick="navTo('sec-beranda')" class="mt-8 bg-gray-200 hover:bg-gray-300 px-6 py-2 rounded font-bold text-gray-700">Kembali ke Beranda</button>
+                </div>
+            </section>
+
+            <!-- SECTION 12: Refleksi -->
+            <section id="sec-refleksi" class="page-section max-w-2xl mx-auto">
+                <div class="glass-card p-8">
+                    <h2 class="text-3xl font-bold text-edu-green mb-6 text-center">Refleksi Belajar</h2>
+                    <p class="text-gray-600 mb-6 text-center">Tuliskan apa yang kamu rasakan dan pelajari hari ini di buku catatan virtualmu.</p>
+                    
+                    <form id="form-refleksi" onsubmit="submitRefleksi(event)" class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-bold mb-2">1. Apa hal baru yang paling menarik yang kamu pelajari hari ini?</label>
+                            <textarea required class="w-full p-3 border rounded focus:ring focus:ring-green-200 outline-none" rows="3" placeholder="Tulis jawabanmu..."></textarea>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-bold mb-2">2. Bagian mana yang paling sulit kamu pahami?</label>
+                            <textarea required class="w-full p-3 border rounded focus:ring focus:ring-green-200 outline-none" rows="2"></textarea>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-bold mb-2">3. Seberapa paham kamu dengan materi ini?</label>
+                            <div class="flex gap-4 justify-center mt-2">
+                                <label class="flex flex-col items-center cursor-pointer">
+                                    <input type="radio" name="paham" value="kurang" required class="sr-only peer">
+                                    <div class="text-4xl peer-checked:transform peer-checked:scale-125 transition grayscale peer-checked:grayscale-0">😕</div>
+                                    <span class="text-xs mt-1">Kurang</span>
+                                </label>
+                                <label class="flex flex-col items-center cursor-pointer">
+                                    <input type="radio" name="paham" value="lumayan" class="sr-only peer">
+                                    <div class="text-4xl peer-checked:transform peer-checked:scale-125 transition grayscale peer-checked:grayscale-0">😐</div>
+                                    <span class="text-xs mt-1">Lumayan</span>
+                                </label>
+                                <label class="flex flex-col items-center cursor-pointer">
+                                    <input type="radio" name="paham" value="sangat" class="sr-only peer">
+                                    <div class="text-4xl peer-checked:transform peer-checked:scale-125 transition grayscale peer-checked:grayscale-0">🤩</div>
+                                    <span class="text-xs mt-1">Sangat Paham</span>
+                                </label>
+                            </div>
+                        </div>
+                        
+                        <div class="pt-4 text-center">
+                            <button type="submit" class="bg-edu-green text-white font-bold py-3 px-8 rounded-full hover:bg-green-600 transition w-full md:w-auto">Simpan Catatan Refleksi</button>
+                        </div>
+                    </form>
+                    <div id="refleksi-msg" class="mt-4 text-center font-bold text-edu-blue hidden">Terima kasih atas refleksimu! Teruslah semangat belajar! 🚀</div>
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <script>
+        // --- NAVIGATION LOGIC ---
+        const menuItems = [
+            { id: 'sec-beranda', title: 'Beranda', icon: '🏠' },
+            { id: 'sec-hakikat', title: 'Hakikat Sains', icon: '🌍' },
+            { id: 'sec-cabang', title: 'Cabang Sains', icon: '🌳' },
+            { id: 'sec-lab', title: 'Laboratorium IPA', icon: '🔬' },
+            { id: 'sec-keselamatan', title: 'Keselamatan Kerja', icon: '⚠️' },
+            { id: 'sec-metode', title: 'Metode Ilmiah', icon: '📋' },
+            { id: 'sec-variabel', title: 'Variabel Percobaan', icon: '🔄' },
+            { id: 'sec-besaran', title: 'Besaran & Satuan', icon: '⚖️' },
+            { id: 'sec-lab-virtual', title: 'Lab Pengukuran', icon: '📏' },
+            { id: 'sec-asesmen', title: 'Asesmen Akhir', icon: '📝' },
+            { id: 'sec-refleksi', title: 'Refleksi', icon: '💭' },
+        ];
+
+        let score = localStorage.getItem('ipaScore') ? parseInt(localStorage.getItem('ipaScore')) : 0;
+        document.getElementById('userScore').innerText = score;
+
+        function updateScore(points) {
+            score += points;
+            document.getElementById('userScore').innerText = score;
+            localStorage.setItem('ipaScore', score);
+        }
+
+        function renderNav() {
+            const desktopNav = document.getElementById('desktopNavLinks');
+            const mobileNav = document.getElementById('mobileNavLinks');
+            let html = '';
+            
+            menuItems.forEach(item => {
+                html += `
+                    <button onclick="navTo('${item.id}', this)" class="nav-item w-full text-left px-6 py-3 text-gray-600 hover:bg-blue-50 hover:text-edu-blue transition-colors flex items-center gap-3 font-semibold text-sm border-l-4 border-transparent">
+                        <span class="text-xl">${item.icon}</span> ${item.title}
+                    </button>
+                `;
+            });
+            
+            desktopNav.innerHTML = html;
+            mobileNav.innerHTML = html.replace(/px-6/g, 'px-4').replace(/text-left/g, 'text-center justify-center text-white hover:bg-gray-800');
+            
+            // Set active initially
+            highlightNav('sec-beranda');
+        }
+
+        function navTo(sectionId, btnElem = null) {
+            // Hide all
+            document.querySelectorAll('.page-section').forEach(el => el.classList.remove('active'));
+            // Show target
+            document.getElementById(sectionId).classList.add('active');
+            
+            highlightNav(sectionId);
+            
+            // Update Title
+            const title = menuItems.find(i => i.id === sectionId).title;
+            document.getElementById('currentSectionTitle').innerText = title;
+
+            // Close mobile menu if open
+            document.getElementById('mobileMenu').classList.add('hidden');
+            
+            // Scroll to top
+            document.getElementById('contentArea').scrollTop = 0;
+        }
+
+        function highlightNav(sectionId) {
+            document.querySelectorAll('.nav-item').forEach(el => {
+                el.classList.remove('bg-blue-50', 'text-edu-blue', 'border-edu-blue', 'bg-gray-800');
+            });
+            
+            // Find buttons pointing to this section (desktop and mobile)
+            const buttons = document.querySelectorAll(`button[onclick*="${sectionId}"]`);
+            buttons.forEach(btn => {
+                if(btn.parentElement.id === 'desktopNavLinks') {
+                    btn.classList.add('bg-blue-50', 'text-edu-blue', 'border-edu-blue');
+                } else if (btn.parentElement.id === 'mobileNavLinks') {
+                    btn.classList.add('bg-gray-800', 'text-edu-blue');
+                }
+            });
+        }
+
+        function toggleMenu() {
+            const menu = document.getElementById('mobileMenu');
+            menu.classList.toggle('hidden');
+            menu.classList.toggle('flex');
+        }
+
+        // --- CONTENT GENERATION DATA ---
+
+        // Fenomena Sains
+        const fenomenaData = [
+            { icon: '🔥', title: 'Air Mendidih', desc: 'Perubahan wujud zat dari cair ke gas karena menerima energi panas (Kalor).' },
+            { icon: '🌱', title: 'Tanaman Tumbuh', desc: 'Proses biologi fotosintesis mengubah cahaya matahari menjadi makanan.' },
+            { icon: '🍎', title: 'Buah Jatuh', desc: 'Gaya gravitasi bumi menarik semua massa ke pusat bumi.' },
+            { icon: '🌈', title: 'Pelangi', desc: 'Pembiasan dan pemantulan cahaya matahari oleh tetesan air hujan.' },
+            { icon: '🧊', title: 'Es Mencair', desc: 'Suhu lingkungan yang lebih tinggi mentransfer panas ke es, mengubah struktur molekulnya.' },
+        ];
+
+        function renderFenomena() {
+            const cont = document.getElementById('fenomena-sains-container');
+            cont.innerHTML = fenomenaData.map((f, i) => `
+                <div class="bg-white p-4 rounded-lg shadow-sm border border-gray-100 cursor-pointer hover:shadow-md transition text-center" onclick="alertMsg('Penjelasan', '${f.desc}')">
+                    <div class="text-3xl mb-2">${f.icon}</div>
+                    <div class="font-bold text-sm text-edu-blue">${f.title}</div>
+                    <div class="text-xs text-gray-500 mt-1">Klik untuk info</div>
+                </div>
+            `).join('');
+        }
+
+        // Cabang Sains
+        const cabangData = [
+            { id: 'biologi', nama: 'Biologi', icon: '🧬', warna: 'green', desc: 'Mempelajari makhluk hidup (hewan, tumbuhan, mikrobia) dan proses kehidupannya.', sub: 'Botani, Zoologi, Genetika' },
+            { id: 'fisika', nama: 'Fisika', icon: '⚛️', warna: 'blue', desc: 'Mempelajari materi, energi, gerak, gaya, dan fenomena alam tak hidup.', sub: 'Mekanika, Optik, Listrik' },
+            { id: 'kimia', nama: 'Kimia', icon: '🧪', warna: 'orange', desc: 'Mempelajari susunan, struktur, sifat, dan perubahan zat (reaksi).', sub: 'Kimia Organik, Analitik' },
+            { id: 'astronomi', nama: 'Astronomi', icon: '🔭', warna: 'gray', desc: 'Mempelajari benda langit, bintang, planet, dan alam semesta.', sub: 'Astrofisika, Kosmologi' },
+            { id: 'geologi', nama: 'Geologi', icon: '🌋', warna: 'yellow', desc: 'Mempelajari bumi, batuan, struktur, dan proses pembentukannya.', sub: 'Vulkanologi, Seismologi' },
+            { id: 'ekologi', nama: 'Ekologi', icon: '🌍', warna: 'green', desc: 'Mempelajari interaksi timbal balik makhluk hidup dengan lingkungannya.', sub: 'Ekosistem, Konservasi' },
+        ];
+
+        function renderCabang() {
+            const cont = document.getElementById('cabang-sains-container');
+            cont.innerHTML = cabangData.map(c => `
+                <div class="bg-white rounded-xl shadow-sm border-t-4 border-${c.warna}-500 overflow-hidden hover:shadow-lg transition group">
+                    <div class="p-5 text-center bg-${c.warna}-50 group-hover:bg-${c.warna}-100 transition">
+                        <div class="text-5xl mb-2">${c.icon}</div>
+                        <h3 class="text-xl font-bold text-gray-800">${c.nama}</h3>
+                    </div>
+                    <div class="p-4">
+                        <p class="text-sm text-gray-600 mb-2">${c.desc}</p>
+                        <div class="text-xs font-semibold text-${c.warna}-600 bg-${c.warna}-50 inline-block px-2 py-1 rounded">
+                            Cabang: ${c.sub}
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Laboratorium Tools
+        const labTools = [
+            { nama: 'Mikroskop', jenis: 'mengamati', img: '🔬', fungsi: 'Mengamati objek mikroskopis (sel, bakteri).', cara: 'Atur fokus dengan makrometer, gunakan lensa objektif lemah dulu.' },
+            { nama: 'Jangka Sorong', jenis: 'mengukur', img: '📏', fungsi: 'Mengukur diameter luar/dalam dan kedalaman dengan ketelitian 0,1 mm.', cara: 'Jepit benda, baca skala utama lalu skala nonius yang segaris.' },
+            { nama: 'Gelas Ukur', jenis: 'mengukur', img: '🫙', fungsi: 'Mengukur volume zat cair.', cara: 'Baca miniskus (lengkungan) cairan sejajar mata.' },
+            { nama: 'Neraca Ohaus', jenis: 'mengukur', img: '⚖️', fungsi: 'Mengukur massa benda.', cara: 'Geser beban hingga seimbang, jumlahkan angka pada lengan.' },
+            { nama: 'Tabung Reaksi', jenis: 'menampung', img: '🧪', fungsi: 'Mereaksikan zat kimia dalam jumlah sedikit.', cara: 'Gunakan penjepit jika dipanaskan, jangan arahkan mulut tabung ke wajah.' },
+            { nama: 'Gelas Beker', jenis: 'menampung', img: '🥛', fungsi: 'Menampung cairan, membuat larutan.', cara: 'Tidak untuk mengukur volume presisi meski ada skalanya.' },
+            { nama: 'Pipet Tetes', jenis: 'menampung', img: '💧', fungsi: 'Memindahkan cairan dalam jumlah tetesan.', cara: 'Pencet karet, celupkan, lepas perlahan.' },
+            { nama: 'Pembakar Spiritus', jenis: 'memanaskan', img: '🔥', fungsi: 'Sumber panas untuk mereaksikan zat.', cara: 'Matikan dengan menutup penutupnya, JANGAN ditiup.' },
+        ];
+
+        function renderLabTools(filter) {
+            const cont = document.getElementById('lab-tools-container');
+            const filtered = filter === 'all' ? labTools : labTools.filter(t => t.jenis === filter);
+            
+            // Update button styles
+            document.querySelectorAll('.lab-btn').forEach(btn => {
+                btn.classList.remove('bg-edu-blue', 'text-white');
+                btn.classList.add('bg-gray-200', 'text-gray-800');
+            });
+            event.currentTarget.classList.add('bg-edu-blue', 'text-white');
+            event.currentTarget.classList.remove('bg-gray-200', 'text-gray-800');
+
+            cont.innerHTML = filtered.map((t, idx) => `
+                <div class="bg-white rounded-lg p-4 text-center shadow-sm border border-gray-100 cursor-pointer hover:border-edu-blue hover:shadow-md transition" onclick="showToolDetail(${idx})">
+                    <div class="text-5xl mb-2 drop-shadow-md">${t.img}</div>
+                    <div class="font-bold text-sm text-gray-800">${t.nama}</div>
+                </div>
+            `).join('');
+        }
+
+        function showToolDetail(idx) {
+            const t = labTools[idx];
+            const content = `
+                <div class="text-6xl mb-4">${t.img}</div>
+                <h3 class="text-2xl font-bold text-edu-blue mb-2">${t.nama}</h3>
+                <div class="bg-gray-50 p-3 rounded mb-3 text-left">
+                    <p class="text-sm"><strong>Fungsi:</strong> ${t.fungsi}</p>
+                </div>
+                <div class="bg-yellow-50 p-3 rounded text-left border border-yellow-200">
+                    <p class="text-sm"><strong>Cara Pakai & Perhatian:</strong> ${t.cara}</p>
+                </div>
+            `;
+            document.getElementById('toolModalContent').innerHTML = content;
+            document.getElementById('toolModal').classList.remove('hidden');
+        }
+        function closeToolModal() { document.getElementById('toolModal').classList.add('hidden'); }
+
+        // Simbol Bahaya
+        const simbols = [
+            { icon: '🔥', nama: 'Mudah Terbakar', desc: 'Jauhkan dari api (Etanol).' },
+            { icon: '💀', nama: 'Beracun', desc: 'Bisa mematikan (Merkuri).' },
+            { icon: '🧪', nama: 'Korosif', desc: 'Merusak kulit/logam (Asam Kuat).' },
+            { icon: '💥', nama: 'Mudah Meledak', desc: 'Hati-hati gesekan/panas.' },
+            { icon: '❌', nama: 'Iritasi', desc: 'Bikin gatal/perih (Amonia).' },
+            { icon: '🐟', nama: 'Bahaya Lingkungan', desc: 'Jangan buang ke air/sungai.' },
+        ];
+        function renderSimbols() {
+            document.getElementById('simbol-bahaya-container').innerHTML = simbols.map(s => `
+                <div class="border rounded-lg p-3 text-center bg-white shadow-sm flex flex-col items-center justify-center">
+                    <div class="text-4xl mb-2 text-red-600">${s.icon}</div>
+                    <div class="font-bold text-xs uppercase text-red-800">${s.nama}</div>
+                    <div class="text-[10px] text-gray-500 mt-1 leading-tight">${s.desc}</div>
+                </div>
+            `).join('');
+        }
+
+        // Metode Ilmiah Timeline
+        const metodeSteps = [
+            { title: '1. Observasi', desc: 'Mengamati hal menarik/aneh pakai pancaindra.' },
+            { title: '2. Rumuskan Masalah', desc: 'Membuat pertanyaan "Mengapa?" atau "Bagaimana?".' },
+            { title: '3. Kumpulkan Data', desc: 'Mencari informasi dari buku atau internet.' },
+            { title: '4. Buat Hipotesis', desc: 'Dugaan sementara yang bisa diuji kebenarannya.' },
+            { title: '5. Eksperimen', desc: 'Rancang alat, bahan, langkah, & variabel untuk menguji hipotesis.' },
+            { title: '6. Analisis Data', desc: 'Mencatat hasil percobaan dalam tabel/grafik.' },
+            { title: '7. Kesimpulan', desc: 'Apakah hipotesis terbukti benar atau salah?' },
+        ];
+        function renderMetode() {
+            document.getElementById('metode-timeline').innerHTML = metodeSteps.map((s, i) => `
+                <div class="mb-6 flex justify-between items-center w-full ${i%2===0 ? 'flex-row-reverse left-timeline' : 'right-timeline'}">
+                    <div class="order-1 w-5/12"></div>
+                    <div class="z-20 flex items-center order-1 bg-edu-blue shadow-xl w-8 h-8 rounded-full">
+                        <h1 class="mx-auto font-semibold text-lg text-white">${i+1}</h1>
+                    </div>
+                    <div class="order-1 bg-white rounded-lg shadow-md w-5/12 px-4 py-3 border border-gray-100">
+                        <h3 class="font-bold text-edu-blue text-sm md:text-base">${s.title.substring(3)}</h3>
+                        <p class="text-xs md:text-sm leading-snug tracking-wide text-gray-600 mt-1">${s.desc}</p>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Besaran Pokok
+        const besaranPokok = [
+            ['Panjang', 'meter (m)', 'Penggaris, Jangka Sorong'],
+            ['Massa', 'kilogram (kg)', 'Neraca/Timbangan'],
+            ['Waktu', 'sekon (s)', 'Stopwatch'],
+            ['Suhu', 'kelvin (K)', 'Termometer'],
+            ['Kuat Arus', 'ampere (A)', 'Amperemeter'],
+            ['Jumlah Zat', 'mol (mol)', 'Timbangan akurat (tak langsung)'],
+            ['Intensitas Cahaya', 'kandela (cd)', 'Luxmeter'],
+        ];
+        function renderBesaran() {
+            document.getElementById('besaran-table-body').innerHTML = besaranPokok.map((b, i) => `
+                <tr class="${i%2===0 ? 'bg-white' : 'bg-gray-50'}">
+                    <td class="px-6 py-2 whitespace-nowrap text-sm font-semibold text-gray-900">${b[0]}</td>
+                    <td class="px-6 py-2 whitespace-nowrap text-sm text-gray-600">${b[1]}</td>
+                    <td class="px-6 py-2 whitespace-nowrap text-sm text-gray-600">${b[2]}</td>
+                </tr>
+            `).join('');
+        }
+
+
+        // --- INTERACTIVE LOGIC & GAMES ---
+
+        // Custom Alert Replacement
+        function alertMsg(title, msg) {
+            // Using a simple styled div appended to body instead of window.alert()
+            const overlay = document.createElement('div');
+            overlay.className = 'fixed inset-0 bg-black bg-opacity-50 z-[100] flex justify-center items-center p-4';
+            overlay.innerHTML = `
+                <div class="bg-white rounded-xl p-6 max-w-sm w-full text-center shadow-2xl animate-[fadeIn_0.2s]">
+                    <h3 class="text-xl font-bold mb-2">${title}</h3>
+                    <p class="text-gray-700 mb-6">${msg}</p>
+                    <button onclick="this.parentElement.parentElement.remove()" class="bg-edu-blue text-white px-6 py-2 rounded-full font-bold w-full">Tutup</button>
+                </div>
+            `;
+            document.body.appendChild(overlay);
+        }
+
+        function checkMiniQuiz(btn, isCorrect, msg) {
+            btn.parentElement.querySelectorAll('button').forEach(b => b.disabled = true);
+            const feedback = btn.parentElement.nextElementSibling;
+            feedback.classList.remove('hidden', 'text-green-600', 'text-red-600');
+            
+            if(isCorrect) {
+                btn.classList.add('correct-anim');
+                feedback.innerText = msg;
+                feedback.classList.add('text-green-600');
+                updateScore(10);
+            } else {
+                btn.classList.add('wrong-anim');
+                feedback.innerText = msg;
+                feedback.classList.add('text-red-600');
+            }
+        }
+
+        function checkSafetyScenario(btn, isCorrect, msg) {
+            const container = btn.parentElement;
+            container.querySelectorAll('button').forEach(b => {
+                b.disabled = true;
+                b.classList.remove('hover:bg-gray-100');
+            });
+            
+            const feedback = document.getElementById('safety-feedback');
+            feedback.classList.remove('hidden', 'bg-green-100', 'text-green-800', 'bg-red-100', 'text-red-800');
+            
+            if(isCorrect) {
+                btn.classList.add('bg-green-100', 'border-green-500');
+                feedback.innerHTML = `✅ <strong>Tepat!</strong> ${msg}`;
+                feedback.classList.add('bg-green-100', 'text-green-800');
+                updateScore(20);
+            } else {
+                btn.classList.add('bg-red-100', 'border-red-500');
+                feedback.innerHTML = `❌ <strong>Salah!</strong> ${msg}`;
+                feedback.classList.add('bg-red-100', 'text-red-800');
+            }
+        }
+
+        function checkVariableAnswers() {
+            const b = document.getElementById('var-bebas-ans').value;
+            const t = document.getElementById('var-terikat-ans').value;
+            const k = document.getElementById('var-kontrol-ans').value;
+            
+            if(b && t && k) {
+                const fb = document.getElementById('var-feedback');
+                fb.classList.remove('hidden', 'bg-green-100', 'text-green-800', 'bg-red-100', 'text-red-800');
+                
+                if(b === 'air' && t === 'tinggi' && (k === 'pot' || k === 'air')) { // air can't be kontrol if it's bebas
+                     if (k === 'pot') {
+                        fb.innerHTML = '🎉 Hebat! Analisismu 100% Benar!<br>Air diubah (Bebas), Tinggi diukur (Terikat), Pot/Tanah disamakan (Kontrol).';
+                        fb.classList.add('bg-green-100', 'text-green-800');
+                        updateScore(30);
+                     } else {
+                         fb.innerHTML = 'Hampir benar. Variabel kontrol tidak boleh sama dengan variabel bebas.';
+                         fb.classList.add('bg-red-100', 'text-red-800');
+                     }
+                } else {
+                    fb.innerHTML = 'Masih kurang tepat. Coba ingat lagi kata kuncinya:<br>Bebas (diubah) -> Air<br>Terikat (diukur) -> Tinggi<br>Kontrol (ditetapkan) -> Pot/Tanah';
+                    fb.classList.add('bg-red-100', 'text-red-800');
+                }
+            }
+        }
+
+        // Drag & Drop Cabang Sains
+        let matchedCount = 0;
+        function drag(ev) { ev.dataTransfer.setData("text", ev.target.id); }
+        function allowDrop(ev) { ev.preventDefault(); }
+        function drop(ev, targetCat) {
+            ev.preventDefault();
+            const data = ev.dataTransfer.getData("text");
+            const draggedElement = document.getElementById(data);
+            const correctCat = draggedElement.getAttribute('data-match');
+            
+            if(correctCat === targetCat) {
+                ev.target.appendChild(draggedElement);
+                draggedElement.draggable = false;
+                draggedElement.className = "p-2 bg-white shadow rounded text-sm text-center font-bold text-green-600 mt-2";
+                draggedElement.innerHTML += ' ✅';
+                matchedCount++;
+                updateScore(5);
+                if(matchedCount === 4) {
+                    document.getElementById('game-cabang-msg').classList.remove('hidden');
+                    updateScore(20);
+                }
+            } else {
+                draggedElement.classList.add('wrong-anim');
+                setTimeout(() => draggedElement.classList.remove('wrong-anim'), 500);
+            }
+        }
+
+        // --- SIMULATION LOGIC ---
+
+        function switchToolTab(tab) {
+            document.querySelectorAll('.tab-btn').forEach(b => {
+                b.classList.remove('border-edu-blue', 'text-edu-blue', 'active');
+                b.classList.add('border-transparent', 'text-gray-500');
+            });
+            event.currentTarget.classList.add('border-edu-blue', 'text-edu-blue', 'active');
+            event.currentTarget.classList.remove('border-transparent', 'text-gray-500');
+
+            document.querySelectorAll('.tool-content').forEach(c => c.classList.add('hidden'));
+            document.getElementById('tab-' + tab).classList.remove('hidden');
+        }
+
+        function updateJangka() {
+            // max val 15.00
+            const val = parseFloat(document.getElementById('jangka-range').value);
+            
+            // Visual mapping: say 1cm = 40px
+            const pxPerCm = 40;
+            const shiftPx = val * pxPerCm;
+            
+            document.getElementById('jangka-slider-visual').style.transform = `translateX(${shiftPx}px)`;
+            document.getElementById('jangka-object').style.width = `${shiftPx}px`;
+
+            // Calculate SU and SN
+            // Ketelitian 0.05 cm biasanya, tapi kita pakai 0.01 cm untuk kemudahan simulasi (seolah nonius 100 skala, realitanya nonius 10 atau 20)
+            // Real jangka sorong ketelitian 0.1 mm = 0.01 cm. Skala nonius ada 10 strip.
+            // Val misal 2.34 cm -> SU = 2.3 cm, SN = 4 strip x 0.01 = 0.04 cm
+            
+            // Karena input step 0.01, kita pecah matematikanya
+            const totalMm = Math.round(val * 100) / 10; // in mm, e.g., 23.4
+            
+            const suCm = Math.floor(val * 10) / 10; // e.g., 2.3
+            const snhundredths = Math.round((val - suCm) * 100); // 4
+            const snCm = snhundredths * 0.01;
+
+            document.getElementById('jangka-su').innerText = suCm.toFixed(1) + " cm";
+            document.getElementById('jangka-sn').innerText = snCm.toFixed(2) + " cm";
+            document.getElementById('jangka-hasil').innerText = val.toFixed(2) + " cm";
+        }
+
+        function initMikroMarks() {
+            const main = document.getElementById('mikro-main-marks');
+            let html = '';
+            for(let i=0; i<=25; i++) {
+                // Top marks (whole mm)
+                html += `<div class="absolute top-1/2 w-[2px] h-3 bg-black transform -translate-y-full" style="left: ${i*6}px"></div>`;
+                if(i%5===0) html += `<div class="absolute top-1 text-[8px] font-bold" style="left: ${i*6-2}px">${i}</div>`;
+                // Bottom marks (half mm)
+                if(i<25) html += `<div class="absolute top-1/2 w-[2px] h-2 bg-black" style="left: ${i*6 + 3}px"></div>`;
+            }
+            main.innerHTML = html;
+        }
+
+        function updateMikro() {
+            const val = parseFloat(document.getElementById('mikro-range').value);
+            // 1 mm = 6px visual scale
+            const shiftPx = val * 6;
+            document.getElementById('mikro-thimble').style.transform = `translateX(${shiftPx}px)`;
+
+            // Calculation
+            // SU = whole or half mm
+            let su = Math.floor(val * 2) / 2; // rounds to nearest 0.5 below
+            
+            // SP = remainder in hundredths
+            let spMm = val - su;
+            
+            document.getElementById('mikro-su').innerText = su.toFixed(1) + " mm";
+            document.getElementById('mikro-sp').innerText = spMm.toFixed(2) + " mm";
+            document.getElementById('mikro-hasil').innerText = val.toFixed(2) + " mm";
+        }
+
+
+        // --- HOTS QUIZ LOGIC ---
+        const hotsQuestions = [
+            {
+                q: "Andi mengamati bahwa besi yang dibiarkan di udara terbuka lama-kelamaan menjadi berkarat. Ia ingin meneliti faktor penyebabnya. Cabang ilmu sains apa yang paling tepat untuk mendasari penelitian Andi?",
+                opts: ["A. Fisika, karena berhubungan dengan kekuatan logam.", "B. Biologi, karena karat disebabkan oleh bakteri.", "C. Kimia, karena terjadi perubahan dan reaksi zat pada besi.", "D. Geologi, karena besi berasal dari bebatuan bumi."],
+                ans: 2,
+                exp: "Karat besi (korosi) adalah reaksi kimia (oksidasi) antara besi, oksigen, dan air. Mempelajari perubahan zat adalah ruang lingkup Kimia."
+            },
+            {
+                q: "Siti mencampurkan dua cairan bening di laboratorium. Tiba-tiba tabung reaksi terasa sangat panas dan mengeluarkan gas berbau menyengat. Tindakan keselamatan PERTAMA yang paling tepat dilakukan Siti adalah...",
+                opts: ["A. Segera membuang cairan tersebut ke wastafel dan mencuci tabung.", "B. Menutup tabung reaksi dengan tangan agar gas tidak menyebar.", "C. Meletakkan tabung di rak, menjauh, dan segera melapor kepada guru.", "D. Menghirup bau gas tersebut dari dekat untuk memastikan jenisnya."],
+                ans: 2,
+                exp: "Keamanan utama: jangan menyentuh, menghirup, atau membuang zat tak dikenal sembarangan. Laporkan segera ke guru pembimbing."
+            },
+            {
+                q: "Sebuah botol bahan kimia memiliki label bergambar tengkorak bersilang. Arti simbol tersebut adalah...",
+                opts: ["A. Bahan mudah terbakar.", "B. Bahan beracun (Toxic).", "C. Bahan korosif (Merusak kulit).", "D. Bahan mudah meledak."],
+                ans: 1,
+                exp: "Simbol tengkorak bersilang merupakan standar internasional untuk bahan kimia beracun (Toxic) yang dapat menyebabkan sakit serius atau kematian."
+            },
+            {
+                q: "Dalam sebuah eksperimen berjudul 'Pengaruh Intensitas Cahaya terhadap Kecepatan Tumbuh Kecambah', yang bertindak sebagai variabel bebas (yang diubah) dan variabel terikat (yang diukur) secara berurutan adalah...",
+                opts: ["A. Kecepatan tumbuh dan intensitas cahaya.", "B. Intensitas cahaya dan kecepatan tumbuh.", "C. Jenis kecambah dan kecepatan tumbuh.", "D. Intensitas cahaya dan jenis kecambah."],
+                ans: 1,
+                exp: "Variabel bebas (penyebab/yang dimanipulasi) = Intensitas cahaya. Variabel terikat (akibat/yang diukur) = Kecepatan tumbuh."
+            },
+            {
+                q: "Budi mengukur panjang meja menggunakan jengkal tangannya dan mendapat hasil 10 jengkal. Ani mengukur meja yang sama dan mendapat 12 jengkal. Perbedaan hasil ini menunjukkan bahwa...",
+                opts: ["A. Meja tersebut menyusut saat diukur Ani.", "B. Budi tidak teliti dalam mengukur.", "C. Jengkal adalah satuan baku yang nilainya berubah-ubah.", "D. Jengkal adalah satuan tidak baku yang ukurannya berbeda tiap orang."],
+                ans: 3,
+                exp: "Jengkal, depa, dan langkah adalah satuan tidak baku karena ukurannya bergantung pada dimensi tubuh pengukur yang berbeda-beda."
+            },
+            {
+                q: "Seorang ilmuwan ingin mengukur ketebalan selembar kertas HVS secara presisi. Alat ukur yang paling tepat untuk digunakan adalah...",
+                opts: ["A. Penggaris mika", "B. Pita meteran", "C. Jangka sorong", "D. Mikrometer sekrup"],
+                ans: 3,
+                exp: "Kertas sangat tipis. Mikrometer sekrup memiliki ketelitian tertinggi (0,01 mm) dibandingkan jangka sorong (0,1 mm) atau penggaris (1 mm), sehingga paling tepat."
+            },
+            {
+                q: "Hasil pengukuran jangka sorong menunjukkan skala utama 4,2 cm dan skala nonius garis ke-5 berimpit dengan skala utama. Jika ketelitian alat 0,01 cm, maka hasil ukurnya adalah...",
+                opts: ["A. 4,25 cm", "B. 4,70 cm", "C. 4,205 cm", "D. 4,025 cm"],
+                ans: 0,
+                exp: "SU = 4,2 cm. SN = 5 x 0,01 cm = 0,05 cm. Hasil = 4,2 + 0,05 = 4,25 cm."
+            },
+            {
+                q: "Tahapan metode ilmiah dimana peneliti membuat dugaan sementara yang rasional berdasarkan informasi atau observasi awal, disebut...",
+                opts: ["A. Eksperimen", "B. Observasi", "C. Merumuskan Masalah", "D. Menyusun Hipotesis"],
+                ans: 3,
+                exp: "Hipotesis adalah jawaban sementara atau dugaan yang harus diuji kebenarannya melalui eksperimen."
+            },
+            {
+                q: "Di bawah ini yang merupakan kelompok besaran pokok dan satuannya dalam SI yang benar adalah...",
+                opts: ["A. Panjang (meter), Massa (gram), Waktu (sekon)", "B. Suhu (celcius), Kuat arus (ampere), Massa (kilogram)", "C. Panjang (meter), Massa (kilogram), Waktu (sekon)", "D. Volume (liter), Waktu (sekon), Panjang (meter)"],
+                ans: 2,
+                exp: "Satuan SI untuk Massa adalah Kilogram (kg), Suhu adalah Kelvin (K). Volume adalah besaran turunan."
+            },
+            {
+                q: "Toni menimbang batu dengan Neraca Ohaus. Lengan ratusan di angka 100g, lengan puluhan di 40g, lengan satuan di 7g. Jika batu tersebut dimasukkan ke gelas ukur berisi air 50ml, air naik jadi 70ml. Berapa massa jenis batu tersebut? (Massa jenis = massa / volume)",
+                opts: ["A. 147 g/ml", "B. 7,35 g/ml", "C. 2,94 g/ml", "D. 2,10 g/ml"],
+                ans: 1,
+                exp: "Massa = 100+40+7 = 147g. Volume batu = 70ml - 50ml = 20ml. Massa jenis = 147 / 20 = 7,35 g/ml. (Soal HOTS aplikasi rumusan/konsep campuran)."
+            }
+        ];
+
+        let currentQ = 0;
+        let correctAnswers = 0;
+        let userAnswers = [];
+
+        function startQuiz() {
+            document.getElementById('quiz-intro').classList.add('hidden');
+            document.getElementById('quiz-container').classList.remove('hidden');
+            currentQ = 0;
+            correctAnswers = 0;
+            userAnswers = [];
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            const q = hotsQuestions[currentQ];
+            document.getElementById('q-current').innerText = currentQ + 1;
+            document.getElementById('q-progress').style.width = `${((currentQ)/10)*100}%`;
+            document.getElementById('q-text').innerText = q.q;
+            
+            let optsHtml = '';
+            q.opts.forEach((opt, idx) => {
+                optsHtml += `
+                    <label class="flex items-center p-4 border rounded-lg cursor-pointer hover:bg-blue-50 transition border-gray-200">
+                        <input type="radio" name="hots-opt" value="${idx}" class="w-5 h-5 text-edu-blue" onchange="enableNextBtn()">
+                        <span class="ml-3 font-medium">${opt}</span>
+                    </label>
+                `;
+            });
+            document.getElementById('q-options').innerHTML = optsHtml;
+            
+            document.getElementById('btn-next-q').classList.add('hidden');
+            document.getElementById('btn-finish-q').classList.add('hidden');
+            
+            if(currentQ < hotsQuestions.length - 1) {
+                document.getElementById('btn-next-q').classList.remove('hidden');
+                document.getElementById('btn-next-q').disabled = true;
+                document.getElementById('btn-next-q').classList.add('opacity-50');
+            } else {
+                document.getElementById('btn-finish-q').classList.remove('hidden');
+                document.getElementById('btn-finish-q').disabled = true;
+                document.getElementById('btn-finish-q').classList.add('opacity-50');
+            }
+        }
+
+        function enableNextBtn() {
+            if(document.getElementById('btn-next-q')) {
+                document.getElementById('btn-next-q').disabled = false;
+                document.getElementById('btn-next-q').classList.remove('opacity-50');
+            }
+            if(document.getElementById('btn-finish-q')) {
+                document.getElementById('btn-finish-q').disabled = false;
+                document.getElementById('btn-finish-q').classList.remove('opacity-50');
+            }
+        }
+
+        function recordAnswer() {
+            const selected = document.querySelector('input[name="hots-opt"]:checked');
+            if(selected) {
+                const ansIdx = parseInt(selected.value);
+                userAnswers.push(ansIdx);
+                if(ansIdx === hotsQuestions[currentQ].ans) correctAnswers++;
+            }
+        }
+
+        function nextQuestion() {
+            recordAnswer();
+            currentQ++;
+            loadQuestion();
+        }
+
+        function finishQuiz() {
+            recordAnswer();
+            document.getElementById('quiz-container').classList.add('hidden');
+            
+            const finalScore = (correctAnswers / 10) * 100;
+            updateScore(finalScore); // Add to global score
+            
+            document.getElementById('quiz-score').innerText = finalScore;
+            
+            let feedback = '';
+            if(finalScore >= 80) feedback = "Luar Biasa! Kamu ilmuwan muda sejati! 🌟";
+            else if(finalScore >= 60) feedback = "Bagus! Terus tingkatkan pengetahuamu! 👍";
+            else feedback = "Jangan menyerah, pelajari lagi materi yang belum paham! 💪";
+            document.getElementById('quiz-feedback-text').innerText = feedback;
+
+            // Generate Review
+            let reviewHtml = '<ul class="space-y-4 text-sm">';
+            hotsQuestions.forEach((q, i) => {
+                const uAns = userAnswers[i];
+                const isBenar = uAns === q.ans;
+                reviewHtml += `
+                    <li class="p-3 rounded border-l-4 ${isBenar ? 'bg-green-50 border-green-500' : 'bg-red-50 border-red-500'}">
+                        <strong>No ${i+1}.</strong> ${isBenar ? '✅ Benar' : '❌ Salah'}<br>
+                        Jawaban Tepat: ${q.opts[q.ans]}<br>
+                        <em>Alasan: ${q.exp}</em>
+                    </li>
+                `;
+            });
+            reviewHtml += '</ul>';
+            document.getElementById('quiz-review').innerHTML += reviewHtml;
+            
+            document.getElementById('quiz-result').classList.remove('hidden');
+        }
+
+        // --- REFLEKSI LOGIC ---
+        function submitRefleksi(e) {
+            e.preventDefault();
+            // In a real app, send to server. Here we just show a message.
+            document.getElementById('refleksi-msg').classList.remove('hidden');
+            updateScore(50); // Bonus for reflection
+            e.target.reset();
+            setTimeout(() => {
+                document.getElementById('refleksi-msg').classList.add('hidden');
+            }, 3000);
+        }
+
+        // --- INIT ---
+        window.onload = () => {
+            renderNav();
+            renderFenomena();
+            renderCabang();
+            renderLabTools('all');
+            renderSimbols();
+            renderMetode();
+            renderBesaran();
+            initMikroMarks();
+            updateJangka(); // Initialize readings
+            updateMikro();
+        }
+    </script>
+</body>
+</html>
