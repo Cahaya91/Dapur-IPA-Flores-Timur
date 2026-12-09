@@ -1,0 +1,1422 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BioQuest: Eksplorasi Makhluk Hidup - SMPN Satap Wulublolong</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            light: '#d1fae5',
+                            DEFAULT: '#10b981', // Emerald 500
+                            dark: '#047857',
+                        },
+                        accent: {
+                            DEFAULT: '#f59e0b', // Amber 500
+                        },
+                        ocean: {
+                            DEFAULT: '#3b82f6', // Blue 500
+                        }
+                    },
+                    animation: {
+                        'bounce-slow': 'bounce 3s infinite',
+                        'fade-in': 'fadeIn 0.5s ease-out forwards',
+                        'slide-up': 'slideUp 0.4s ease-out forwards',
+                    },
+                    keyframes: {
+                        fadeIn: {
+                            '0%': { opacity: '0' },
+                            '100%': { opacity: '1' },
+                        },
+                        slideUp: {
+                            '0%': { opacity: '0', transform: 'translateY(20px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #f8fafc; /* Slate 50 */
+            color: #334155; /* Slate 700 */
+            overflow-x: hidden;
+        }
+        
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.2);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05);
+        }
+
+        .menu-item.active {
+            background-color: #10b981;
+            color: white;
+            font-weight: 600;
+        }
+
+        .menu-item:hover:not(.active) {
+            background-color: #d1fae5;
+            color: #047857;
+        }
+
+        /* Drag & Drop Styles */
+        .draggable { cursor: grab; }
+        .draggable:active { cursor: grabbing; }
+        .dropzone.drag-over {
+            background-color: #d1fae5;
+            border-color: #10b981;
+            border-style: dashed;
+        }
+
+        /* Toast Notification */
+        #toast-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .toast {
+            min-width: 250px;
+            background: white;
+            border-left: 4px solid #10b981;
+            padding: 16px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            animation: slideInRight 0.3s ease-out forwards;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .toast.error { border-left-color: #ef4444; }
+        .toast.warning { border-left-color: #f59e0b; }
+        
+        @keyframes slideInRight {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        @keyframes fadeOutRight {
+            from { transform: translateX(0); opacity: 1; }
+            to { transform: translateX(100%); opacity: 0; }
+        }
+
+        /* Interactive SVG Cell */
+        .organelle { cursor: pointer; transition: all 0.3s ease; }
+        .organelle:hover { filter: drop-shadow(0 0 8px rgba(16, 185, 129, 0.8)); }
+        
+        /* Hide sections initially */
+        .section-content { display: none; }
+        .section-content.active { display: block; animation: fadeIn 0.4s ease-out; }
+    </style>
+</head>
+<body class="flex h-screen overflow-hidden">
+
+    <!-- Toast Container for custom alerts -->
+    <div id="toast-container"></div>
+
+    <!-- Sidebar Navigation (Desktop) / Bottom Nav (Mobile - adapted via media query hiding) -->
+    <nav class="hidden md:flex flex-col w-64 h-full glass-panel border-r border-slate-200 z-10 transition-all duration-300">
+        <div class="p-6 flex items-center gap-3 border-b border-slate-100">
+            <div class="w-10 h-10 rounded-full bg-gradient-to-br from-brand to-brand-dark flex items-center justify-center text-white font-bold text-xl shadow-lg">
+                <i class="ph ph-plant"></i>
+            </div>
+            <div>
+                <h1 class="font-bold text-xl text-slate-800 tracking-tight">BioQuest</h1>
+                <p class="text-[11px] font-semibold text-slate-500">SMPN Satap Wulublolong</p>
+            </div>
+        </div>
+
+        <div class="flex-1 overflow-y-auto py-4 px-3 space-y-1">
+            <button onclick="navigate('home')" id="nav-home" class="menu-item active w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all text-left">
+                <i class="ph ph-house text-xl"></i> <span>Beranda</span>
+            </button>
+            <div class="text-xs font-bold text-slate-400 uppercase tracking-wider mt-4 mb-2 px-4">Modul Belajar</div>
+            <button onclick="navigate('menu1')" id="nav-menu1" class="menu-item w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all text-left">
+                <i class="ph ph-sparkle text-xl"></i> <span>Ciri Makhluk Hidup</span>
+            </button>
+            <button onclick="navigate('menu2')" id="nav-menu2" class="menu-item w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all text-left">
+                <i class="ph ph-list-numbers text-xl"></i> <span>Teknik Klasifikasi</span>
+            </button>
+            <button onclick="navigate('menu3')" id="nav-menu3" class="menu-item w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all text-left">
+                <i class="ph ph-git-branch text-xl"></i> <span>Kunci Dikotom</span>
+            </button>
+            <button onclick="navigate('menu4')" id="nav-menu4" class="menu-item w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all text-left">
+                <i class="ph ph-crown text-xl"></i> <span>5 Kingdom</span>
+            </button>
+            <button onclick="navigate('menu5')" id="nav-menu5" class="menu-item w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all text-left">
+                <i class="ph ph-steps text-xl"></i> <span>Organisasi Kehidupan</span>
+            </button>
+            <button onclick="navigate('menu6')" id="nav-menu6" class="menu-item w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all text-left">
+                <i class="ph ph-cell-signal-full text-xl"></i> <span>Eksplorasi Sel</span>
+            </button>
+            <button onclick="navigate('menu7')" id="nav-menu7" class="menu-item w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all text-left">
+                <i class="ph ph-flask text-xl"></i> <span>Lab Kreatif (Proyek)</span>
+            </button>
+            <div class="text-xs font-bold text-slate-400 uppercase tracking-wider mt-4 mb-2 px-4">Evaluasi</div>
+            <button onclick="navigate('asesmen')" id="nav-asesmen" class="menu-item w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all text-left">
+                <i class="ph ph-exam text-xl"></i> <span>Asesmen Akhir</span>
+            </button>
+            <button onclick="navigate('refleksi')" id="nav-refleksi" class="menu-item w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all text-left">
+                <i class="ph ph-brain text-xl"></i> <span>Refleksi</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 flex flex-col h-full relative bg-slate-50 overflow-hidden">
+        
+        <!-- Top Bar (Gamification & Mobile Nav Toggle) -->
+        <header class="h-16 glass-panel border-b border-slate-200 flex items-center justify-between px-6 z-20">
+            <div class="flex items-center gap-4 md:hidden">
+                <button onclick="toggleMobileMenu()" class="text-slate-600 hover:text-brand p-2">
+                    <i class="ph ph-list text-2xl"></i>
+                </button>
+                <h1 class="font-bold text-lg text-slate-800">BioQuest</h1>
+            </div>
+            <div class="hidden md:block text-slate-500 font-medium" id="header-title">Beranda</div>
+            
+            <!-- Gamification Status -->
+            <div class="flex items-center gap-4">
+                <div class="flex items-center gap-2 bg-amber-100 text-amber-700 px-4 py-1.5 rounded-full font-bold shadow-sm">
+                    <i class="ph-fill ph-star text-amber-500 text-lg"></i>
+                    <span id="score-display">0</span> Poin
+                </div>
+                <div id="badges-container" class="flex gap-1">
+                    <!-- Badges will appear here -->
+                </div>
+            </div>
+        </header>
+
+        <!-- Scrollable Content -->
+        <div class="flex-1 overflow-y-auto p-6 md:p-10 pb-24 md:pb-10 relative">
+            <div class="max-w-4xl mx-auto w-full">
+
+                <!-- ==================== HOME ==================== -->
+                <section id="home" class="section-content active">
+                    <div class="bg-gradient-to-br from-brand to-ocean rounded-3xl p-8 md:p-12 text-white shadow-xl mb-8 relative overflow-hidden">
+                        <div class="relative z-10">
+                            <div class="inline-flex items-center gap-2 py-1 px-4 rounded-full bg-white/20 text-white text-sm font-semibold mb-6 backdrop-blur-md border border-white/30 shadow-sm">
+                                <i class="ph-fill ph-graduation-cap text-lg"></i> SMPN Satap Wulublolong
+                            </div>
+                            <h2 class="text-3xl md:text-5xl font-extrabold mb-4 leading-tight">Selamat Datang di <br><span class="text-yellow-300">BioQuest!</span></h2>
+                            <p class="text-lg md:text-xl opacity-90 mb-8 max-w-2xl">Mari mulai petualangan seru mengenal Klasifikasi Makhluk Hidup. Eksplorasi alam, kumpulkan poin, dan jadilah ilmuwan muda yang hebat!</p>
+                            <button onclick="navigate('menu1')" class="bg-white text-brand font-bold py-3 px-8 rounded-full shadow-lg hover:shadow-xl hover:scale-105 transition-transform flex items-center gap-2">
+                                Mulai Petualangan <i class="ph ph-arrow-right font-bold"></i>
+                            </button>
+                        </div>
+                        <!-- Decorative shapes -->
+                        <div class="absolute -bottom-10 -right-10 text-white opacity-20 text-[200px]">
+                            <i class="ph ph-leaf"></i>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="glass-panel p-6 rounded-2xl">
+                            <div class="flex items-center gap-3 mb-4 text-brand">
+                                <i class="ph-fill ph-target text-2xl"></i>
+                                <h3 class="font-bold text-lg">Tujuan Pembelajaran</h3>
+                            </div>
+                            <ul class="list-disc pl-5 space-y-2 text-slate-600 text-sm">
+                                <li>Membedakan makhluk hidup dan benda mati.</li>
+                                <li>Menganalisis teknik pengelompokan makhluk hidup.</li>
+                                <li>Menggunakan kunci klasifikasi (dikotom).</li>
+                                <li>Menganalisis karakteristik 5 Kingdom.</li>
+                                <li>Mengidentifikasi sistem organisasi kehidupan.</li>
+                                <li>Membandingkan sel hewan dan tumbuhan, serta membuat modelnya.</li>
+                            </ul>
+                        </div>
+                        <div class="glass-panel p-6 rounded-2xl">
+                            <div class="flex items-center gap-3 mb-4 text-ocean">
+                                <i class="ph-fill ph-game-controller text-2xl"></i>
+                                <h3 class="font-bold text-lg">Cara Bermain</h3>
+                            </div>
+                            <p class="text-slate-600 text-sm mb-4">Aplikasi ini dilengkapi dengan misi rahasia! Selesaikan setiap tantangan interaktif di menu untuk mendapatkan <strong>Poin</strong> dan <strong>Lencana</strong> keahlian.</p>
+                            <div class="flex items-center gap-4 p-3 bg-blue-50 rounded-xl border border-blue-100">
+                                <i class="ph-fill ph-medal text-3xl text-blue-500"></i>
+                                <div class="text-sm text-slate-700">
+                                    Kumpulkan 100 poin untuk mendapatkan gelar <strong>"Biologis Muda"</strong>!
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ==================== MENU 1: Ciri Makhluk Hidup ==================== -->
+                <section id="menu1" class="section-content">
+                    <div class="mb-8">
+                        <h2 class="text-3xl font-bold text-slate-800 mb-2">Petualangan Mengenal Makhluk Hidup</h2>
+                        <p class="text-slate-600">Apakah robot itu hidup? Apakah pohon bernapas? Mari kita bedakan makhluk hidup dan benda mati!</p>
+                    </div>
+
+                    <div class="glass-panel rounded-2xl p-6 mb-8">
+                        <h3 class="font-bold text-xl mb-4 text-brand flex items-center gap-2"><i class="ph ph-magnifying-glass"></i> Ciri-ciri Makhluk Hidup</h3>
+                        <div class="grid grid-cols-2 md:grid-cols-4 gap-4" id="ciri-cards">
+                            <!-- Cards generated by JS -->
+                        </div>
+                    </div>
+
+                    <!-- Interactive Drag & Drop -->
+                    <div class="bg-slate-800 text-white rounded-2xl p-6 shadow-lg">
+                        <h3 class="font-bold text-xl mb-2 text-yellow-300">Tantangan Observasi</h3>
+                        <p class="text-sm text-slate-300 mb-6">Klik pada objek, lalu pilih kelompok yang tepat (Hidup atau Tak Hidup). Dapatkan poin untuk setiap jawaban benar!</p>
+                        
+                        <!-- Items to sort (Click to select for mobile compatibility) -->
+                        <div class="flex flex-wrap gap-4 mb-8 justify-center" id="sorting-items">
+                            <!-- Generated by JS -->
+                        </div>
+
+                        <!-- Drop Zones -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div class="border-2 border-dashed border-green-400 bg-green-900/30 rounded-xl p-6 min-h-[150px] flex flex-col items-center justify-center text-green-300 transition-colors" id="zone-hidup" onclick="placeItem('hidup')">
+                                <i class="ph ph-plant text-4xl mb-2"></i>
+                                <span class="font-bold">Kelompok Makhluk Hidup</span>
+                                <div class="text-xs mt-2 opacity-70">(Klik di sini untuk memindahkan objek terpilih)</div>
+                                <div id="hidup-container" class="flex flex-wrap gap-2 mt-4 w-full justify-center"></div>
+                            </div>
+                            <div class="border-2 border-dashed border-slate-400 bg-slate-700/50 rounded-xl p-6 min-h-[150px] flex flex-col items-center justify-center text-slate-300 transition-colors" id="zone-mati" onclick="placeItem('mati')">
+                                <i class="ph ph-cube text-4xl mb-2"></i>
+                                <span class="font-bold">Kelompok Benda Mati</span>
+                                <div class="text-xs mt-2 opacity-70">(Klik di sini untuk memindahkan objek terpilih)</div>
+                                <div id="mati-container" class="flex flex-wrap gap-2 mt-4 w-full justify-center"></div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ==================== MENU 2: Klasifikasi ==================== -->
+                <section id="menu2" class="section-content">
+                    <div class="mb-8">
+                        <h2 class="text-3xl font-bold text-slate-800 mb-2">Teknik Klasifikasi</h2>
+                        <p class="text-slate-600">Mengapa kita harus mengelompokkan makhluk hidup? Bayangkan mencari satu buku di perpustakaan tanpa rak kategori. Sulit, bukan?</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                        <div class="glass-panel p-5 rounded-2xl col-span-1 md:col-span-2">
+                            <h3 class="font-bold text-lg text-brand mb-3">Tingkatan Takson (Carolus Linnaeus)</h3>
+                            <p class="text-sm text-slate-600 mb-4">Taksonomi adalah ilmu pengelompokan. Semakin tinggi tingkatannya, semakin banyak anggotanya namun semakin sedikit persamaan cirinya. Sebaliknya, semakin rendah tingkatannya, anggotanya sedikit tapi persamaannya banyak.</p>
+                            
+                            <div class="bg-blue-50 border border-blue-100 p-4 rounded-xl">
+                                <h4 class="font-bold text-blue-700 mb-2 text-sm">Tantangan Susun Takson!</h4>
+                                <p class="text-xs text-blue-600 mb-3">Klik tombol secara berurutan dari tingkatan TERTINGGI (paling umum) ke TERENDAH (paling spesifik).</p>
+                                
+                                <div id="takson-options" class="flex flex-wrap gap-2 mb-4">
+                                    <!-- Options JS -->
+                                </div>
+                                <div class="w-full bg-white h-12 rounded-lg border border-slate-200 flex items-center px-2 gap-1 overflow-x-auto" id="takson-answer">
+                                    <!-- Answer Slots JS -->
+                                </div>
+                                <div class="mt-3 flex justify-end gap-2">
+                                    <button onclick="resetTakson()" class="text-xs bg-slate-200 text-slate-700 px-3 py-1.5 rounded hover:bg-slate-300">Ulangi</button>
+                                    <button onclick="checkTakson()" class="text-xs bg-blue-600 text-white px-3 py-1.5 rounded shadow hover:bg-blue-700">Cek Jawaban</button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="glass-panel p-5 rounded-2xl bg-gradient-to-b from-brand-light to-white text-center flex flex-col justify-center">
+                            <i class="ph-fill ph-tree-structure text-5xl text-brand mb-3"></i>
+                            <h3 class="font-bold text-slate-800">Manfaat Klasifikasi</h3>
+                            <ul class="text-sm text-slate-600 text-left mt-3 space-y-2 list-disc pl-4">
+                                <li>Memudahkan mengenali dan mempelajari makhluk hidup.</li>
+                                <li>Mengetahui hubungan kekerabatan.</li>
+                                <li>Memberi nama universal (Binomial Nomenklatur).</li>
+                            </ul>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ==================== MENU 3: Kunci Dikotom ==================== -->
+                <section id="menu3" class="section-content">
+                    <div class="mb-6">
+                        <h2 class="text-3xl font-bold text-slate-800 mb-2">Kunci Determinasi (Dikotom)</h2>
+                        <p class="text-slate-600">Detektif Alam! Gunakan petunjuk bercabang dua (dikotom) ini untuk mengidentifikasi identitas asli makhluk hidup di sekitar sekolah.</p>
+                    </div>
+
+                    <div class="glass-panel rounded-2xl p-6 md:p-8">
+                        <div class="flex flex-col md:flex-row gap-8 items-center">
+                            <div class="w-full md:w-1/3 flex flex-col items-center">
+                                <div class="w-48 h-48 bg-slate-100 rounded-full border-4 border-white shadow-xl flex items-center justify-center overflow-hidden relative">
+                                    <!-- Placeholder image for the target organism -->
+                                    <div id="dikotom-target-img" class="text-6xl text-slate-400"><i class="ph ph-question"></i></div>
+                                </div>
+                                <h3 id="dikotom-target-name" class="font-bold text-xl mt-4 text-slate-800">Organisme Misterius</h3>
+                                <p class="text-sm text-slate-500 text-center mt-2">Identifikasi saya menggunakan kunci di samping!</p>
+                            </div>
+                            
+                            <div class="w-full md:w-2/3">
+                                <div class="bg-brand text-white px-4 py-2 rounded-t-xl font-bold text-sm">Langkah <span id="dikotom-step">1</span></div>
+                                <div class="border-2 border-brand border-t-0 rounded-b-xl p-6 bg-white shadow-sm">
+                                    <p id="dikotom-question" class="text-lg font-medium text-slate-800 mb-6">Pilih ciri yang paling sesuai dengan organisme di atas:</p>
+                                    <div class="space-y-3" id="dikotom-options">
+                                        <!-- JS generated buttons -->
+                                    </div>
+                                </div>
+                                <div class="mt-4 flex justify-between items-center">
+                                    <div class="text-sm text-slate-500" id="dikotom-history">Jejak: -</div>
+                                    <button onclick="startDikotomGame()" class="text-brand text-sm font-semibold hover:underline">Mulai Ulang</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ==================== MENU 4: 5 Kingdom ==================== -->
+                <section id="menu4" class="section-content">
+                    <div class="mb-6">
+                        <h2 class="text-3xl font-bold text-slate-800 mb-2">Mengenal Lima Kingdom</h2>
+                        <p class="text-slate-600">R.H. Whittaker membagi seluruh makhluk hidup di Bumi menjadi lima kerajaan besar. Mari jelajahi karakteristik masing-masing!</p>
+                    </div>
+
+                    <!-- Kingdom Tabs -->
+                    <div class="flex overflow-x-auto gap-2 mb-6 pb-2 no-scrollbar" id="kingdom-tabs">
+                        <!-- JS Generated Tabs -->
+                    </div>
+
+                    <!-- Kingdom Content Card -->
+                    <div class="glass-panel rounded-3xl p-6 md:p-8 min-h-[400px] relative overflow-hidden transition-all" id="kingdom-content-box">
+                        <div class="flex flex-col md:flex-row gap-8 relative z-10">
+                            <div class="w-full md:w-1/2">
+                                <h3 class="text-4xl font-extrabold text-slate-800 mb-2" id="k-title">Monera</h3>
+                                <div class="text-brand font-bold uppercase tracking-wider text-sm mb-6" id="k-subtitle">Bakteri & Alga Biru</div>
+                                
+                                <div class="space-y-4">
+                                    <div class="flex gap-3 items-start">
+                                        <div class="mt-1 w-8 h-8 rounded bg-blue-100 text-blue-600 flex items-center justify-center shrink-0"><i class="ph ph-cell-signal-low text-xl"></i></div>
+                                        <div>
+                                            <div class="font-bold text-slate-700 text-sm">Tipe Sel</div>
+                                            <div class="text-slate-600 text-sm" id="k-celltype">Prokariotik (Tidak memiliki membran inti sel)</div>
+                                        </div>
+                                    </div>
+                                    <div class="flex gap-3 items-start">
+                                        <div class="mt-1 w-8 h-8 rounded bg-green-100 text-green-600 flex items-center justify-center shrink-0"><i class="ph ph-copy text-xl"></i></div>
+                                        <div>
+                                            <div class="font-bold text-slate-700 text-sm">Jumlah Sel</div>
+                                            <div class="text-slate-600 text-sm" id="k-cellcount">Uniseluler (Bersel tunggal)</div>
+                                        </div>
+                                    </div>
+                                    <div class="flex gap-3 items-start">
+                                        <div class="mt-1 w-8 h-8 rounded bg-amber-100 text-amber-600 flex items-center justify-center shrink-0"><i class="ph ph-pizza text-xl"></i></div>
+                                        <div>
+                                            <div class="font-bold text-slate-700 text-sm">Nutrisi</div>
+                                            <div class="text-slate-600 text-sm" id="k-nutrition">Autotrof atau Heterotrof</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="w-full md:w-1/2 flex flex-col items-center justify-center">
+                                <!-- Illustration Placeholder (using simple CSS shapes/icons for standalone no-image app) -->
+                                <div class="w-full h-64 bg-slate-100 rounded-2xl border-4 border-white shadow-inner flex items-center justify-center relative overflow-hidden" id="k-visual">
+                                    <!-- Dynamic visual -->
+                                </div>
+                                <div class="mt-4 text-center">
+                                    <div class="text-sm font-bold text-slate-700">Contoh:</div>
+                                    <div class="text-slate-600 text-sm italic" id="k-examples">Escherichia coli, Cyanobacteria</div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Mini Quiz trigger inside Kingdom -->
+                        <div class="absolute bottom-4 right-4 z-10">
+                            <button onclick="triggerKingdomQuiz()" class="bg-slate-800 text-yellow-300 px-4 py-2 rounded-full text-sm font-bold shadow-lg hover:scale-105 transition-transform flex gap-2 items-center">
+                                <i class="ph-fill ph-star"></i> Kuis Kingdom
+                            </button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ==================== MENU 5: Organisasi ==================== -->
+                <section id="menu5" class="section-content">
+                    <div class="mb-6">
+                        <h2 class="text-3xl font-bold text-slate-800 mb-2">Organisasi Kehidupan</h2>
+                        <p class="text-slate-600">Tubuh makhluk hidup dibangun seperti sebuah rumah, berawal dari batu bata terkecil hingga menjadi bangunan utuh. Klik level di bawah ini!</p>
+                    </div>
+
+                    <div class="glass-panel p-6 rounded-3xl mb-8 flex flex-col md:flex-row gap-8 items-center">
+                        <div class="w-full md:w-1/2">
+                            <!-- Pyramid / Steps UI -->
+                            <div class="flex flex-col-reverse gap-2" id="org-steps">
+                                <!-- JS Generated -->
+                            </div>
+                        </div>
+                        <div class="w-full md:w-1/2 bg-slate-50 rounded-2xl p-6 border border-slate-200 shadow-inner min-h-[300px] flex flex-col">
+                            <h3 id="org-detail-title" class="font-bold text-2xl text-brand mb-2">Level</h3>
+                            <p id="org-detail-desc" class="text-slate-600 mb-4 flex-1">Klik salah satu tingkat organisasi di samping untuk melihat penjelasannya.</p>
+                            
+                            <div class="bg-white p-4 rounded-xl border border-slate-100 shadow-sm mt-auto">
+                                <div class="font-semibold text-sm text-slate-700 mb-2 border-b pb-1">Contoh Nyata:</div>
+                                <div class="grid grid-cols-2 gap-4">
+                                    <div>
+                                        <div class="text-xs text-green-600 font-bold mb-1"><i class="ph ph-plant"></i> Tumbuhan</div>
+                                        <div id="org-detail-plant" class="text-sm text-slate-600">-</div>
+                                    </div>
+                                    <div>
+                                        <div class="text-xs text-orange-500 font-bold mb-1"><i class="ph ph-paw-print"></i> Hewan</div>
+                                        <div id="org-detail-animal" class="text-sm text-slate-600">-</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ==================== MENU 6: Eksplorasi Sel ==================== -->
+                <section id="menu6" class="section-content">
+                     <div class="mb-6">
+                        <h2 class="text-3xl font-bold text-slate-800 mb-2">Eksplorasi Sel</h2>
+                        <p class="text-slate-600">Sel adalah unit struktural terkecil. Mari bandingkan pabrik mini di dalam tumbuhan dan hewan!</p>
+                    </div>
+
+                    <!-- Interactive Cell Viewer -->
+                    <div class="glass-panel rounded-3xl overflow-hidden mb-8">
+                        <div class="flex border-b border-slate-200 bg-slate-50">
+                            <button class="flex-1 py-3 font-bold text-brand bg-white border-b-2 border-brand" id="tab-cell-plant" onclick="switchCellView('plant')">Sel Tumbuhan</button>
+                            <button class="flex-1 py-3 font-medium text-slate-500 hover:text-slate-700" id="tab-cell-animal" onclick="switchCellView('animal')">Sel Hewan</button>
+                        </div>
+                        
+                        <div class="p-6 md:p-8 flex flex-col md:flex-row gap-8 items-center bg-slate-900 text-white">
+                            <!-- Visual Area (SVG Map) -->
+                            <div class="w-full md:w-1/2 aspect-square relative flex items-center justify-center bg-slate-800 rounded-2xl shadow-inner p-4" id="cell-svg-container">
+                                <!-- SVG Injected via JS -->
+                            </div>
+                            
+                            <!-- Info Panel -->
+                            <div class="w-full md:w-1/2">
+                                <div class="bg-slate-800/80 p-6 rounded-2xl border border-slate-700 h-full">
+                                    <div id="organelle-info-empty" class="text-slate-400 text-center flex flex-col items-center justify-center h-full">
+                                        <i class="ph ph-hand-pointing text-4xl mb-3"></i>
+                                        <p>Arahkan kursor atau klik pada bagian sel di samping untuk melihat fungsi organel.</p>
+                                    </div>
+                                    <div id="organelle-info-content" class="hidden h-full flex flex-col">
+                                        <h3 id="o-name" class="text-2xl font-bold text-brand-light mb-2 border-b border-slate-700 pb-2">Nama Organel</h3>
+                                        <p id="o-desc" class="text-slate-300 text-sm leading-relaxed mb-4 flex-1">Deskripsi fungsi.</p>
+                                        <div id="o-presence" class="text-xs px-3 py-1.5 rounded-lg bg-slate-700 text-slate-300 inline-block w-max">
+                                            Terdapat pada: Hewan & Tumbuhan
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ==================== MENU 7: Lab Kreatif ==================== -->
+                <section id="menu7" class="section-content">
+                    <div class="mb-6">
+                        <h2 class="text-3xl font-bold text-slate-800 mb-2">Laboratorium Kreatif: Model Sel</h2>
+                        <p class="text-slate-600">Saatnya berkreasi! Mari buat model 3D sel menggunakan bahan-bahan di sekitarmu.</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="glass-panel p-6 rounded-2xl">
+                            <h3 class="font-bold text-xl text-brand mb-4">Panduan Proyek</h3>
+                            <ul class="space-y-4">
+                                <li class="flex gap-3">
+                                    <div class="w-8 h-8 rounded-full bg-brand text-white flex items-center justify-center font-bold shrink-0">1</div>
+                                    <div>
+                                        <h4 class="font-bold text-slate-800">Pilih Tipe Sel</h4>
+                                        <p class="text-sm text-slate-600">Sepakati dengan kelompokmu, apakah akan membuat model Sel Tumbuhan (kotak/kaku) atau Sel Hewan (bulat/fleksibel).</p>
+                                    </div>
+                                </li>
+                                <li class="flex gap-3">
+                                    <div class="w-8 h-8 rounded-full bg-brand text-white flex items-center justify-center font-bold shrink-0">2</div>
+                                    <div>
+                                        <h4 class="font-bold text-slate-800">Kumpulkan Bahan</h4>
+                                        <p class="text-sm text-slate-600">Gunakan barang bekas atau murah: Kardus (dinding sel), plastisin/tanah liat (organel), kacang hijau (ribosom), kantong plastik (membran).</p>
+                                    </div>
+                                </li>
+                                <li class="flex gap-3">
+                                    <div class="w-8 h-8 rounded-full bg-brand text-white flex items-center justify-center font-bold shrink-0">3</div>
+                                    <div>
+                                        <h4 class="font-bold text-slate-800">Rakit & Beri Label</h4>
+                                        <p class="text-sm text-slate-600">Bentuk sesuai proporsi. Buat bendera kecil dari kertas dan tusuk gigi untuk menamai setiap organel.</p>
+                                    </div>
+                                </li>
+                                <li class="flex gap-3">
+                                    <div class="w-8 h-8 rounded-full bg-brand text-white flex items-center justify-center font-bold shrink-0">4</div>
+                                    <div>
+                                        <h4 class="font-bold text-slate-800">Presentasi</h4>
+                                        <p class="text-sm text-slate-600">Jelaskan fungsi masing-masing organel di depan kelas dengan percaya diri!</p>
+                                    </div>
+                                </li>
+                            </ul>
+                        </div>
+
+                        <div class="glass-panel p-6 rounded-2xl bg-amber-50 border border-amber-100">
+                            <h3 class="font-bold text-xl text-amber-700 mb-4 flex items-center gap-2"><i class="ph-fill ph-clipboard-text"></i> Rubrik Penilaian</h3>
+                            <div class="space-y-3">
+                                <div class="bg-white p-3 rounded-lg border border-amber-100">
+                                    <div class="flex justify-between items-center mb-1">
+                                        <span class="font-bold text-sm text-slate-700">Ketepatan Struktur (30%)</span>
+                                        <span class="text-amber-500 text-xs">⭐ Amat Baik jika proporsional</span>
+                                    </div>
+                                    <div class="w-full bg-slate-100 h-1.5 rounded-full"><div class="bg-amber-400 h-1.5 rounded-full w-[30%]"></div></div>
+                                </div>
+                                <div class="bg-white p-3 rounded-lg border border-amber-100">
+                                    <div class="flex justify-between items-center mb-1">
+                                        <span class="font-bold text-sm text-slate-700">Kelengkapan Organel & Fungsi (40%)</span>
+                                        <span class="text-amber-500 text-xs">⭐ Amat Baik jika >8 organel benar</span>
+                                    </div>
+                                    <div class="w-full bg-slate-100 h-1.5 rounded-full"><div class="bg-amber-400 h-1.5 rounded-full w-[40%]"></div></div>
+                                </div>
+                                <div class="bg-white p-3 rounded-lg border border-amber-100">
+                                    <div class="flex justify-between items-center mb-1">
+                                        <span class="font-bold text-sm text-slate-700">Kreativitas Bahan (20%)</span>
+                                        <span class="text-amber-500 text-xs">⭐ Amat Baik jika ramah lingkungan</span>
+                                    </div>
+                                    <div class="w-full bg-slate-100 h-1.5 rounded-full"><div class="bg-amber-400 h-1.5 rounded-full w-[20%]"></div></div>
+                                </div>
+                                <div class="bg-white p-3 rounded-lg border border-amber-100">
+                                    <div class="flex justify-between items-center mb-1">
+                                        <span class="font-bold text-sm text-slate-700">Presentasi & Kolaborasi (10%)</span>
+                                        <span class="text-amber-500 text-xs">⭐ Amat Baik jika semua anggota aktif</span>
+                                    </div>
+                                    <div class="w-full bg-slate-100 h-1.5 rounded-full"><div class="bg-amber-400 h-1.5 rounded-full w-[10%]"></div></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ==================== ASESMEN (HOTS) ==================== -->
+                <section id="asesmen" class="section-content">
+                    <div class="mb-6">
+                        <h2 class="text-3xl font-bold text-slate-800 mb-2">Asesmen Akhir (HOTS)</h2>
+                        <p class="text-slate-600">Uji pemahaman analitismu! Baca stimulus dengan teliti sebelum menjawab. Ada 10 soal yang menantang.</p>
+                    </div>
+
+                    <div id="quiz-intro" class="glass-panel p-8 rounded-3xl text-center">
+                        <i class="ph-duotone ph-exam text-6xl text-brand mb-4"></i>
+                        <h3 class="text-2xl font-bold text-slate-800 mb-2">Siap untuk Ujian?</h3>
+                        <p class="text-slate-600 mb-6 max-w-lg mx-auto">Soal ini dirancang untuk menguji kemampuan berpikir kritis (Critical Thinking) dan pemecahan masalah berdasarkan konsep klasifikasi yang telah dipelajari.</p>
+                        <button onclick="startQuiz()" class="bg-brand text-white font-bold py-3 px-8 rounded-full shadow-lg hover:bg-brand-dark transition-colors">Mulai Asesmen</button>
+                    </div>
+
+                    <div id="quiz-container" class="hidden glass-panel p-6 md:p-8 rounded-3xl">
+                        <div class="flex justify-between items-center mb-6 text-sm font-bold text-slate-500 border-b border-slate-200 pb-4">
+                            <span id="q-counter">Soal 1 dari 10</span>
+                            <span class="bg-blue-100 text-blue-700 px-3 py-1 rounded-full flex items-center gap-1"><i class="ph ph-brain"></i> HOTS Level</span>
+                        </div>
+                        
+                        <div id="q-stimulus" class="bg-amber-50 border-l-4 border-amber-400 p-4 mb-6 rounded-r-lg text-sm text-slate-700 italic">
+                            <!-- Context/Stimulus injected here -->
+                        </div>
+                        
+                        <h4 id="q-text" class="text-xl font-semibold text-slate-800 mb-6 leading-relaxed">
+                            <!-- Question text -->
+                        </h4>
+                        
+                        <div id="q-options" class="space-y-3">
+                            <!-- Options JS -->
+                        </div>
+
+                        <div id="q-feedback" class="mt-6 p-4 rounded-xl hidden text-sm">
+                            <!-- Feedback JS -->
+                        </div>
+
+                        <div class="mt-8 flex justify-end">
+                            <button id="q-next-btn" onclick="nextQuestion()" class="hidden bg-slate-800 text-white font-bold py-2 px-6 rounded-lg hover:bg-slate-700 transition-colors">Selanjutnya <i class="ph ph-arrow-right"></i></button>
+                        </div>
+                    </div>
+
+                    <div id="quiz-result" class="hidden glass-panel p-8 rounded-3xl text-center">
+                        <div class="w-32 h-32 mx-auto rounded-full bg-slate-100 border-8 border-brand flex items-center justify-center text-4xl font-bold text-brand mb-6" id="final-score">
+                            100
+                        </div>
+                        <h3 class="text-2xl font-bold text-slate-800 mb-2" id="score-title">Luar Biasa!</h3>
+                        <p class="text-slate-600 mb-6" id="score-desc">Kamu telah menguasai konsep klasifikasi makhluk hidup dengan sangat baik.</p>
+                        
+                        <div class="bg-blue-50 text-blue-800 p-4 rounded-xl text-sm mb-6 text-left" id="score-recommendation">
+                            <strong>Rekomendasi:</strong> Pertahankan prestasimu dan terapkan pengetahuan ini di lingkungan sekitarmu!
+                        </div>
+
+                        <button onclick="navigate('refleksi')" class="bg-brand text-white font-bold py-3 px-8 rounded-full shadow-lg hover:bg-brand-dark transition-colors">Lanjut ke Refleksi <i class="ph ph-check-circle"></i></button>
+                    </div>
+                </section>
+
+                <!-- ==================== REFLEKSI ==================== -->
+                <section id="refleksi" class="section-content">
+                    <div class="mb-6">
+                        <h2 class="text-3xl font-bold text-slate-800 mb-2">Refleksi Pembelajaran</h2>
+                        <p class="text-slate-600">Mari renungkan proses belajar kita hari ini agar menjadi lebih bermakna.</p>
+                    </div>
+
+                    <div class="glass-panel p-6 md:p-8 rounded-3xl">
+                        <form id="reflection-form" onsubmit="submitReflection(event)" class="space-y-8">
+                            
+                            <!-- Q1: Emoticon -->
+                            <div>
+                                <label class="block font-semibold text-slate-800 mb-4">1. Bagaimana perasaanmu setelah mempelajari materi ini?</label>
+                                <div class="flex gap-4 justify-center md:justify-start">
+                                    <label class="cursor-pointer group text-center">
+                                        <input type="radio" name="ref_feel" value="senang" class="peer sr-only" required>
+                                        <div class="w-16 h-16 rounded-full bg-slate-100 text-4xl flex items-center justify-center peer-checked:bg-green-100 peer-checked:border-2 peer-checked:border-green-500 group-hover:bg-slate-200 transition-all"><i class="ph-fill ph-smiley text-green-500"></i></div>
+                                        <span class="text-xs text-slate-500 mt-2 block font-medium peer-checked:text-green-600">Senang</span>
+                                    </label>
+                                    <label class="cursor-pointer group text-center">
+                                        <input type="radio" name="ref_feel" value="bingung" class="peer sr-only">
+                                        <div class="w-16 h-16 rounded-full bg-slate-100 text-4xl flex items-center justify-center peer-checked:bg-yellow-100 peer-checked:border-2 peer-checked:border-yellow-500 group-hover:bg-slate-200 transition-all"><i class="ph-fill ph-smiley-meh text-yellow-500"></i></div>
+                                        <span class="text-xs text-slate-500 mt-2 block font-medium peer-checked:text-yellow-600">Sedikit Bingung</span>
+                                    </label>
+                                    <label class="cursor-pointer group text-center">
+                                        <input type="radio" name="ref_feel" value="sulit" class="peer sr-only">
+                                        <div class="w-16 h-16 rounded-full bg-slate-100 text-4xl flex items-center justify-center peer-checked:bg-red-100 peer-checked:border-2 peer-checked:border-red-500 group-hover:bg-slate-200 transition-all"><i class="ph-fill ph-smiley-sad text-red-500"></i></div>
+                                        <span class="text-xs text-slate-500 mt-2 block font-medium peer-checked:text-red-600">Sulit</span>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <!-- Q2 & Q3: Text area -->
+                            <div>
+                                <label class="block font-semibold text-slate-800 mb-2">2. Apa hal baru paling menarik yang kamu pelajari hari ini?</label>
+                                <textarea required class="w-full bg-slate-50 border border-slate-200 rounded-xl p-3 focus:outline-none focus:ring-2 focus:ring-brand focus:border-transparent text-sm resize-none" rows="3" placeholder="Tuliskan jawabanmu di sini..."></textarea>
+                            </div>
+                            
+                            <div>
+                                <label class="block font-semibold text-slate-800 mb-2">3. Bagian materi mana yang masih menantang bagimu dan apa rencanamu untuk memahaminya?</label>
+                                <textarea required class="w-full bg-slate-50 border border-slate-200 rounded-xl p-3 focus:outline-none focus:ring-2 focus:ring-brand focus:border-transparent text-sm resize-none" rows="3" placeholder="Misalnya: 'Saya masih bingung membedakan Kingdom Monera dan Protista. Saya akan membaca ulang modulnya...'"></textarea>
+                            </div>
+
+                            <button type="submit" class="w-full bg-brand text-white font-bold py-3 rounded-xl shadow hover:bg-brand-dark transition-colors">Simpan Refleksi & Selesai</button>
+                        </form>
+                        
+                        <div id="reflection-success" class="hidden text-center py-10">
+                            <i class="ph-fill ph-check-circle text-6xl text-brand mb-4"></i>
+                            <h3 class="text-2xl font-bold text-slate-800 mb-2">Terima Kasih!</h3>
+                            <p class="text-slate-600">Refleksimu sudah tersimpan. Kamu telah menyelesaikan seluruh modul ini dengan luar biasa!</p>
+                            <button onclick="navigate('home')" class="mt-6 text-brand font-medium hover:underline">Kembali ke Beranda</button>
+                        </div>
+                    </div>
+                </section>
+
+            </div>
+        </div>
+    </main>
+
+    <!-- Overlay for mobile menu -->
+    <div id="mobile-overlay" class="fixed inset-0 bg-slate-900/50 z-0 hidden md:hidden" onclick="toggleMobileMenu()"></div>
+
+<script>
+/**
+ * CORE LOGIC & STATE MANAGEMENT
+ */
+const state = {
+    currentMenu: 'home',
+    points: 0,
+    badges: [],
+    completed: {
+        m1: false, m2: false, m3: false, m4: false, m5: false, m6: false, quiz: false
+    }
+};
+
+// Utility: Toast Notification
+function showToast(message, type = 'success') {
+    const container = document.getElementById('toast-container');
+    const toast = document.createElement('div');
+    toast.className = `toast ${type}`;
+    
+    let icon = 'ph-check-circle text-brand';
+    if(type === 'error') icon = 'ph-x-circle text-red-500';
+    if(type === 'warning') icon = 'ph-warning-circle text-amber-500';
+
+    toast.innerHTML = `<i class="ph-fill ${icon} text-2xl"></i><span class="text-sm font-medium text-slate-700">${message}</span>`;
+    container.appendChild(toast);
+
+    setTimeout(() => {
+        toast.style.animation = 'fadeOutRight 0.3s ease-in forwards';
+        setTimeout(() => toast.remove(), 300);
+    }, 3000);
+}
+
+// Utility: Add Points
+function addPoints(amount, reason) {
+    state.points += amount;
+    document.getElementById('score-display').innerText = state.points;
+    showToast(`+${amount} Poin! ${reason}`);
+    checkBadges();
+}
+
+function checkBadges() {
+    const container = document.getElementById('badges-container');
+    const badgesDef = [
+        { id: 'b1', req: 50, icon: 'ph-plant', color: 'text-green-500', bg: 'bg-green-100', title: 'Pemula Alam' },
+        { id: 'b2', req: 100, icon: 'ph-microscope', color: 'text-blue-500', bg: 'bg-blue-100', title: 'Pengamat Sel' },
+        { id: 'b3', req: 200, icon: 'ph-crown', color: 'text-amber-500', bg: 'bg-amber-100', title: 'Raja Taksonomi' },
+    ];
+
+    badgesDef.forEach(b => {
+        if (state.points >= b.req && !state.badges.includes(b.id)) {
+            state.badges.push(b.id);
+            const badgeEl = document.createElement('div');
+            badgeEl.className = `w-8 h-8 rounded-full ${b.bg} ${b.color} flex items-center justify-center text-lg shadow-sm cursor-help`;
+            badgeEl.title = b.title;
+            badgeEl.innerHTML = `<i class="ph-fill ${b.icon}"></i>`;
+            container.appendChild(badgeEl);
+            showToast(`Lencana Baru: ${b.title}!`, 'success');
+        }
+    });
+}
+
+// Navigation
+function navigate(menuId) {
+    // Update active nav styling
+    document.querySelectorAll('.menu-item').forEach(el => el.classList.remove('active'));
+    document.getElementById(`nav-${menuId}`).classList.add('active');
+
+    // Update content visibility
+    document.querySelectorAll('.section-content').forEach(el => el.classList.remove('active'));
+    document.getElementById(menuId).classList.add('active');
+
+    // Update Header Title
+    const titles = {
+        'home': 'Beranda',
+        'menu1': 'Ciri Makhluk Hidup',
+        'menu2': 'Teknik Klasifikasi',
+        'menu3': 'Kunci Dikotom',
+        'menu4': '5 Kingdom',
+        'menu5': 'Organisasi Kehidupan',
+        'menu6': 'Eksplorasi Sel',
+        'menu7': 'Lab Kreatif',
+        'asesmen': 'Asesmen Akhir',
+        'refleksi': 'Refleksi'
+    };
+    document.getElementById('header-title').innerText = titles[menuId];
+
+    // Close mobile menu if open
+    const nav = document.querySelector('nav');
+    if(!nav.classList.contains('hidden') && window.innerWidth < 768) {
+        toggleMobileMenu();
+    }
+
+    // Scroll to top
+    document.querySelector('.overflow-y-auto').scrollTo(0,0);
+}
+
+function toggleMobileMenu() {
+    const nav = document.querySelector('nav');
+    const overlay = document.getElementById('mobile-overlay');
+    if (nav.classList.contains('hidden')) {
+        nav.classList.remove('hidden');
+        nav.classList.add('fixed', 'z-50');
+        overlay.classList.remove('hidden');
+    } else {
+        nav.classList.add('hidden');
+        nav.classList.remove('fixed', 'z-50');
+        overlay.classList.add('hidden');
+    }
+}
+
+/**
+ * MENU 1 LOGIC: Ciri Makhluk Hidup (Interactive Cards & Sorting)
+ */
+const ciriCiri = [
+    { icon: 'ph-wind', title: 'Bernapas', desc: 'Menghirup O2, mengeluarkan CO2.' },
+    { icon: 'ph-fork-knife', title: 'Nutrisi', desc: 'Membutuhkan makanan & minuman.' },
+    { icon: 'ph-person-simple-walk', title: 'Bergerak', desc: 'Bisa berpindah atau menggerakkan bagian tubuh.' },
+    { icon: 'ph-trend-up', title: 'Tumbuh', desc: 'Bertambah ukuran dan berat.' },
+    { icon: 'ph-users-three', title: 'Berkembang Biak', desc: 'Menghasilkan keturunan.' },
+    { icon: 'ph-lightning', title: 'Peka Rangsang', desc: 'Bereaksi terhadap sentuhan/cahaya.' },
+    { icon: 'ph-drop', title: 'Ekskresi', desc: 'Mengeluarkan zat sisa (keringat, urin).' },
+];
+
+function initMenu1() {
+    const ciriContainer = document.getElementById('ciri-cards');
+    ciriCiri.forEach(c => {
+        ciriContainer.innerHTML += `
+            <div class="bg-white border border-slate-100 rounded-xl p-4 text-center shadow-sm hover:shadow-md hover:-translate-y-1 transition-all cursor-default">
+                <div class="w-10 h-10 mx-auto bg-brand-light text-brand rounded-full flex items-center justify-center text-xl mb-2"><i class="ph ${c.icon}"></i></div>
+                <h4 class="font-bold text-slate-800 text-sm mb-1">${c.title}</h4>
+                <p class="text-xs text-slate-500">${c.desc}</p>
+            </div>
+        `;
+    });
+
+    renderSortingItems();
+}
+
+const sortingData = [
+    { id: 's1', name: 'Kucing', type: 'hidup', icon: 'ph-cat' },
+    { id: 's2', name: 'Batu', type: 'mati', icon: 'ph-cube' },
+    { id: 's3', name: 'Pohon Mangga', type: 'hidup', icon: 'ph-tree' },
+    { id: 's4', name: 'Mobil', type: 'mati', icon: 'ph-car' },
+    { id: 's5', name: 'Bakteri', type: 'hidup', icon: 'ph-bug' },
+    { id: 's6', name: 'Awan', type: 'mati', icon: 'ph-cloud' },
+];
+let selectedItemToPlace = null;
+let sortedCount = 0;
+
+function renderSortingItems() {
+    const container = document.getElementById('sorting-items');
+    container.innerHTML = '';
+    sortingData.forEach(item => {
+        if(!item.placed) {
+            container.innerHTML += `
+                <div id="item-${item.id}" onclick="selectItem('${item.id}')" class="cursor-pointer bg-white text-slate-800 px-4 py-2 rounded-full font-semibold text-sm shadow flex items-center gap-2 border-2 border-transparent transition-all hover:scale-105">
+                    <i class="ph ${item.icon} text-brand"></i> ${item.name}
+                </div>
+            `;
+        }
+    });
+}
+
+function selectItem(id) {
+    // Deselect previous
+    if(selectedItemToPlace) {
+        document.getElementById(`item-${selectedItemToPlace}`).classList.remove('border-brand', 'bg-brand-light');
+    }
+    selectedItemToPlace = id;
+    const el = document.getElementById(`item-${id}`);
+    el.classList.add('border-brand', 'bg-brand-light');
+}
+
+function placeItem(zone) {
+    if(!selectedItemToPlace) return;
+    
+    const item = sortingData.find(i => i.id === selectedItemToPlace);
+    if(item.type === zone) {
+        // Correct
+        item.placed = true;
+        document.getElementById(`${zone}-container`).innerHTML += `
+            <div class="bg-white text-slate-800 px-3 py-1 rounded-full text-xs font-bold shadow-sm flex items-center gap-1">
+                <i class="ph ${item.icon}"></i> ${item.name}
+            </div>
+        `;
+        addPoints(10, 'Tebakan Benar!');
+        sortedCount++;
+        selectedItemToPlace = null;
+        renderSortingItems();
+        
+        if(sortedCount === sortingData.length && !state.completed.m1) {
+            state.completed.m1 = true;
+            addPoints(50, 'Menyelesaikan Modul Ciri Makhluk Hidup!');
+        }
+    } else {
+        // Incorrect
+        showToast('Oops! Coba pikirkan lagi ciri-cirinya.', 'error');
+        document.getElementById(`item-${selectedItemToPlace}`).classList.remove('border-brand', 'bg-brand-light');
+        selectedItemToPlace = null;
+    }
+}
+
+/**
+ * MENU 2 LOGIC: Taksonomi (Click to sort)
+ */
+const taksonOrder = ['Kingdom', 'Filum/Divisi', 'Kelas', 'Ordo', 'Famili', 'Genus', 'Spesies'];
+let currentTaksonSelection = [];
+
+function renderTaksonOptions() {
+    const container = document.getElementById('takson-options');
+    container.innerHTML = '';
+    // Shuffle array for display
+    let shuffled = [...taksonOrder].sort(() => Math.random() - 0.5);
+    shuffled.forEach(t => {
+        if(!currentTaksonSelection.includes(t)) {
+            container.innerHTML += `<button onclick="selectTakson('${t}')" class="bg-white border border-slate-300 text-slate-700 px-3 py-1.5 rounded text-sm hover:bg-slate-50 transition-colors shadow-sm">${t}</button>`;
+        }
+    });
+    
+    const answerContainer = document.getElementById('takson-answer');
+    answerContainer.innerHTML = '';
+    currentTaksonSelection.forEach((t, i) => {
+        answerContainer.innerHTML += `
+            <div class="bg-blue-100 text-blue-800 px-2 py-1 rounded text-xs font-bold whitespace-nowrap flex items-center gap-1">
+                ${i+1}. ${t} <i class="ph ph-x cursor-pointer hover:text-red-500" onclick="removeTakson('${t}')"></i>
+            </div>
+        `;
+    });
+}
+
+function selectTakson(t) {
+    if(currentTaksonSelection.length < 7) {
+        currentTaksonSelection.push(t);
+        renderTaksonOptions();
+    }
+}
+function removeTakson(t) {
+    currentTaksonSelection = currentTaksonSelection.filter(item => item !== t);
+    renderTaksonOptions();
+}
+function resetTakson() {
+    currentTaksonSelection = [];
+    renderTaksonOptions();
+}
+function checkTakson() {
+    if(currentTaksonSelection.length < 7) {
+        showToast('Lengkapi dulu urutannya!', 'warning');
+        return;
+    }
+    let isCorrect = true;
+    for(let i=0; i<7; i++) {
+        if(currentTaksonSelection[i] !== taksonOrder[i]) isCorrect = false;
+    }
+    
+    if(isCorrect) {
+        addPoints(30, 'Urutan Takson Benar!');
+        if(!state.completed.m2) { state.completed.m2 = true; }
+        document.getElementById('takson-options').innerHTML = '<div class="text-green-600 font-bold text-sm"><i class="ph-fill ph-check-circle"></i> Sempurna! Urutan telah benar.</div>';
+    } else {
+        showToast('Urutan masih salah. Ingat: Kingdom paling umum, Spesies paling spesifik!', 'error');
+    }
+}
+
+/**
+ * MENU 3 LOGIC: Kunci Dikotom
+ */
+const dikotomData = {
+    step1: {
+        q: 'Apakah organisme ini memiliki tulang belakang?',
+        options: [
+            { text: '1a. Ya, memiliki tulang belakang.', next: 'step2', trace: 'Vertebrata' },
+            { text: '1b. Tidak memiliki tulang belakang.', next: 'result_invertebrata', trace: 'Invertebrata' }
+        ]
+    },
+    step2: {
+        q: 'Apakah tubuhnya ditutupi rambut/bulu halus?',
+        options: [
+            { text: '2a. Ya, ditutupi rambut (menyusui).', next: 'result_mamalia', trace: 'Berambut' },
+            { text: '2b. Tidak ditutupi rambut.', next: 'step3', trace: 'Tidak Berambut' }
+        ]
+    },
+    step3: {
+        q: 'Apakah kulitnya bersisik?',
+        options: [
+            { text: '3a. Ya, bersisik (hidup di air).', next: 'result_ikan', trace: 'Bersisik' },
+            { text: '3b. Tidak bersisik.', next: 'result_amfibi', trace: 'Kulit Lembab' }
+        ]
+    }
+};
+
+let dikotomCurrentStep = 'step1';
+let dikotomTrace = [];
+const misteryOrganisms = [
+    { id: 'mamalia', name: 'Kucing', img: 'ph-cat', resultId: 'result_mamalia' },
+    { id: 'ikan', name: 'Ikan Mas', img: 'ph-fish-simple', resultId: 'result_ikan' },
+];
+let currentMistery = misteryOrganisms[0];
+
+function startDikotomGame() {
+    dikotomCurrentStep = 'step1';
+    dikotomTrace = [];
+    currentMistery = misteryOrganisms[Math.floor(Math.random() * misteryOrganisms.length)];
+    
+    document.getElementById('dikotom-target-img').innerHTML = `<i class="ph-fill ${currentMistery.img} text-brand"></i>`;
+    document.getElementById('dikotom-target-name').innerText = currentMistery.name;
+    
+    renderDikotom();
+}
+
+function renderDikotom() {
+    const stepMatch = dikotomCurrentStep.match(/\d+/);
+    if(stepMatch) {
+        document.getElementById('dikotom-step').innerText = stepMatch[0];
+        const data = dikotomData[dikotomCurrentStep];
+        document.getElementById('dikotom-question').innerText = data.q;
+        
+        let btns = '';
+        data.options.forEach(opt => {
+            btns += `<button onclick="nextDikotom('${opt.next}', '${opt.trace}')" class="w-full text-left bg-slate-50 hover:bg-brand-light hover:text-brand border border-slate-200 rounded-lg p-3 text-sm font-medium transition-colors">${opt.text}</button>`;
+        });
+        document.getElementById('dikotom-options').innerHTML = btns;
+    } else {
+        // Result phase
+        document.getElementById('dikotom-step').innerText = 'Selesai';
+        if(dikotomCurrentStep === currentMistery.resultId) {
+            document.getElementById('dikotom-question').innerHTML = `<span class="text-green-600 font-bold"><i class="ph-fill ph-check-circle"></i> Tepat Sekali!</span> Ini adalah kelompok yang benar.`;
+            addPoints(20, 'Identifikasi Berhasil!');
+            if(!state.completed.m3) state.completed.m3 = true;
+        } else {
+            document.getElementById('dikotom-question').innerHTML = `<span class="text-red-500 font-bold"><i class="ph-fill ph-x-circle"></i> Identifikasi Salah.</span> Ciri yang kamu pilih tidak sesuai dengan organisme misterius.`;
+        }
+        document.getElementById('dikotom-options').innerHTML = `<button onclick="startDikotomGame()" class="w-full bg-brand text-white font-bold py-2 rounded-lg mt-4">Main Lagi dengan Hewan Lain</button>`;
+    }
+    
+    document.getElementById('dikotom-history').innerText = 'Jejak: ' + (dikotomTrace.length > 0 ? dikotomTrace.join(' ➔ ') : '-');
+}
+
+function nextDikotom(nextStep, trace) {
+    dikotomTrace.push(trace);
+    dikotomCurrentStep = nextStep;
+    renderDikotom();
+}
+
+/**
+ * MENU 4 LOGIC: 5 Kingdom
+ */
+const kingdomData = {
+    monera: { title: 'Monera', sub: 'Bakteri & Cyanobacteria', type: 'Prokariotik', count: 'Uniseluler', nut: 'Autotrof/Heterotrof', ex: 'E. coli, Lactobacillus', icon: 'ph-bug', color: 'text-amber-600' },
+    protista: { title: 'Protista', sub: 'Mirip Hewan, Tumbuhan, Jamur', type: 'Eukariotik', count: 'Uniseluler & Multiseluler sederhana', nut: 'Autotrof/Heterotrof', ex: 'Amoeba, Paramecium, Alga', icon: 'ph-drop', color: 'text-cyan-500' },
+    fungi: { title: 'Fungi', sub: 'Jamur', type: 'Eukariotik (Berdinding sel kitin)', count: 'Multiseluler (sebagian uniseluler)', nut: 'Heterotrof (Saprofit/Parasit)', ex: 'Jamur merang, Ragi (Yeast)', icon: 'ph-mushroom', color: 'text-purple-500' },
+    plantae: { title: 'Plantae', sub: 'Tumbuhan', type: 'Eukariotik (Berdinding sel selulosa)', count: 'Multiseluler', nut: 'Autotrof (Fotosintesis)', ex: 'Pohon Mangga, Lumut, Paku', icon: 'ph-tree', color: 'text-green-500' },
+    animalia: { title: 'Animalia', sub: 'Hewan', type: 'Eukariotik (Tanpa dinding sel)', count: 'Multiseluler', nut: 'Heterotrof', ex: 'Kucing, Ikan, Serangga', icon: 'ph-cat', color: 'text-red-500' }
+};
+
+function initKingdoms() {
+    const tabsContainer = document.getElementById('kingdom-tabs');
+    Object.keys(kingdomData).forEach((k, index) => {
+        tabsContainer.innerHTML += `
+            <button id="tab-k-${k}" onclick="showKingdom('${k}')" class="px-5 py-2 whitespace-nowrap rounded-full text-sm font-bold transition-colors ${index === 0 ? 'bg-brand text-white' : 'bg-slate-200 text-slate-600 hover:bg-slate-300'}">
+                ${kingdomData[k].title}
+            </button>
+        `;
+    });
+    showKingdom('monera');
+}
+
+function showKingdom(kId) {
+    // Update tabs
+    Object.keys(kingdomData).forEach(k => {
+        const btn = document.getElementById(`tab-k-${k}`);
+        if(btn) {
+            if(k === kId) {
+                btn.className = 'px-5 py-2 whitespace-nowrap rounded-full text-sm font-bold transition-colors bg-brand text-white shadow';
+            } else {
+                btn.className = 'px-5 py-2 whitespace-nowrap rounded-full text-sm font-bold transition-colors bg-slate-200 text-slate-600 hover:bg-slate-300';
+            }
+        }
+    });
+
+    // Update Content
+    const data = kingdomData[kId];
+    document.getElementById('k-title').innerText = data.title;
+    document.getElementById('k-subtitle').innerText = data.sub;
+    document.getElementById('k-celltype').innerText = data.type;
+    document.getElementById('k-cellcount').innerText = data.count;
+    document.getElementById('k-nutrition').innerText = data.nut;
+    document.getElementById('k-examples').innerText = data.ex;
+    
+    // Animate Visual
+    const visual = document.getElementById('k-visual');
+    visual.innerHTML = `<i class="ph-duotone ${data.icon} text-9xl ${data.color} animate-bounce-slow"></i>`;
+    
+    // Add point for exploring
+    if(!state.completed[`m4_${kId}`]) {
+        state.completed[`m4_${kId}`] = true;
+        addPoints(5, `Mengeksplorasi Kingdom ${data.title}`);
+    }
+}
+
+function triggerKingdomQuiz() {
+    showToast('Kuis mini: Organisme Eukariotik, Multiseluler, dan berfotosintesis masuk kingdom apa? (Jawab di Asesmen Akhir!)', 'warning');
+}
+
+/**
+ * MENU 5 LOGIC: Organisasi Kehidupan
+ */
+const orgData = [
+    { id: 'sel', name: 'Sel', width: 'w-[100%]', color: 'bg-green-600', desc: 'Unit struktural dan fungsional terkecil dari makhluk hidup.', plant: 'Sel Epidermis Bawang Merah', animal: 'Sel Darah Merah (Eritrosit)' },
+    { id: 'jaringan', name: 'Jaringan', width: 'w-[80%]', color: 'bg-green-500', desc: 'Kumpulan sel-sel yang memiliki bentuk dan fungsi yang sama.', plant: 'Jaringan Palisade (Daun)', animal: 'Jaringan Otot' },
+    { id: 'organ', name: 'Organ', width: 'w-[60%]', color: 'bg-green-400', desc: 'Kumpulan beberapa macam jaringan yang bekerja sama melakukan tugas tertentu.', plant: 'Daun, Akar, Batang', animal: 'Jantung, Paru-paru, Lambung' },
+    { id: 'sistem', name: 'Sistem Organ', width: 'w-[40%]', color: 'bg-green-300', desc: 'Beberapa organ yang bekerja sama untuk melakukan fungsi kompleks tertentu.', plant: 'Sistem Transportasi (Xilem & Floem)', animal: 'Sistem Pencernaan, Pernapasan' },
+    { id: 'organisme', name: 'Organisme', width: 'w-[20%]', color: 'bg-green-200', desc: 'Kumpulan sistem organ yang membentuk satu individu makhluk hidup yang utuh.', plant: 'Satu Pohon Mangga Utuh', animal: 'Seekor Kucing' }
+];
+
+function initOrganisasi() {
+    const container = document.getElementById('org-steps');
+    // Reverse order for pyramid (Organisme at top)
+    const reversed = [...orgData].reverse();
+    reversed.forEach(item => {
+        container.innerHTML += `
+            <div class="flex justify-center cursor-pointer transform hover:scale-105 transition-transform" onclick="showOrgDetail('${item.id}')">
+                <div class="${item.width} ${item.color} text-center py-2 md:py-3 rounded-xl shadow font-bold text-slate-800 ${item.id==='sel'?'text-white':''}">
+                    ${item.name}
+                </div>
+            </div>
+        `;
+    });
+}
+
+function showOrgDetail(id) {
+    const data = orgData.find(d => d.id === id);
+    document.getElementById('org-detail-title').innerText = data.name;
+    document.getElementById('org-detail-desc').innerText = data.desc;
+    document.getElementById('org-detail-plant').innerText = data.plant;
+    document.getElementById('org-detail-animal').innerText = data.animal;
+    
+    if(!state.completed[`m5_${id}`]) {
+        state.completed[`m5_${id}`] = true;
+        addPoints(2, `Mempelajari tingkat ${data.name}`);
+    }
+}
+
+/**
+ * MENU 6 LOGIC: Eksplorasi Sel
+ */
+const organelleData = {
+    nukleus: { name: 'Inti Sel (Nukleus)', desc: 'Pusat kendali sel. Menyimpan materi genetik (DNA) dan mengatur seluruh kegiatan sel.', type: 'Hewan & Tumbuhan' },
+    mitokondria: { name: 'Mitokondria', desc: 'Pabrik energi sel (The Powerhouse of Cell). Tempat terjadinya respirasi seluler untuk menghasilkan ATP.', type: 'Hewan & Tumbuhan' },
+    membran: { name: 'Membran Sel', desc: 'Pintu gerbang sel. Bersifat semipermeabel, mengatur zat yang masuk dan keluar sel.', type: 'Hewan & Tumbuhan' },
+    sitoplasma: { name: 'Sitoplasma', desc: 'Cairan kental di dalam sel tempat organel-organel melayang dan terjadinya reaksi kimia.', type: 'Hewan & Tumbuhan' },
+    kloroplas: { name: 'Kloroplas', desc: 'Mengandung klorofil. Tempat terjadinya fotosintesis. HANYA ada pada sel tumbuhan.', type: 'Hanya Tumbuhan' },
+    dinding: { name: 'Dinding Sel', desc: 'Lapisan luar yang kaku terbuat dari selulosa. Memberi bentuk tetap pada sel tumbuhan.', type: 'Hanya Tumbuhan' },
+    vakuola: { name: 'Vakuola (Besar)', desc: 'Kantong penyimpan air, cadangan makanan, dan zat sisa. Sangat besar di sel tumbuhan.', type: 'Hewan (Kecil) & Tumbuhan (Besar)' }
+};
+
+function switchCellView(type) {
+    document.getElementById('tab-cell-plant').className = type === 'plant' ? 'flex-1 py-3 font-bold text-brand bg-white border-b-2 border-brand' : 'flex-1 py-3 font-medium text-slate-500 hover:text-slate-700 bg-slate-100';
+    document.getElementById('tab-cell-animal').className = type === 'animal' ? 'flex-1 py-3 font-bold text-brand bg-white border-b-2 border-brand' : 'flex-1 py-3 font-medium text-slate-500 hover:text-slate-700 bg-slate-100';
+    
+    const container = document.getElementById('cell-svg-container');
+    
+    // Draw abstract interactive SVG Cells
+    if(type === 'plant') {
+        container.innerHTML = `
+            <svg viewBox="0 0 100 100" class="w-full h-full drop-shadow-2xl">
+                <!-- Dinding Sel -->
+                <rect x="5" y="5" width="90" height="90" rx="10" fill="#22c55e" stroke="#166534" stroke-width="2" class="organelle" onclick="showOrganelle('dinding')" />
+                <!-- Membran Sel -->
+                <rect x="8" y="8" width="84" height="84" rx="8" fill="#86efac" class="organelle" onclick="showOrganelle('membran')" />
+                <!-- Sitoplasma -->
+                <rect x="10" y="10" width="80" height="80" rx="6" fill="#f0fdf4" class="organelle" onclick="showOrganelle('sitoplasma')" />
+                <!-- Vakuola Besar -->
+                <rect x="40" y="20" width="45" height="50" rx="15" fill="#bae6fd" opacity="0.8" class="organelle" onclick="showOrganelle('vakuola')" />
+                <!-- Nukleus -->
+                <circle cx="25" cy="30" r="12" fill="#d8b4fe" stroke="#9333ea" stroke-width="1.5" class="organelle" onclick="showOrganelle('nukleus')" />
+                <circle cx="25" cy="30" r="4" fill="#9333ea" />
+                <!-- Mitokondria 1 -->
+                <ellipse cx="25" cy="70" rx="8" ry="4" fill="#fca5a5" transform="rotate(-20 25 70)" class="organelle" onclick="showOrganelle('mitokondria')" />
+                <!-- Kloroplas 1 -->
+                <ellipse cx="60" cy="80" rx="7" ry="4" fill="#15803d" class="organelle" onclick="showOrganelle('kloroplas')" />
+                <ellipse cx="80" cy="40" rx="7" ry="4" fill="#15803d" transform="rotate(45 80 40)" class="organelle" onclick="showOrganelle('kloroplas')" />
+            </svg>
+        `;
+    } else {
+        container.innerHTML = `
+            <svg viewBox="0 0 100 100" class="w-full h-full drop-shadow-2xl">
+                <!-- Membran Sel (Hewan, bulat ireguler) -->
+                <path d="M50,5 C75,10 95,30 90,60 C85,90 60,95 30,85 C5,75 5,30 20,15 C30,5 40,3 50,5 Z" fill="#fef08a" stroke="#ca8a04" stroke-width="2" class="organelle" onclick="showOrganelle('membran')" />
+                <!-- Sitoplasma -->
+                <path d="M50,8 C73,13 91,32 87,59 C82,86 59,91 32,82 C9,73 9,32 23,18 C32,9 41,7 50,8 Z" fill="#fef9c3" class="organelle" onclick="showOrganelle('sitoplasma')" />
+                <!-- Nukleus (Tengah) -->
+                <circle cx="50" cy="50" r="15" fill="#d8b4fe" stroke="#9333ea" stroke-width="1.5" class="organelle" onclick="showOrganelle('nukleus')" />
+                <circle cx="50" cy="50" r="5" fill="#9333ea" />
+                <!-- Mitokondria -->
+                <ellipse cx="30" cy="30" rx="9" ry="4" fill="#fca5a5" transform="rotate(45 30 30)" class="organelle" onclick="showOrganelle('mitokondria')" />
+                <ellipse cx="70" cy="70" rx="9" ry="4" fill="#fca5a5" transform="rotate(-30 70 70)" class="organelle" onclick="showOrganelle('mitokondria')" />
+                <!-- Vakuola Kecil -->
+                <circle cx="75" cy="35" r="4" fill="#bae6fd" class="organelle" onclick="showOrganelle('vakuola')" />
+                <circle cx="25" cy="75" r="3" fill="#bae6fd" class="organelle" onclick="showOrganelle('vakuola')" />
+            </svg>
+        `;
+    }
+}
+
+function showOrganelle(id) {
+    const data = organelleData[id];
+    document.getElementById('organelle-info-empty').classList.add('hidden');
+    document.getElementById('organelle-info-content').classList.remove('hidden');
+    
+    document.getElementById('o-name').innerText = data.name;
+    document.getElementById('o-desc').innerText = data.desc;
+    document.getElementById('o-presence').innerText = 'Terdapat pada: ' + data.type;
+    
+    if(data.type.includes('Hanya Tumbuhan')) {
+        document.getElementById('o-presence').className = 'text-xs px-3 py-1.5 rounded-lg bg-green-900 text-green-300 inline-block w-max font-bold';
+    } else {
+        document.getElementById('o-presence').className = 'text-xs px-3 py-1.5 rounded-lg bg-slate-700 text-slate-300 inline-block w-max';
+    }
+
+    if(!state.completed[`m6_${id}`]) {
+        state.completed[`m6_${id}`] = true;
+        addPoints(5, 'Organel ditemukan!');
+    }
+}
+
+/**
+ * ASESMEN (HOTS Quiz Engine)
+ */
+const quizData = [
+    {
+        stimulus: "Siswa kelas VII mengamati mobil mainan yang bisa bergerak, bersuara, dan memancarkan cahaya. Namun, guru menyatakan mobil mainan BUKAN makhluk hidup.",
+        q: "Alasan ilmiah paling tepat mengapa mobil mainan tidak digolongkan sebagai makhluk hidup adalah...",
+        options: [
+            "Mobil mainan tidak bergerak sendiri tanpa baterai.",
+            "Mobil mainan tidak tersusun atas sel dan tidak berkembang biak.",
+            "Mobil mainan tidak mengeluarkan zat sisa karbon dioksida.",
+            "Mobil mainan ukurannya tidak bisa bertambah besar karena tidak diberi makan."
+        ],
+        ans: 1,
+        feedback: "Benar! Makhluk hidup mutlak harus tersusun dari sel dan mampu berkembang biak (mewariskan materi genetik), hal ini tidak dimiliki oleh benda mati secanggih apapun."
+    },
+    {
+        stimulus: "Carolus Linnaeus menciptakan sistem Binomial Nomenklatur untuk menamai spesies di seluruh dunia, contohnya <i>Oryza sativa</i> untuk padi.",
+        q: "Apa dampak terpenting jika para ilmuwan di berbagai negara tidak menggunakan nama ilmiah standar ini?",
+        options: [
+            "Spesies akan cepat punah karena tidak dikenali.",
+            "Akan terjadi kebingungan komunikasi karena satu spesies bisa memiliki ratusan nama lokal yang berbeda.",
+            "Sulit membedakan antara hewan dan tumbuhan.",
+            "Susunan tingkatan taksonomi akan berubah-ubah setiap tahun."
+        ],
+        ans: 1,
+        feedback: "Tepat! Nama ilmiah bersifat universal sehingga ilmuwan dari bahasa dan negara mana pun merujuk pada organisme yang sama tanpa kebingungan."
+    },
+    {
+        stimulus: "Sebuah sel diamati di bawah mikroskop. Sel tersebut memiliki dinding sel yang tebal, sitoplasma, inti sel, dan struktur hijau yang mampu menyerap cahaya.",
+        q: "Berdasarkan pengamatan tersebut, apa kesimpulan yang paling tepat mengenai organisme pemilik sel ini?",
+        options: [
+            "Organisme ini adalah hewan karena memiliki inti sel.",
+            "Organisme ini adalah jamur karena memiliki dinding sel.",
+            "Organisme ini adalah tumbuhan karena memiliki kloroplas dan dinding sel, sehingga bersifat autotrof.",
+            "Organisme ini adalah bakteri karena struktur selnya sangat kaku."
+        ],
+        ans: 2,
+        feedback: "Benar! Adanya dinding sel dan kloroplas (struktur hijau untuk fotosintesis) adalah ciri khas sel tumbuhan (Kingdom Plantae)."
+    },
+    {
+        stimulus: "Penyakit antraks disebabkan oleh <i>Bacillus anthracis</i>, organisme bersel satu yang materi genetiknya tidak dibungkus oleh membran inti (prokariotik).",
+        q: "Ke dalam kingdom manakah organisme penyebab penyakit antraks ini digolongkan?",
+        options: [
+            "Protista",
+            "Fungi",
+            "Monera",
+            "Animalia"
+        ],
+        ans: 2,
+        feedback: "Hebat! Ciri prokariotik (tanpa membran inti) mutlak merupakan karakteristik utama Kingdom Monera (bakteri dan alga biru)."
+    },
+    {
+        stimulus: "Seorang siswa mengamati bahwa sistem pernapasan pada manusia tersusun dari hidung, tenggorokan, dan paru-paru. Di dalam paru-paru terdapat jutaan alveolus yang terbuat dari lapisan sel epitel pipih.",
+        q: "Berdasarkan tingkat organisasi kehidupan, paru-paru menduduki tingkatan...",
+        options: [
+            "Sel",
+            "Jaringan",
+            "Organ",
+            "Sistem Organ"
+        ],
+        ans: 2,
+        feedback: "Benar! Paru-paru adalah organ. Paru-paru tersusun atas beberapa jaringan, dan paru-paru sendiri merupakan bagian dari Sistem Organ pernapasan."
+    }
+];
+
+let currentQuizIndex = 0;
+let quizScore = 0;
+let quizAnswered = false;
+
+function startQuiz() {
+    document.getElementById('quiz-intro').classList.add('hidden');
+    document.getElementById('quiz-container').classList.remove('hidden');
+    currentQuizIndex = 0;
+    quizScore = 0;
+    renderQuiz();
+}
+
+function renderQuiz() {
+    quizAnswered = false;
+    const data = quizData[currentQuizIndex];
+    document.getElementById('q-counter').innerText = `Soal ${currentQuizIndex + 1} dari ${quizData.length}`;
+    document.getElementById('q-stimulus').innerHTML = data.stimulus;
+    document.getElementById('q-text').innerHTML = data.q;
+    
+    let optHtml = '';
+    data.options.forEach((opt, idx) => {
+        optHtml += `<button id="opt-${idx}" onclick="answerQuiz(${idx})" class="w-full text-left bg-white border-2 border-slate-200 p-4 rounded-xl hover:border-brand hover:bg-brand-light transition-all font-medium text-slate-700">${['A', 'B', 'C', 'D'][idx]}. ${opt}</button>`;
+    });
+    document.getElementById('q-options').innerHTML = optHtml;
+    
+    document.getElementById('q-feedback').classList.add('hidden');
+    document.getElementById('q-next-btn').classList.add('hidden');
+}
+
+function answerQuiz(selectedIdx) {
+    if(quizAnswered) return;
+    quizAnswered = true;
+    
+    const data = quizData[currentQuizIndex];
+    const isCorrect = selectedIdx === data.ans;
+    
+    // Styling buttons
+    document.getElementById(`opt-${selectedIdx}`).classList.remove('border-brand', 'bg-brand-light');
+    if(isCorrect) {
+        document.getElementById(`opt-${selectedIdx}`).classList.add('border-green-500', 'bg-green-100', 'text-green-800');
+        quizScore += 20; // 5 questions * 20 = 100 max
+        addPoints(20, 'Jawaban Asesmen Benar!');
+    } else {
+        document.getElementById(`opt-${selectedIdx}`).classList.add('border-red-500', 'bg-red-100', 'text-red-800');
+        // Show correct
+        document.getElementById(`opt-${data.ans}`).classList.add('border-green-500', 'bg-green-100');
+    }
+    
+    // Feedback
+    const fbBox = document.getElementById('q-feedback');
+    fbBox.classList.remove('hidden', 'bg-green-100', 'bg-red-100', 'text-green-800', 'text-red-800');
+    fbBox.classList.add(isCorrect ? 'bg-green-100' : 'bg-red-100');
+    fbBox.classList.add(isCorrect ? 'text-green-800' : 'text-red-800');
+    fbBox.innerHTML = `<strong>${isCorrect ? 'Luar Biasa!' : 'Kurang Tepat.'}</strong> ${data.feedback}`;
+    
+    document.getElementById('q-next-btn').classList.remove('hidden');
+}
+
+function nextQuestion() {
+    currentQuizIndex++;
+    if(currentQuizIndex < quizData.length) {
+        renderQuiz();
+    } else {
+        showQuizResult();
+    }
+}
+
+function showQuizResult() {
+    document.getElementById('quiz-container').classList.add('hidden');
+    document.getElementById('quiz-result').classList.remove('hidden');
+    document.getElementById('final-score').innerText = quizScore;
+    
+    const title = document.getElementById('score-title');
+    const rec = document.getElementById('score-recommendation');
+    
+    if(quizScore >= 80) {
+        title.innerText = 'Luar Biasa!';
+        rec.innerHTML = '<strong>Rekomendasi:</strong> Pertahankan prestasimu! Kamu sudah siap membuat model sel dan menganalisis ekosistem di materi selanjutnya.';
+    } else if (quizScore >= 60) {
+        title.innerText = 'Cukup Baik!';
+        rec.innerHTML = '<strong>Rekomendasi:</strong> Pemahamanmu sudah baik. Silakan baca kembali bagian <strong>Lima Kingdom</strong> dan <strong>Organisasi Kehidupan</strong> untuk memantapkan konsep.';
+    } else {
+        title.innerText = 'Tetap Semangat!';
+        rec.innerHTML = '<strong>Rekomendasi:</strong> Jangan menyerah! Mari ulangi petualangan dari awal. Fokuslah pada ciri makhluk hidup dan teknik klasifikasi.';
+    }
+}
+
+/**
+ * REFLEKSI LOGIC
+ */
+function submitReflection(e) {
+    e.preventDefault();
+    document.getElementById('reflection-form').classList.add('hidden');
+    document.getElementById('reflection-success').classList.remove('hidden');
+    addPoints(30, 'Refleksi Selesai!');
+    showToast('Terima kasih telah melakukan refleksi!', 'success');
+}
+
+/**
+ * INITIALIZATION
+ */
+window.onload = function() {
+    initMenu1();
+    renderTaksonOptions();
+    initKingdoms();
+    initOrganisasi();
+    switchCellView('plant');
+};
+
+</script>
+</body>
+</html>
