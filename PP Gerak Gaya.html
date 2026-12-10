@@ -1,0 +1,1324 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Petualangan Gerak dan Gaya</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f0fdf4; /* Light green bg */
+            color: #1f2937;
+        }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 10px; }
+        ::-webkit-scrollbar-track { background: #e0f2fe; }
+        ::-webkit-scrollbar-thumb { background: #3b82f6; border-radius: 5px; }
+        ::-webkit-scrollbar-thumb:hover { background: #2563eb; }
+
+        /* Animations */
+        .fade-in { animation: fadeIn 0.5s ease-in-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        
+        .bounce-slow { animation: bounceSlow 3s infinite; }
+        @keyframes bounceSlow { 0%, 100% { transform: translateY(-5%); } 50% { transform: translateY(5%); } }
+
+        /* Simulation Specific CSS */
+        .car-move { transition: transform linear; }
+        .spring-coil {
+            width: 40px;
+            background: linear-gradient(90deg, #9ca3af 0%, #d1d5db 50%, #9ca3af 100%);
+            border: 2px solid #4b5563;
+            border-radius: 10px;
+            margin: 0 auto;
+            transition: height 0.5s ease-out;
+        }
+
+        /* --- TAMBAHAN ANIMASI GERAK & GAYA --- */
+        .sim-track { position: relative; width: 100%; height: 50px; background: #e5e7eb; border-radius: 8px; overflow: hidden; margin-bottom: 1rem; border: 2px dashed #9ca3af; }
+        .sim-car { position: absolute; font-size: 1.8rem; top: 50%; transform: translateY(-50%); left: 0; }
+        
+        /* Animasi Kelajuan vs Percepatan */
+        .anim-speed { animation: moveLinear 3s linear infinite; }
+        .anim-accel { animation: moveLinear 3s ease-in infinite; }
+        @keyframes moveLinear { 0% { left: 0%; } 100% { left: 90%; } }
+
+        /* Animasi Pohon (Gerak Relatif) */
+        .anim-tree { animation: moveTree 3s linear infinite; }
+        @keyframes moveTree { 0% { right: -20%; } 100% { right: 120%; } }
+        
+        /* Animasi Jarak vs Perpindahan */
+        .draw-jarak { stroke-dasharray: 400; stroke-dashoffset: 400; animation: dash-jarak 6s infinite; }
+        .draw-pindah { stroke-dasharray: 400; stroke-dashoffset: 400; animation: dash-pindah 6s infinite; }
+        @keyframes dash-jarak { 0% { stroke-dashoffset: 400; } 40% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: 0; } }
+        @keyframes dash-pindah { 0%, 35% { stroke-dashoffset: 400; opacity: 0; } 40% { stroke-dashoffset: 400; opacity: 1; } 70%, 100% { stroke-dashoffset: 0; opacity: 1; } }
+
+        /* --- TAMBAHAN ANIMASI RESULTAN GAYA --- */
+        .anim-searah { position: absolute; animation: forceSearah 4s ease-in-out infinite; white-space: nowrap; }
+        @keyframes forceSearah { 0%, 15% { left: 0%; } 50%, 65% { left: 40%; } 100% { left: 0%; } }
+        
+        .anim-lawan { position: absolute; animation: forceLawan 4s ease-in-out infinite; white-space: nowrap; }
+        @keyframes forceLawan { 0%, 15% { left: 10%; } 50%, 65% { left: 25%; } 100% { left: 10%; } }
+    </style>
+</head>
+<body class="flex flex-col min-h-screen">
+
+    <!-- Navigation -->
+    <nav class="bg-gradient-to-r from-blue-600 to-blue-500 text-white shadow-lg sticky top-0 z-50">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex items-center cursor-pointer" onclick="navigate('home')">
+                    <span class="text-2xl mr-2">🚀</span>
+                    <span class="text-xl font-black tracking-wide">GERAK & GAYA</span>
+                </div>
+                <div class="hidden md:flex space-x-2">
+                    <button onclick="navigate('home')" class="hover:bg-blue-700 px-3 py-2 rounded-lg font-semibold transition">Beranda</button>
+                    <button onclick="navigate('menu')" class="hover:bg-blue-700 px-3 py-2 rounded-lg font-semibold transition">Materi</button>
+                    <button onclick="navigate('lab')" class="hover:bg-blue-700 px-3 py-2 rounded-lg font-semibold transition text-orange-300">Lab Virtual</button>
+                    <button onclick="navigate('games')" class="hover:bg-blue-700 px-3 py-2 rounded-lg font-semibold transition text-green-300">Games</button>
+                    <button onclick="navigate('assessment')" class="hover:bg-blue-700 px-3 py-2 rounded-lg font-semibold transition">Asesmen</button>
+                </div>
+                <!-- Mobile Menu Button -->
+                <div class="md:hidden flex items-center">
+                    <button onclick="toggleMobileMenu()" class="text-white hover:text-gray-200 focus:outline-none">
+                        <svg class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <!-- Mobile Dropdown -->
+        <div id="mobile-menu" class="hidden md:hidden bg-blue-700 pb-3 px-2 space-y-1">
+            <button onclick="navigate('home'); toggleMobileMenu()" class="block w-full text-left px-3 py-2 rounded-md font-bold text-white hover:bg-blue-600">Beranda</button>
+            <button onclick="navigate('menu'); toggleMobileMenu()" class="block w-full text-left px-3 py-2 rounded-md font-bold text-white hover:bg-blue-600">Materi</button>
+            <button onclick="navigate('lab'); toggleMobileMenu()" class="block w-full text-left px-3 py-2 rounded-md font-bold text-orange-300 hover:bg-blue-600">Lab Virtual</button>
+            <button onclick="navigate('games'); toggleMobileMenu()" class="block w-full text-left px-3 py-2 rounded-md font-bold text-green-300 hover:bg-blue-600">Games</button>
+            <button onclick="navigate('assessment'); toggleMobileMenu()" class="block w-full text-left px-3 py-2 rounded-md font-bold text-white hover:bg-blue-600">Asesmen</button>
+            <button onclick="navigate('reflection'); toggleMobileMenu()" class="block w-full text-left px-3 py-2 rounded-md font-bold text-white hover:bg-blue-600">Refleksi</button>
+        </div>
+    </nav>
+
+    <!-- App Content Area -->
+    <main id="app-content" class="flex-grow w-full max-w-6xl mx-auto p-4 sm:p-6 lg:p-8">
+        <!-- Content Injected via JS -->
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-white text-center py-6 mt-auto">
+        <p class="text-sm font-semibold">© 2026 Petualangan Gerak dan Gaya | IPA SMP Kelas VII Fase D<br>SMPN SATAP WULUBLOLONG</p>
+        <p class="text-xs text-gray-400 mt-1">Pembelajaran Mendalam (Bermakna, Berkesadaran, Menggembirakan)</p>
+    </footer>
+
+    <!-- JAVASCRIPT APPLICATION LOGIC -->
+    <script>
+        // ==========================================
+        // DATA: MODULES & FORMATIVE QUIZZES
+        // ==========================================
+        const modulesData = [
+            {
+                id: 1,
+                title: "1. Mengenal Gerak",
+                icon: "🚶",
+                color: "blue",
+                content: `
+                    <div class="space-y-4">
+                        <h2 class="text-2xl font-black text-blue-700">Apa Itu Gerak?</h2>
+                        <p>Pernahkah kamu melihat bus yang melaju di jalan raya? Atau melihat pohon di pinggir jalan yang seolah-olah bergerak mundur saat kamu berada di dalam mobil?</p>
+                        
+                        <div class="bg-blue-50 p-4 border-l-4 border-blue-500 rounded text-gray-800 shadow-sm">
+                            <strong>Secara Fisika:</strong> Gerak adalah <strong>perubahan posisi</strong> suatu benda terhadap sebuah <strong>titik acuan</strong> tertentu seiring berjalannya waktu.
+                        </div>
+
+                        <h3 class="text-xl font-bold text-blue-600 mt-4">Titik Acuan</h3>
+                        <p><strong>Titik acuan</strong> adalah titik awal atau tempat pengamat berada saat mengamati gerak. Benda dikatakan bergerak HANYA JIKA posisinya berubah terhadap titik acuan tersebut. Inilah yang disebut gerak itu <em>relatif</em>.</p>
+                        
+                        <div class="grid md:grid-cols-2 gap-4 mt-4">
+                            <div class="bg-white p-4 rounded shadow border border-gray-200">
+                                <h4 class="font-bold text-orange-600">Contoh 1: Berjalan ke Sekolah</h4>
+                                <p class="text-sm mt-2">Kamu berjalan meninggalkan rumah menuju sekolah. <strong>Rumah</strong> adalah titik acuannya. Karena posisimu semakin jauh dari rumah, maka kamu dikatakan <strong>bergerak terhadap rumah</strong>.</p>
+                            </div>
+                            <div class="bg-white p-4 rounded shadow border border-gray-200">
+                                <h4 class="font-bold text-green-600">Contoh 2: Duduk di Mobil</h4>
+                                <p class="text-sm mt-2">Kamu duduk diam di dalam mobil yang melaju kencang. Terhadap <strong>kursi mobil</strong>, kamu <strong>diam</strong> (tidak bergerak). Tapi terhadap <strong>pohon di pinggir jalan</strong>, kamu <strong>bergerak</strong>!</p>
+                            </div>
+                        </div>
+
+                        <div class="mt-6 text-center bg-gray-100 p-4 rounded-xl">
+                            <h4 class="font-bold text-blue-700 mb-4">Visualisasi Gerak Relatif (Titik Acuan)</h4>
+                            <div class="relative w-full h-24 bg-gray-300 rounded-lg overflow-hidden border-b-8 border-gray-500 shadow-inner">
+                                <!-- Mobil Diam di Tengah -->
+                                <div class="absolute bottom-1 left-1/2 transform -translate-x-1/2 text-5xl z-10">🚙</div>
+                                <!-- Pohon bergerak mundur -->
+                                <div class="absolute bottom-1 right-0 text-5xl anim-tree opacity-80">🌳</div>
+                                <div class="absolute bottom-1 right-[-50%] text-5xl anim-tree opacity-80" style="animation-delay: 1.5s;">🌳</div>
+                            </div>
+                            <p class="text-sm font-semibold mt-3 text-gray-600">Bagi penumpang mobil (Titik Acuan: Mobil), pohon 🌳 seolah bergerak mundur. Inilah yang disebut <strong>Gerak Semu</strong>.</p>
+                        </div>
+                    </div>
+                `,
+                quiz: [
+                    { q: "Suatu benda dikatakan bergerak apabila...", options: ["A. Berpindah tempat dengan cepat", "B. Mengalami perubahan posisi terhadap titik acuan tertentu", "C. Memiliki kecepatan yang tetap", "D. Diberikan gaya dorong"], answer: 1, explanation: "Konsep utama gerak adalah adanya perubahan posisi atau jarak benda tersebut terhadap suatu titik yang dijadikan acuan." },
+                    { q: "Budi duduk di dalam kereta yang sedang melaju meninggalkan stasiun. Budi dikatakan DIAM apabila titik acuannya adalah...", options: ["A. Stasiun", "B. Pohon di luar jendela", "C. Kursi kereta yang didudukinya", "D. Rel kereta api"], answer: 2, explanation: "Budi tidak berubah posisinya terhadap kursi yang didudukinya, jadi ia diam terhadap kursi." },
+                    { q: "Gerak matahari yang seolah-olah terbit dari timur dan tenggelam di barat disebut gerak...", options: ["A. Gerak lurus", "B. Gerak parabola", "C. Gerak nyata", "D. Gerak semu"], answer: 3, explanation: "Matahari sebenarnya tidak mengelilingi bumi tiap hari. Bumi yang berotasi. Seolah-olah matahari yang bergerak disebut gerak semu (tidak nyata)." }
+                ]
+            },
+            {
+                id: 2,
+                title: "2. Jarak, Perpindahan & Kecepatan",
+                icon: "📏",
+                color: "green",
+                content: `
+                    <div class="space-y-4">
+                        <h2 class="text-2xl font-black text-green-700">Jarak vs Perpindahan</h2>
+                        <p>Banyak yang mengira jarak dan perpindahan itu sama, padahal di IPA maknanya sangat berbeda!</p>
+                        <div class="grid md:grid-cols-2 gap-4">
+                            <div class="bg-white p-4 rounded border-t-4 border-orange-500 shadow">
+                                <h3 class="font-bold text-lg text-orange-600">Jarak (Distance)</h3>
+                                <p class="text-sm">Panjang <strong>seluruh lintasan</strong> yang ditempuh benda. Jarak tidak peduli arahnya (Skalar).</p>
+                                <p class="text-sm font-mono bg-gray-100 p-1 mt-1">Simbol: s, Satuan: meter (m)</p>
+                            </div>
+                            <div class="bg-white p-4 rounded border-t-4 border-blue-500 shadow">
+                                <h3 class="font-bold text-lg text-blue-600">Perpindahan (Displacement)</h3>
+                                <p class="text-sm">Perubahan posisi dari <strong>titik awal ke titik akhir</strong> ditarik garis lurus. Memperhatikan arah (Vektor).</p>
+                                <p class="text-sm font-mono bg-gray-100 p-1 mt-1">Simbol: Δs, Satuan: meter (m)</p>
+                            </div>
+                        </div>
+
+                        <!-- ANIMASI JARAK VS PERPINDAHAN -->
+                        <div class="mt-4 bg-gray-50 p-4 border border-gray-200 rounded-xl shadow-inner text-center">
+                            <h4 class="font-bold text-gray-700 mb-2">Animasi Jarak vs Perpindahan</h4>
+                            <svg class="mx-auto w-full max-w-[350px] h-32" viewBox="0 0 300 120">
+                                <!-- Jalan berliku (Jarak) -->
+                                <path d="M 20 60 Q 70 -10, 150 60 T 280 60" fill="transparent" stroke="#f97316" stroke-width="5" class="draw-jarak"/>
+                                <!-- Garis lurus (Perpindahan) -->
+                                <path d="M 20 60 L 280 60" fill="transparent" stroke="#3b82f6" stroke-width="6" stroke-dasharray="8 8" class="draw-pindah"/>
+                                <!-- Titik Awal & Akhir -->
+                                <circle cx="20" cy="60" r="8" fill="#22c55e"/>
+                                <text x="10" y="85" font-size="14" font-weight="bold" fill="#374151">Awal</text>
+                                <circle cx="280" cy="60" r="8" fill="#ef4444"/>
+                                <text x="260" y="85" font-size="14" font-weight="bold" fill="#374151">Akhir</text>
+                            </svg>
+                            <p class="text-xs mt-2"><span class="text-orange-600 font-bold bg-orange-100 px-2 py-1 rounded">Lintasan Berliku = Jarak</span> &nbsp; <span class="text-blue-600 font-bold bg-blue-100 px-2 py-1 rounded">Garis Lurus Biru = Perpindahan</span></p>
+                        </div>
+
+                        <h2 class="text-2xl font-black text-green-700 mt-6">Kelajuan vs Kecepatan</h2>
+                        <p>Jika kamu bergerak, seberapa cepat kamu bergerak? Ini diukur dengan kelajuan atau kecepatan.</p>
+                        
+                        <!-- ANIMASI KELAJUAN VS PERCEPATAN -->
+                        <div class="mt-4 bg-white p-5 rounded-xl border-2 border-green-200 shadow-sm">
+                            <h4 class="font-bold text-gray-700 mb-4 text-center text-lg">Animasi Kelajuan vs Percepatan</h4>
+                            
+                            <p class="text-sm font-bold text-blue-700 mb-1">1. Kelajuan Konstan (Tetap / Tidak di-gas)</p>
+                            <div class="sim-track">
+                                <div class="sim-car anim-speed">🚙</div>
+                            </div>
+                            
+                            <p class="text-sm font-bold text-red-700 mb-1 mt-4">2. Percepatan (Makin lama makin cepat / Di-gas penuh!)</p>
+                            <div class="sim-track">
+                                <div class="sim-car anim-accel">🏎️💨</div>
+                            </div>
+                        </div>
+
+                        <div class="overflow-x-auto mt-4">
+                            <table class="w-full text-sm text-left bg-white shadow rounded overflow-hidden">
+                                <thead class="bg-green-100 font-bold text-green-800">
+                                    <tr>
+                                        <th class="p-3">Besaran</th>
+                                        <th class="p-3">Rumus</th>
+                                        <th class="p-3">Keterangan</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr class="border-b">
+                                        <td class="p-3 font-semibold">Kelajuan (Speed)</td>
+                                        <td class="p-3 font-mono">v = Jarak / Waktu</td>
+                                        <td class="p-3">Seberapa cepat lintasan ditempuh (tanpa arah).</td>
+                                    </tr>
+                                    <tr class="border-b bg-gray-50">
+                                        <td class="p-3 font-semibold">Kecepatan (Velocity)</td>
+                                        <td class="p-3 font-mono">v = Perpindahan / Waktu</td>
+                                        <td class="p-3">Seberapa cepat perubahan posisi terjadi (dengan arah).</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="p-3 font-semibold">Percepatan (Acceleration)</td>
+                                        <td class="p-3 font-mono">a = Perubahan Kecepatan / Waktu</td>
+                                        <td class="p-3">Kondisi saat kamu 'ngegas' atau mengerem (satuan: m/s²).</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                `,
+                quiz: [
+                    { q: "Andi berlari mengelilingi lapangan sepak bola berbentuk lingkaran penuh dan kembali tepat ke posisi awalnya. Besar perpindahan Andi adalah...", options: ["A. Sama dengan keliling lapangan", "B. Lebih besar dari keliling lapangan", "C. Nol", "D. Tidak dapat dihitung"], answer: 2, explanation: "Karena titik awal dan titik akhir sama, maka tidak ada perubahan posisi. Perpindahannya = 0." },
+                    { q: "Speedometer pada sepeda motor mengukur besaran apa?", options: ["A. Perpindahan", "B. Kelajuan instan (Sesaat)", "C. Kecepatan rata-rata", "D. Percepatan"], answer: 1, explanation: "Speedometer hanya mengukur seberapa cepat laju motor (kelajuan) tanpa menunjukkan arah (utara/selatan)." },
+                    { q: "Sebuah mobil melaju dengan kelajuan awal 10 m/s, kemudian digas hingga menjadi 30 m/s dalam waktu 5 detik. Peristiwa ini disebut...", options: ["A. Gerak lurus beraturan", "B. Kecepatan tetap", "C. Kelembaman", "D. Percepatan"], answer: 3, explanation: "Adanya perubahan kelajuan/kecepatan (makin cepat) dalam selang waktu tertentu disebut percepatan." }
+                ]
+            },
+            {
+                id: 3,
+                title: "3. Hitung Gerak: Rumah ke Sekolah",
+                icon: "🏫",
+                color: "orange",
+                content: `
+                    <div class="space-y-4">
+                        <h2 class="text-2xl font-black text-orange-700">Ayo Berlatih Menghitung!</h2>
+                        
+                        <div class="bg-orange-50 p-5 rounded-xl border border-orange-200">
+                            <h3 class="font-bold text-lg mb-2">Kasus Perjalanan Budi:</h3>
+                            <p class="text-gray-700 italic">"Budi berangkat dari rumah ke sekolah. Ia berjalan ke arah Timur sejauh <strong>300 meter</strong>, kemudian berbelok ke arah Utara sejauh <strong>400 meter</strong>. Total waktu perjalanannya adalah <strong>10 menit</strong> (600 detik)."</p>
+                        </div>
+
+                        <div class="grid md:grid-cols-2 gap-6 mt-4">
+                            <!-- Diagram Visual -->
+                            <div class="bg-white p-4 rounded shadow flex flex-col items-center justify-center">
+                                <p class="font-bold mb-2">Peta Lintasan (Segitiga Siku-siku)</p>
+                                <div class="relative w-48 h-48 border-l-4 border-b-4 border-gray-400">
+                                    <span class="absolute -bottom-6 left-1/2 -translate-x-1/2 text-sm font-bold text-blue-600">300m (Timur)</span>
+                                    <span class="absolute top-1/2 -left-14 -translate-y-1/2 text-sm font-bold text-blue-600 -rotate-90">400m (Utara)</span>
+                                    
+                                    <!-- Garis Miring (Perpindahan) -->
+                                    <div class="absolute w-full h-full" style="background: linear-gradient(to top right, transparent 49%, red 49%, red 51%, transparent 51%);"></div>
+                                    <span class="absolute top-1/2 left-1/2 text-sm font-bold text-red-600 bg-white px-1">Perpindahan?</span>
+                                    
+                                    <div class="absolute -bottom-2 -left-2 text-xl">🏠</div>
+                                    <div class="absolute -top-3 -right-3 text-xl">🏫</div>
+                                </div>
+                            </div>
+
+                            <!-- Perhitungan -->
+                            <div class="bg-white p-4 rounded shadow space-y-3">
+                                <div>
+                                    <p class="font-bold text-blue-800">1. Jarak Tempuh (Seluruh lintasan)</p>
+                                    <p class="font-mono text-sm bg-gray-100 p-2 rounded">Jarak = 300 + 400 = <strong>700 meter</strong></p>
+                                </div>
+                                <div>
+                                    <p class="font-bold text-red-800">2. Besar Perpindahan (Teorema Pythagoras)</p>
+                                    <p class="font-mono text-sm bg-gray-100 p-2 rounded text-xs">
+                                        c² = a² + b²<br>
+                                        Perpindahan² = 300² + 400²<br>
+                                        Perpindahan² = 90.000 + 160.000 = 250.000<br>
+                                        Perpindahan = √250.000 = <strong>500 meter</strong>
+                                    </p>
+                                </div>
+                                <div>
+                                    <p class="font-bold text-green-800">3. Kelajuan Rata-rata</p>
+                                    <p class="font-mono text-sm bg-gray-100 p-1 rounded text-xs">v = Jarak / Waktu = 700 / 600 = <strong>1,16 m/s</strong></p>
+                                </div>
+                                <div>
+                                    <p class="font-bold text-purple-800">4. Kecepatan Rata-rata</p>
+                                    <p class="font-mono text-sm bg-gray-100 p-1 rounded text-xs">v = Perpindahan / Waktu = 500 / 600 = <strong>0,83 m/s</strong></p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `,
+                quiz: [
+                    { q: "Sinta berlari lurus sejauh 50 meter ke barat, lalu berbalik arah dan berlari 20 meter ke timur. Berapakah besar perpindahan Sinta dari titik awal?", options: ["A. 70 meter", "B. 50 meter", "C. 30 meter", "D. 20 meter"], answer: 2, explanation: "Perpindahan = posisi akhir - posisi awal. 50m Barat, balik 20m Timur. Sinta berada 30m di sebelah barat dari titik awal." },
+                    { q: "Jika jarak tempuh Rian ke sekolah adalah 1.200 meter dan ia mengendarai sepeda dengan kelajuan konstan 4 m/s, berapa lama waktu yang Rian butuhkan untuk sampai?", options: ["A. 30 detik", "B. 300 detik (5 menit)", "C. 400 detik", "D. 4.800 detik"], answer: 1, explanation: "Waktu (t) = Jarak (s) / Kelajuan (v). t = 1200 / 4 = 300 detik." },
+                    { q: "Sebuah perahu menyeberangi sungai selebar 60 meter. Arus air mendorong perahu sejauh 80 meter ke hilir. Berapakah jarak garis lurus dari titik awal ke titik perahu bersandar (perpindahan)?", options: ["A. 140 meter", "B. 100 meter", "C. 20 meter", "D. 4.800 meter"], answer: 1, explanation: "Gunakan Pythagoras: √(60² + 80²) = √(3600 + 6400) = √10000 = 100 meter." }
+                ]
+            },
+            {
+                id: 4,
+                title: "4. Macam-Macam Gaya",
+                icon: "💪",
+                color: "teal",
+                content: `
+                    <div class="space-y-4">
+                        <h2 class="text-2xl font-black text-teal-700">Apa Itu Gaya?</h2>
+                        <p>Dalam IPA, <strong>Gaya</strong> adalah tarikan atau dorongan. Gaya dapat menyebabkan benda yang diam menjadi bergerak, benda bergerak menjadi diam, berubah kecepatan, berubah arah, atau berubah bentuknya.</p>
+                        <p class="text-sm bg-teal-50 p-2 rounded font-mono inline-block">Satuan Gaya: Newton (N) | Alat ukur: Dinamometer</p>
+
+                        <h3 class="text-xl font-bold mt-4 border-b-2 border-teal-200 pb-2">Berbagai Jenis Gaya di Kehidupan Kita:</h3>
+                        
+                        <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
+                            <div class="bg-white p-3 rounded-xl shadow-md border-t-4 border-red-500 text-center">
+                                <div class="text-4xl mb-2">💪</div>
+                                <h4 class="font-bold text-red-700">Gaya Otot</h4>
+                                <p class="text-xs mt-1">Dihasilkan oleh otot manusia/hewan. <br><em>Contoh: Mendorong meja, mengangkat tas, kuda menarik delman.</em></p>
+                            </div>
+                            
+                            <div class="bg-white p-3 rounded-xl shadow-md border-t-4 border-gray-600 text-center">
+                                <div class="text-4xl mb-2">🔥</div>
+                                <h4 class="font-bold text-gray-700">Gaya Gesek</h4>
+                                <p class="text-xs mt-1">Gaya akibat sentuhan dua permukaan yang menghambat gerak. <br><em>Contoh: Ban sepeda bergesekan dengan jalan, rem cakram.</em></p>
+                            </div>
+
+                            <div class="bg-white p-3 rounded-xl shadow-md border-t-4 border-blue-400 text-center">
+                                <div class="text-4xl mb-2">🍎</div>
+                                <h4 class="font-bold text-blue-700">Gaya Gravitasi</h4>
+                                <p class="text-xs mt-1">Gaya tarik bumi yang menarik benda ke bawah. <br><em>Contoh: Buah mangga jatuh dari pohon, manusia bisa berpijak.</em></p>
+                            </div>
+
+                            <div class="bg-white p-3 rounded-xl shadow-md border-t-4 border-purple-500 text-center">
+                                <div class="text-4xl mb-2">🧲</div>
+                                <h4 class="font-bold text-purple-700">Gaya Magnet</h4>
+                                <p class="text-xs mt-1">Tarikan/dorongan dari magnet pada logam tertentu. <br><em>Contoh: Ujung obeng menarik sekrup besi.</em></p>
+                            </div>
+
+                            <div class="bg-white p-3 rounded-xl shadow-md border-t-4 border-yellow-400 text-center">
+                                <div class="text-4xl mb-2">⚡</div>
+                                <h4 class="font-bold text-yellow-600">Gaya Listrik</h4>
+                                <p class="text-xs mt-1">Gaya akibat muatan listrik. <br><em>Contoh: Penggaris plastik yang digosok menarik potongan kertas.</em></p>
+                            </div>
+
+                            <div class="bg-white p-3 rounded-xl shadow-md border-t-4 border-green-500 text-center">
+                                <div class="text-4xl mb-2">🏹</div>
+                                <h4 class="font-bold text-green-700">Gaya Pegas</h4>
+                                <p class="text-xs mt-1">Gaya karena elastisitas benda. <br><em>Contoh: Karet ketapel yang diregangkan, trampolin, shockbreaker motor.</em></p>
+                            </div>
+                        </div>
+                    </div>
+                `,
+                quiz: [
+                    { q: "Saat kiper menangkap bola yang melambung kuat ke arah gawang, gaya tangan kiper menyebabkan bola tersebut...", options: ["A. Berubah bentuk menjadi lebih besar", "B. Berhenti (bergerak menjadi diam)", "C. Melaju lebih cepat", "D. Mengubah massa bola"], answer: 1, explanation: "Gaya yang diberikan kiper (dorongan/tahanan tangan) mengubah keadaan bola dari bergerak kencang menjadi berhenti (diam)." },
+                    { q: "Mengapa desain sol sepatu olahraga dibuat kasar dan beralur (tidak licin)?", options: ["A. Untuk memperkecil gaya gesek agar pelari tidak lelah", "B. Untuk menghasilkan gaya pegas agar melompat tinggi", "C. Untuk memperbesar gaya gesek dengan lantai agar tidak terpeleset", "D. Agar sol sepatu tidak mudah aus/tipis"], answer: 2, explanation: "Permukaan kasar meningkatkan gaya gesek kinetik dan statis, sehingga kaki mencengkeram lantai lebih kuat dan tidak mudah terpeleset." },
+                    { q: "Ketika anak panah melesat cepat ke depan dari busurnya, hal ini terjadi karena adanya penerapan dari gaya...", options: ["A. Gaya Pegas", "B. Gaya Gravitasi", "C. Gaya Magnet", "D. Gaya Listrik statis"], answer: 0, explanation: "Busur panah terbuat dari bahan elastis/lentur. Saat ditarik, ia menyimpan energi pegas yang akan mendorong anak panah saat dilepas." }
+                ]
+            },
+            {
+                id: 5,
+                title: "5. Kelembaman & Resultan Gaya",
+                icon: "⚖️",
+                color: "indigo",
+                content: `
+                    <div class="space-y-4">
+                        <h2 class="text-2xl font-black text-indigo-700">Kelembaman (Inersia)</h2>
+                        <p>Pernahkah kamu naik angkot, lalu sopir mengerem mendadak? Badanmu pasti otomatis terdorong ke depan! Ini disebut <strong>Kelembaman</strong>.</p>
+                        <div class="bg-indigo-50 p-4 border-l-4 border-indigo-500 rounded">
+                            <h3 class="font-bold text-indigo-800">Hukum I Newton (Hukum Kelembaman)</h3>
+                            <p class="text-sm">"Benda yang diam cenderung tetap diam, dan benda yang bergerak cenderung tetap bergerak lurus beraturan, kecuali ada gaya luar yang memengaruhinya."</p>
+                        </div>
+                        <p>Badanmu terdorong ke depan saat angkot direm karena badanmu ingin "mempertahankan gerak majunya" bersama angkot.</p>
+
+                        <h2 class="text-2xl font-black text-indigo-700 mt-6">Resultan Gaya</h2>
+                        <p>Seringkali, ada lebih dari satu gaya yang bekerja pada benda. Gabungan seluruh gaya ini disebut <strong>Resultan Gaya (R)</strong>.</p>
+
+                        <div class="grid md:grid-cols-2 gap-4 mt-4 text-center">
+                            <div class="bg-white p-4 border rounded shadow">
+                                <h4 class="font-bold text-green-600 mb-2">1. Gaya Searah (+)</h4>
+                                <p class="text-sm mb-2">Dua orang mendorong mobil mogok ke arah yang sama (kanan).</p>
+                                <div class="bg-gray-100 py-2 font-mono text-sm">
+                                    F1 = 20 N (kanan)<br>
+                                    F2 = 30 N (kanan)<br>
+                                    <strong>R = 20 + 30 = 50 N ke kanan.</strong>
+                                </div>
+                            </div>
+                            <div class="bg-white p-4 border rounded shadow">
+                                <h4 class="font-bold text-red-600 mb-2">2. Gaya Berlawanan (-)</h4>
+                                <p class="text-sm mb-2">Dua tim sedang lomba tarik tambang.</p>
+                                <div class="bg-gray-100 py-2 font-mono text-sm">
+                                    F1 = 40 N (kanan)<br>
+                                    F2 = 30 N (kiri)<br>
+                                    <strong>R = 40 - 30 = 10 N ke kanan.</strong>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- ANIMASI RESULTAN GAYA -->
+                        <div class="mt-6 bg-indigo-50 p-5 rounded-xl border border-indigo-200 shadow-inner overflow-hidden">
+                            <h4 class="font-bold text-indigo-800 mb-4 text-center">Visualisasi Resultan Gaya</h4>
+                            
+                            <p class="text-sm font-bold text-green-700 mb-2">1. Gaya Searah (Patahan Resultan Besar ➔ Gerak Lebih Cepat)</p>
+                            <div class="relative w-full h-20 bg-gray-200 rounded border-2 border-gray-300 mb-6 overflow-hidden flex items-center">
+                                <div class="anim-searah flex items-center">
+                                    <div class="bg-blue-200 text-blue-800 font-bold px-2 py-1 rounded text-xs mr-1 shadow">F1 20N ➔</div>
+                                    <div class="bg-blue-300 text-blue-900 font-bold px-2 py-1 rounded text-xs mr-2 shadow">F2 30N ➔</div>
+                                    <div class="w-12 h-12 bg-gradient-to-br from-yellow-600 to-yellow-800 border-2 border-black flex items-center justify-center text-xl shadow-lg rounded">📦</div>
+                                    <div class="text-green-700 font-black ml-4 text-sm bg-green-100 px-3 py-1 rounded-full border border-green-300 shadow">R = 50N ➔</div>
+                                </div>
+                            </div>
+
+                            <p class="text-sm font-bold text-red-700 mb-2">2. Gaya Berlawanan (Patahan Resultan Kecil ➔ Gerak Lambat)</p>
+                            <div class="relative w-full h-20 bg-gray-200 rounded border-2 border-gray-300 overflow-hidden flex items-center">
+                                <div class="anim-lawan flex items-center">
+                                    <div class="bg-red-200 text-red-800 font-bold px-2 py-1 rounded text-xs mr-2 shadow">⬅ F2 30N</div>
+                                    <div class="w-12 h-12 bg-gradient-to-br from-yellow-600 to-yellow-800 border-2 border-black flex items-center justify-center text-xl shadow-lg rounded">📦</div>
+                                    <div class="bg-blue-300 text-blue-900 font-bold px-2 py-1 rounded text-xs ml-2 shadow">F1 40N ➔</div>
+                                    <div class="text-blue-700 font-black ml-4 text-sm bg-blue-100 px-3 py-1 rounded-full border border-blue-300 shadow">R = 10N ➔</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="bg-yellow-50 text-sm p-3 mt-4 rounded italic border border-yellow-200">
+                            <strong>Gaya Seimbang:</strong> Jika tarik tambang kekuatan ke kanannya 30 N dan ke kirinya 30 N, maka Resultan = 0. Benda akan diam (tidak bergerak).
+                        </div>
+                    </div>
+                `,
+                quiz: [
+                    { q: "Gejala benda yang selalu ingin mempertahankan keadaan awalnya (diam atau bergerak) disebut sifat...", options: ["A. Kelembaman (Inersia)", "B. Kelajuan", "C. Percepatan", "D. Elastisitas"], answer: 0, explanation: "Kelembaman atau inersia sesuai dengan Hukum I Newton, di mana benda mempertahankan status quo-nya selama resultan gayanya nol." },
+                    { q: "Regu A menarik tambang ke arah Timur dengan gaya 500 N, Regu B menarik ke arah Barat dengan gaya 400 N. Resultan gaya dan arah gerak tali adalah...", options: ["A. 900 N ke Timur", "B. 100 N ke Timur", "C. 100 N ke Barat", "D. 0 N (diam)"], answer: 1, explanation: "Berlawanan arah = dikurangkan. 500 - 400 = 100 N. Arah mengikuti gaya yang lebih besar yaitu ke Timur (Regu A)." },
+                    { q: "Saat kamu mengibas-kibaskan handuk basah dengan kuat, tetesan air akan terlepas dari handuk tersebut. Fenomena ini membuktikan...", options: ["A. Gaya tarik gravitasi terhadap air sangat kecil", "B. Air memiliki massa jenis yang ringan", "C. Sifat kelembaman tetesan air yang cenderung terus melaju saat handuk mendadak berhenti ditarik", "D. Adanya gaya tolak magnet"], answer: 2, explanation: "Air di handuk ikut bergerak saat dikibas. Saat handuk tiba-tiba berhenti ditarik tangan, air berusaha mempertahankan geraknya sehingga lepas/terbang ke depan." }
+                ]
+            },
+            {
+                id: 6,
+                title: "6. Mengukur Berat Benda",
+                icon: "⚖️",
+                color: "pink",
+                content: `
+                    <div class="space-y-4">
+                        <h2 class="text-2xl font-black text-pink-700">Massa vs Berat: Apa Bedanya?</h2>
+                        <p>Dalam bahasa sehari-hari kita sering bilang "Berat badanku 45 kilogram". Secara ilmu Fisika, kalimat ini <strong>salah</strong>!</p>
+                        
+                        <div class="grid md:grid-cols-2 gap-4 mt-4">
+                            <div class="bg-white p-4 rounded shadow border-t-4 border-pink-400">
+                                <h3 class="font-bold text-lg text-pink-600 mb-2">Massa (m)</h3>
+                                <ul class="text-sm list-disc ml-4 space-y-1">
+                                    <li>Banyaknya zat materi yang menyusun benda.</li>
+                                    <li>Nilainya <strong>selalu tetap</strong> dimanapun benda berada (di Bumi atau Bulan massanya sama).</li>
+                                    <li>Satuan: kilogram (kg).</li>
+                                    <li>Alat ukur: Neraca Ohaus, Timbangan Duduk.</li>
+                                </ul>
+                            </div>
+                            <div class="bg-white p-4 rounded shadow border-t-4 border-blue-400">
+                                <h3 class="font-bold text-lg text-blue-600 mb-2">Berat (W - Weight)</h3>
+                                <ul class="text-sm list-disc ml-4 space-y-1">
+                                    <li>Besar <strong>gaya gravitasi</strong> yang menarik massa benda tersebut.</li>
+                                    <li>Nilainya <strong>bisa berubah</strong> tergantung gravitasi planet/tempatnya (di Bulan lebih ringan karena gravitasinya lemah).</li>
+                                    <li>Satuan: Newton (N).</li>
+                                    <li>Alat ukur: Dinamometer (Neraca Pegas).</li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <h2 class="text-2xl font-black text-pink-700 mt-6">Rumus Menghitung Berat</h2>
+                        <div class="bg-pink-50 p-4 border border-pink-200 rounded text-center">
+                            <span class="text-3xl font-black font-mono">W = m × g</span>
+                            <p class="text-sm mt-2">
+                                <strong>W</strong> = Berat benda (Newton)<br>
+                                <strong>m</strong> = Massa benda (kg)<br>
+                                <strong>g</strong> = Percepatan gravitasi (Untuk di Bumi, gunakan <strong>10 m/s²</strong>)
+                            </p>
+                        </div>
+                        
+                        <div class="bg-gray-100 p-4 rounded text-sm mt-4 font-mono shadow-inner">
+                            <strong>Contoh Soal:</strong><br>
+                            Massa sebuah batu di Bumi adalah 5 kg. Berapakah beratnya?<br>
+                            <em>Jawab:</em> W = m × g = 5 × 10 = <strong>50 Newton (N)</strong>.
+                        </div>
+                    </div>
+                `,
+                quiz: [
+                    { q: "Seorang astronot memiliki massa 60 kg di Bumi. Saat ia mendarat di Bulan, manakah pernyataan berikut yang paling tepat secara keilmuan IPA?", options: ["A. Massanya berubah menjadi 10 kg, beratnya tetap 60 kg", "B. Massa dan beratnya tetap sama seperti di Bumi", "C. Massanya tetap 60 kg, namun beratnya berkurang karena gravitasi Bulan lebih kecil", "D. Massa dan beratnya berkurang secara drastis"], answer: 2, explanation: "Massa (jumlah materi dalam tubuh) adalah absolut/tetap. Sedangkan berat (tarikan gaya) dipengaruhi oleh kuatnya gravitasi tempat ia berpijak." },
+                    { q: "Alat yang paling tepat digunakan secara ilmiah untuk mengukur BERAT sebuah benda (dalam satuan Newton) adalah...", options: ["A. Neraca pegas (Dinamometer)", "B. Neraca lengan Ohaus", "C. Timbangan digital badan", "D. Penggaris besi"], answer: 0, explanation: "Neraca lengan mengukur kesetimbangan massa (kg). Neraca pegas/dinamometer bekerja berdasarkan regangan gaya tarik (berat, Newton)." },
+                    { q: "Sebuah karung beras memiliki massa 25 kg. Jika percepatan gravitasi bumi 10 m/s², maka berat karung beras tersebut adalah...", options: ["A. 2,5 N", "B. 25 N", "C. 100 N", "D. 250 N"], answer: 3, explanation: "Rumus berat W = m × g. Maka W = 25 kg × 10 m/s² = 250 Newton." }
+                ]
+            },
+            {
+                id: 7,
+                title: "7. Eksperimen: Gaya & Gerak",
+                icon: "🔬",
+                color: "red",
+                content: `
+                    <div class="space-y-4">
+                        <h2 class="text-2xl font-black text-red-700">Ayo Jadi Ilmuwan!</h2>
+                        <p>Mari kita rancang sebuah percobaan sederhana untuk membuktikan bagaimana besarnya gaya memengaruhi gerak suatu benda.</p>
+                        
+                        <div class="bg-white p-5 rounded-xl border border-red-200 shadow-md">
+                            <h3 class="font-bold text-lg mb-2">Judul: Pengaruh Besar Gaya Dorong terhadap Jarak Tempuh Mobil-mobilan</h3>
+                            
+                            <h4 class="font-bold text-red-600 mt-3">Alat & Bahan:</h4>
+                            <ul class="list-disc ml-5 text-sm">
+                                <li>Mobil-mobilan plastik.</li>
+                                <li>Penggaris pita (meteran).</li>
+                                <li>Lantai datar dan licin sebagai lintasan.</li>
+                            </ul>
+
+                            <h4 class="font-bold text-red-600 mt-3">Langkah Kerja:</h4>
+                            <ol class="list-decimal ml-5 text-sm space-y-1">
+                                <li>Letakkan mobil-mobilan di garis start (titik 0 cm).</li>
+                                <li>Berikan dorongan <strong>ringan</strong> (gaya kecil) dengan tanganmu.</li>
+                                <li>Ukur dan catat seberapa jauh mobil itu meluncur sebelum berhenti.</li>
+                                <li>Kembalikan mobil ke garis start. Kali ini, beri dorongan <strong>kuat</strong> (gaya besar).</li>
+                                <li>Ukur dan catat kembali jarak tempuhnya.</li>
+                            </ol>
+                            
+                            <h4 class="font-bold text-red-600 mt-4 mb-2">Contoh Tabel Hasil Pengamatan:</h4>
+                            <div class="overflow-x-auto">
+                                <table class="w-full text-sm text-center border-collapse border border-gray-300">
+                                    <thead class="bg-red-100">
+                                        <tr>
+                                            <th class="border border-gray-300 p-2">Percobaan</th>
+                                            <th class="border border-gray-300 p-2">Besar Dorongan (Gaya)</th>
+                                            <th class="border border-gray-300 p-2">Jarak Tempuh (cm)</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr><td class="border border-gray-300 p-2">1</td><td class="border border-gray-300 p-2">Ringan (Kecil)</td><td class="border border-gray-300 p-2">45 cm</td></tr>
+                                        <tr><td class="border border-gray-300 p-2">2</td><td class="border border-gray-300 p-2">Sedang</td><td class="border border-gray-300 p-2">120 cm</td></tr>
+                                        <tr><td class="border border-gray-300 p-2">3</td><td class="border border-gray-300 p-2">Kuat (Besar)</td><td class="border border-gray-300 p-2">250 cm</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <h4 class="font-bold text-red-600 mt-4">Analisis & Kesimpulan Sains:</h4>
+                            <p class="text-sm bg-gray-100 p-3 rounded italic">Semakin besar gaya (dorongan) yang diberikan pada suatu benda, maka benda tersebut akan melaju dengan kecepatan awal yang lebih besar dan menempuh jarak yang semakin jauh, asalkan massa benda dan kondisi lantai (gaya gesek) tetap sama.</p>
+                        </div>
+                    </div>
+                `,
+                quiz: [
+                    { q: "Dalam sebuah eksperimen mendorong meja kayu, variabel/faktor apakah yang menjadi penghambat atau membuat meja sulit bergerak maju meskipun sudah didorong?", options: ["A. Gaya gravitasi", "B. Gaya magnet", "C. Gaya gesek antara kaki meja dan lantai", "D. Kelembaman meja yang menarik ke atas"], answer: 2, explanation: "Gaya gesek selalu berlawanan arah dengan gerak benda dan berfungsi menahan atau memperlambat gerak." },
+                    { q: "Jika kamu mengulangi percobaan mobil-mobilan di atas, tetapi lintasannya diganti dari lantai keramik licin menjadi karpet berbulu tebal, dengan gaya dorong yang persis SAMA kuatnya. Apa yang akan terjadi pada jarak tempuhnya?", options: ["A. Jarak tempuh akan menjadi lebih jauh karena karpet empuk", "B. Jarak tempuh akan menjadi lebih dekat/pendek karena gaya gesek karpet lebih besar", "C. Jarak tempuh akan persis sama karena gaya dorongnya sama", "D. Mobil akan melayang"], answer: 1, explanation: "Permukaan karpet lebih kasar dan menghasilkan gaya gesek kinetik yang jauh lebih besar dari keramik, sehingga mobil lebih cepat berhenti (jarak dekat)." },
+                    { q: "Berdasarkan eksperimen sederhana tersebut, hubungan antara gaya yang diberikan terhadap gerak benda (kecepatan dan jarak) adalah...", options: ["A. Berbanding terbalik, makin besar gaya makin lambat", "B. Tidak ada hubungannya sama sekali", "C. Berbanding lurus, semakin besar gaya maka benda cenderung menempuh jarak yang lebih jauh", "D. Hanya berpengaruh pada benda yang sangat berat"], answer: 2, explanation: "Sesuai hukum Newton II (a = F/m), semakin besar F (Gaya), semakin besar percepatannya, sehingga jarak tempuhnya pun berbanding lurus menjadi makin jauh." }
+                ]
+            }
+        ];
+
+        // ==========================================
+        // DATA: FINAL HOTS ASSESSMENT
+        // ==========================================
+        const finalQuizData = [
+            {
+                q: "Di sebuah dermaga pelabuhan pesisir, Rina duduk di atas kapal feri yang mulai bergerak menjauhi dermaga. Ayah Rina berdiri diam di dermaga melambaikan tangan. Dari sudut pandang (titik acuan) Rina di atas kapal, siapakah yang sebenarnya terlihat 'bergerak'?",
+                options: [
+                    "A. Rina sendiri, karena kapalnya mesinnya menyala.",
+                    "B. Ayah dan dermaga yang seolah-olah bergerak menjauhi kapal.",
+                    "C. Nahkoda kapal yang duduk diam di ruang kemudi.",
+                    "D. Air laut yang menempel di lambung kapal."
+                ],
+                answer: 1,
+                explanation: "Titik acuan adalah posisi pengamat. Jika Rina sebagai pengamat (acuan diam), maka lingkungan sekitarnyalah (ayah dan dermaga) yang mengalami perubahan posisi relatif menjauhinya."
+            },
+            {
+                q: "Paman Budi seorang nelayan. Ia berlayar lurus ke tengah laut sejauh 5 km ke arah timur untuk memasang jaring. Setelah selesai, ia berbalik arah dan berlayar lurus 3 km ke arah barat menuju pelabuhan asal, lalu mesinnya mati. Berapakah Jarak total dan Perpindahan posisi Paman Budi dari pelabuhan asal?",
+                options: [
+                    "A. Jarak 8 km, Perpindahan 8 km.",
+                    "B. Jarak 2 km, Perpindahan 8 km ke timur.",
+                    "C. Jarak 8 km, Perpindahan 2 km ke timur.",
+                    "D. Jarak 2 km, Perpindahan 2 km ke barat."
+                ],
+                answer: 2,
+                explanation: "Jarak = seluruh lintasan = 5 + 3 = 8 km. Perpindahan = selisih posisi akhir dari awal = 5 Timur - 3 Barat = berada 2 km di arah Timur dari pelabuhan."
+            },
+            {
+                q: "Sepeda motor listrik dikendarai Toni untuk bersekolah sejauh 3.600 meter. Ia tidak pernah berhenti dan tiba dalam waktu 10 menit (600 detik). Namun, di tengah jalan ia sempat melaju sangat pelan karena ada pasar, lalu mengebut di jalan sepi. Berapakah KELAJUAN RATA-RATA Toni, dan apakah ia selalu bergerak dengan kelajuan tersebut?",
+                options: [
+                    "A. 6 m/s, dan ia selalu bergerak persis 6 m/s sepanjang jalan.",
+                    "B. 36 m/s, dan kelajuannya berubah-ubah.",
+                    "C. 6 m/s, namun kelajuan aslinya berubah-ubah di jalan.",
+                    "D. 0.6 m/s, dan ia melaju konstan karena motor listrik."
+                ],
+                answer: 2,
+                explanation: "Kelajuan rata-rata = Total Jarak / Total Waktu = 3600/600 = 6 m/s. Karena ada pasar dan jalan sepi, kelajuan aslinya berfluktuasi (tidak selalu 6 m/s tiap detiknya)."
+            },
+            {
+                q: "Dua buah mobil polisi A dan B melaju di jalan tol lurus yang sama. Mobil A melaju dengan 80 km/jam ke Utara. Mobil B melaju dengan 80 km/jam ke Selatan. Secara fisika, apakah Kecepatan (Velocity) kedua mobil tersebut sama?",
+                options: [
+                    "A. Sama, karena angka di speedometernya sama-sama menunjuk 80.",
+                    "B. Berbeda, karena kecepatan adalah vektor yang sangat memperhitungkan ARAH gerak.",
+                    "C. Sama, karena massa kedua mobil polisi diasumsikan sama.",
+                    "D. Berbeda, karena kelajuannya berbeda arah."
+                ],
+                answer: 1,
+                explanation: "Kecepatan (Velocity) berbeda dengan kelajuan. Kecepatan memiliki nilai BESAR dan ARAH. Besarnya sama (80) tapi arahnya berlawanan (Utara vs Selatan), jadi kecepatannya dianggap berbeda (+80 dan -80)."
+            },
+            {
+                q: "Seekor cheetah yang sedang mengendap diam (0 m/s), tiba-tiba berlari mengejar mangsa hingga mencapai kelajuan 24 m/s hanya dalam waktu 3 detik. Nilai percepatan cheetah tersebut adalah 8 m/s². Apa makna fisis dari '8 m/s²' ini?",
+                options: [
+                    "A. Setiap detik berlalu, kelajuan cheetah bertambah sebesar 8 m/s.",
+                    "B. Cheetah tersebut menempuh jarak 8 meter dalam setiap detiknya.",
+                    "C. Cheetah membutuhkan waktu 8 detik untuk mencapai mangsa.",
+                    "D. Setiap meter jarak yang ditempuh, kecepatannya turun 8 m/s."
+                ],
+                answer: 0,
+                explanation: "Percepatan (a) 8 m/s² berarti perubahan kecepatan rata-ratanya adalah naik 8 m/s pada setiap 1 detiknya (Detik 1 = 8m/s, Detik 2 = 16m/s, Detik 3 = 24m/s)."
+            },
+            {
+                q: "Saat pengereman sepeda motor jenis cakram, dua bantalan rem menjepit piringan logam roda sangat kuat hingga motor berhenti. Gaya utama yang dimanfaatkan manusia pada teknologi rem kendaraan ini adalah penerapan dari...",
+                options: [
+                    "A. Gaya Pegas statis.",
+                    "B. Gaya Gravitasi sentripetal.",
+                    "C. Gaya Gesek kinetik yang melawan arah gerak putar roda.",
+                    "D. Gaya Magnetik karena terbuat dari besi."
+                ],
+                answer: 2,
+                explanation: "Jepitan bantalan rem (kanvas) ke piringan (cakram) yang sedang berputar menghasilkan gesekan (gaya gesek kinetik) luar biasa besar untuk meredam putaran energi roda."
+            },
+            {
+                q: "Seorang pramusaji restoran berjalan cepat sambil membawa nampan berisi gelas teh penuh. Karena ada kucing melintas, ia berhenti secara mendadak. Akibatnya teh tumpah ke arah DEPAN (mengenai dadanya/ke arah jalan ia pergi). Secara Hukum Newton, mengapa teh tumpah ke depan?",
+                options: [
+                    "A. Gaya tolak kucing yang membuat teh bergerak ke depan.",
+                    "B. Cairan teh memiliki sifat inersia (kelembaman) yang ingin terus mempertahankan gerak majunya ketika gelasnya mendadak dihentikan.",
+                    "C. Gelas ditarik gaya gravitasi bumi secara miring ke depan.",
+                    "D. Gaya gesek antara nampan dan gelas hilang total."
+                ],
+                answer: 1,
+                explanation: "Ini adalah penerapan Hukum I Newton (Kelembaman). Teh sedang bergerak maju bersama pramusaji. Saat dihentikan mendadak, air teh cenderung terus bergerak maju, sehingga meluap tumpah ke depan."
+            },
+            {
+                q: "Dua kelompok anak SMP sedang menarik gerobak sampah besar karena mesinnya rusak. Kelompok A (3 orang) menarik gerobak ke arah depan dengan total gaya dorong 120 N. Kelompok B (2 orang) membantu MENDORONG dari arah belakang gerobak dengan total gaya 80 N. Berapakah besar Resultan Gaya yang bekerja memajukan gerobak tersebut?",
+                options: [
+                    "A. 40 N, karena mereka berada di posisi berlawanan depan dan belakang.",
+                    "B. 200 N, karena meskipun posisinya depan dan belakang, arah tujuan gaya mereka sama-sama memajukan gerobak searah.",
+                    "C. 0 N, gerobak tetap diam karena kelembaman berat sampah.",
+                    "D. 120 N, karena gaya tarik selalu menang melawan gaya dorong."
+                ],
+                answer: 1,
+                explanation: "Kelompok A menarik (vektor arah ke depan). Kelompok B mendorong dari belakang (vektor arah juga menekan ke depan). Keduanya bekerja SEARAH saling membantu. R = 120 + 80 = 200 N."
+            },
+            {
+                q: "Insinyur NASA merancang robot penjelajah Mars 'Curiosity' yang bermassa 900 kg. Jika percepatan gravitasi di bumi 10 m/s², dan percepatan gravitasi di Mars sekitar 3.7 m/s², bagaimana kondisi massa dan berat robot tersebut setelah mendarat sukses di Mars?",
+                options: [
+                    "A. Massanya menyusut menjadi 333 kg, beratnya tetap.",
+                    "B. Massa tetap 900 kg, namun beratnya menjadi 3.330 Newton di Mars (jauh lebih ringan dari berat aslinya di Bumi).",
+                    "C. Massa dan beratnya sama persis seperti di bumi karena terbuat dari baja titanium antikarat.",
+                    "D. Beratnya menjadi 9.000 Newton karena Mars lebih jauh dari matahari."
+                ],
+                answer: 1,
+                explanation: "Massa benda selalu tetap (900 kg). Berat di Mars = m × g(Mars) = 900 × 3.7 = 3.330 Newton. (Bandingkan dengan berat di Bumi 9000 N)."
+            },
+            {
+                q: "Dinda melempar kelereng di atas tiga permukaan lintasan lantai yang lebarnya sama secara bergantian, menggunakan sebuah alat pelontar pegas rakitan yang sudah dikunci settingannya (Gaya Lontar dipastikan konstan sama besar). Hasil jarak luncurnya: Kaca=5m, Keramik=3m, Karpet kasar=0.5m. Kesimpulan paling ilmiah yang menunjukkan Critical Thinking Dinda adalah...",
+                options: [
+                    "A. Kelereng lebih menyukai bidang kaca karena permukaannya mengkilap memantulkan cahaya.",
+                    "B. Pegas pelontar kehilangan kekuatannya di setiap tembakan karena karpet paling akhir.",
+                    "C. Semakin halus permukaan lantai, maka gaya gesek semakin kecil, sehingga dengan gaya dorong yang konstan, jarak luncur kelereng menjadi maksimal (paling jauh).",
+                    "D. Jarak tempuh kelereng tidak bisa dianalisis karena massa kelereng berubah saat bergesekan."
+                ],
+                answer: 2,
+                explanation: "Eksperimen yang terkontrol (Gaya konstan, benda konstan) membuktikan bahwa perbedaan hasil jarak mutlak disebabkan oleh hambatan gaya gesek permukaan lintasan. Makin licin, gesekan makin kecil, gerak makin jauh."
+            }
+        ];
+
+        // ==========================================
+        // APP STATE & ROUTING
+        // ==========================================
+        const appState = {
+            currentView: 'home',
+            currentModule: 0,
+            formativeAnswers: {},
+            finalAnswers: new Array(finalQuizData.length).fill(null),
+            finalIndex: 0
+        };
+
+        function navigate(view, data = null) {
+            appState.currentView = view;
+            const content = document.getElementById('app-content');
+            window.scrollTo(0,0);
+            
+            // Clean up intervals if leaving simulation
+            if(window.simInterval) clearInterval(window.simInterval);
+
+            switch(view) {
+                case 'home': content.innerHTML = renderHome(); break;
+                case 'menu': content.innerHTML = renderMenu(); break;
+                case 'module': 
+                    appState.currentModule = data;
+                    content.innerHTML = renderModule(data); 
+                    break;
+                case 'lab': content.innerHTML = renderLab(); break;
+                case 'games': content.innerHTML = renderGames(); break;
+                case 'assessment': 
+                    appState.finalIndex = 0;
+                    appState.finalAnswers.fill(null);
+                    renderAssessment(); 
+                    break;
+                case 'reflection': content.innerHTML = renderReflection(); break;
+            }
+        }
+
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobile-menu');
+            menu.classList.toggle('hidden');
+        }
+
+        // ==========================================
+        // RENDERERS: MAIN PAGES
+        // ==========================================
+        function renderHome() {
+            return `
+                <div class="fade-in flex flex-col items-center justify-center min-h-[70vh] text-center mt-6">
+                    <div class="bg-white p-8 md:p-12 rounded-3xl shadow-xl border-t-8 border-blue-500 max-w-4xl w-full">
+                        <div class="text-7xl mb-6 relative inline-block">
+                            🏃‍♂️
+                            <span class="absolute -top-2 -right-6 text-4xl bounce-slow">🍎</span>
+                        </div>
+                        <h1 class="text-4xl md:text-6xl font-black text-gray-800 mb-2 tracking-tight leading-tight">PETUALANGAN<br><span class="text-blue-600">GERAK & GAYA</span></h1>
+                        <h2 class="text-xl md:text-2xl font-bold text-gray-700 mb-4 bg-gray-100 inline-block px-4 py-1 rounded-full">SMPN SATAP WULUBLOLONG</h2>
+                        <p class="text-lg md:text-xl font-semibold text-gray-500 mb-8 italic">"Membongkar Rahasia di Balik Setiap Pergerakan Benda di Alam Raya"</p>
+                        
+                        <div class="grid md:grid-cols-3 gap-4 mb-10 text-left">
+                            <div class="bg-blue-50 p-4 rounded-xl shadow-sm border border-blue-100">
+                                <span class="text-2xl">🧠</span>
+                                <h3 class="font-bold text-blue-800 mt-2">Berkesadaran</h3>
+                                <p class="text-xs mt-1 text-gray-600">Pahami konsep Fisika di setiap langkah kakimu menuju sekolah.</p>
+                            </div>
+                            <div class="bg-orange-50 p-4 rounded-xl shadow-sm border border-orange-100">
+                                <span class="text-2xl">🔗</span>
+                                <h3 class="font-bold text-orange-800 mt-2">Bermakna</h3>
+                                <p class="text-xs mt-1 text-gray-600">Simulasikan dan hitung masalah nyata yang ada di sekitar kita.</p>
+                            </div>
+                            <div class="bg-green-50 p-4 rounded-xl shadow-sm border border-green-100">
+                                <span class="text-2xl">🎮</span>
+                                <h3 class="font-bold text-green-800 mt-2">Menggembirakan</h3>
+                                <p class="text-xs mt-1 text-gray-600">Eksplorasi melalui games seru dan lab virtual interaktif!</p>
+                            </div>
+                        </div>
+
+                        <button onclick="navigate('menu')" class="px-10 py-4 bg-gradient-to-r from-blue-600 to-blue-400 hover:from-blue-700 hover:to-blue-500 text-white font-black text-xl rounded-full shadow-lg transform hover:scale-105 transition">MULAI BELAJAR 🚀</button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderMenu() {
+            const cards = modulesData.map((m, i) => `
+                <div onclick="navigate('module', ${i})" class="bg-white p-6 rounded-2xl shadow border-b-4 border-${m.color}-500 cursor-pointer hover:-translate-y-2 hover:shadow-xl transition flex flex-col items-center text-center">
+                    <div class="text-5xl mb-4 bg-${m.color}-50 p-4 rounded-full">${m.icon}</div>
+                    <h3 class="font-bold text-gray-800">${m.title}</h3>
+                </div>
+            `).join('');
+
+            return `
+                <div class="fade-in max-w-5xl mx-auto">
+                    <div class="flex items-center justify-between mb-8">
+                        <h2 class="text-3xl font-black text-gray-800 border-l-8 border-blue-500 pl-4">Peta Materi (Fase D)</h2>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+                        ${cards}
+                        
+                        <!-- Special Feature Cards -->
+                        <div onclick="navigate('lab')" class="bg-gradient-to-br from-orange-100 to-orange-50 p-6 rounded-2xl shadow border-2 border-orange-300 cursor-pointer hover:-translate-y-2 transition flex flex-col items-center text-center">
+                            <div class="text-5xl mb-4 p-4">💻</div>
+                            <h3 class="font-black text-orange-800">Laboratorium Virtual</h3>
+                        </div>
+                        <div onclick="navigate('games')" class="bg-gradient-to-br from-green-100 to-green-50 p-6 rounded-2xl shadow border-2 border-green-300 cursor-pointer hover:-translate-y-2 transition flex flex-col items-center text-center">
+                            <div class="text-5xl mb-4 p-4">🎮</div>
+                            <h3 class="font-black text-green-800">Zona Games Seru</h3>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderModule(index) {
+            const mod = modulesData[index];
+            const hasPrev = index > 0;
+            const hasNext = index < modulesData.length - 1;
+
+            const quizHTML = mod.quiz.map((q, qIdx) => `
+                <div class="mb-6 p-5 bg-white rounded-xl shadow-sm border border-gray-200">
+                    <p class="font-bold mb-3">${qIdx + 1}. ${q.q}</p>
+                    <div class="space-y-2">
+                        ${q.options.map((opt, oIdx) => `
+                            <label class="block p-3 border rounded-lg cursor-pointer hover:bg-gray-50 font-medium">
+                                <input type="radio" name="mq_${index}_${qIdx}" value="${oIdx}" class="mr-2" onchange="submitModQuiz(${index}, ${qIdx}, ${oIdx}, ${q.answer})">
+                                ${opt}
+                            </label>
+                        `).join('')}
+                    </div>
+                    <div id="mfeedback_${index}_${qIdx}" class="mt-3 p-3 rounded-lg hidden text-sm"></div>
+                </div>
+            `).join('');
+
+            return `
+                <div class="fade-in max-w-4xl mx-auto">
+                    <div class="mb-4 text-sm text-gray-500 font-bold flex justify-between">
+                        <button onclick="navigate('menu')" class="hover:text-blue-600">← Kembali ke Peta Menu</button>
+                        <span>Bagian ${index + 1} / ${modulesData.length}</span>
+                    </div>
+
+                    <!-- Header Module -->
+                    <div class="bg-${mod.color}-600 text-white p-8 rounded-t-3xl flex items-center shadow-md">
+                        <div class="text-6xl mr-6 bg-white/20 p-3 rounded-2xl">${mod.icon}</div>
+                        <h1 class="text-3xl font-black">${mod.title}</h1>
+                    </div>
+
+                    <!-- Content -->
+                    <div class="bg-white p-8 border-x border-gray-200 text-gray-800 text-lg leading-relaxed shadow-sm">
+                        ${mod.content}
+                    </div>
+
+                    <!-- Formative Quiz -->
+                    <div class="bg-gray-100 p-8 rounded-b-3xl border border-t-0 border-gray-200 shadow-md">
+                        <h3 class="text-xl font-black text-gray-800 mb-4">✍️ Latihan Formatif Ringan</h3>
+                        ${quizHTML}
+                    </div>
+
+                    <!-- Nav -->
+                    <div class="mt-8 flex justify-between items-center bg-white p-4 rounded-2xl shadow border border-gray-200">
+                        ${hasPrev ? `<button onclick="navigate('module', ${index-1})" class="px-6 py-3 bg-gray-200 hover:bg-gray-300 font-bold rounded-xl transition">← Mundur</button>` : '<div></div>'}
+                        ${hasNext ? `<button onclick="navigate('module', ${index+1})" class="px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl shadow-lg transition">Maju Bab ${index+2} →</button>` : `<button onclick="navigate('lab')" class="px-6 py-3 bg-orange-500 hover:bg-orange-600 text-white font-black rounded-xl shadow-lg transition animate-pulse">Masuk ke Lab Virtual! 🧪</button>`}
+                    </div>
+                </div>
+            `;
+        }
+
+        function submitModQuiz(mIdx, qIdx, selected, correct) {
+            const fb = document.getElementById(`mfeedback_${mIdx}_${qIdx}`);
+            const radios = document.getElementsByName(`mq_${mIdx}_${qIdx}`);
+            radios.forEach(r => r.disabled = true);
+            const exp = modulesData[mIdx].quiz[qIdx].explanation;
+
+            if(selected === correct) {
+                fb.innerHTML = `✅ <strong>Benar Sekali!</strong><br>${exp}`;
+                fb.className = "mt-3 p-4 bg-green-100 text-green-900 border-2 border-green-400 rounded-lg text-sm block fade-in";
+            } else {
+                fb.innerHTML = `❌ <strong>Kurang Tepat, Sobat.</strong><br>${exp}`;
+                fb.className = "mt-3 p-4 bg-red-100 text-red-900 border-2 border-red-400 rounded-lg text-sm block fade-in";
+            }
+        }
+
+        // ==========================================
+        // VIRTUAL LAB
+        // ==========================================
+        function renderLab() {
+            return `
+                <div class="fade-in max-w-5xl mx-auto pb-10">
+                    <div class="text-center mb-10">
+                        <h1 class="text-4xl font-black text-orange-600 mb-2">🧪 LABORATORIUM VIRTUAL 🧪</h1>
+                        <p class="text-gray-500 font-semibold">Bermain angka, saksikan keajaiban fisika di depan layarmu!</p>
+                    </div>
+
+                    <!-- Lab 1: Simulasi Kelajuan -->
+                    <div class="bg-white p-6 md:p-8 rounded-3xl shadow-lg border-2 border-orange-200 mb-10 relative overflow-hidden">
+                        <div class="absolute top-0 right-0 bg-orange-500 text-white font-black px-6 py-2 rounded-bl-3xl shadow">SIMULASI 1</div>
+                        <h2 class="text-2xl font-black text-gray-800 mb-4">Simulasi Kelajuan Mobil</h2>
+                        <p class="text-sm text-gray-600 mb-6">Ubah jarak tempuh dan waktu perjalanan. Perhatikan bagaimana kecepatan mobil dan perhitungannya menyesuaikan!</p>
+                        
+                        <div class="flex flex-col md:flex-row gap-8 items-center bg-gray-50 p-6 rounded-2xl border">
+                            <div class="w-full md:w-1/3 space-y-4">
+                                <div>
+                                    <label class="block font-bold mb-1">Jarak Lintasan (m): <span id="v-dist-val" class="text-blue-600">100</span></label>
+                                    <input type="range" id="v-dist" min="20" max="200" step="10" value="100" class="w-full" oninput="runSimSpeed()">
+                                </div>
+                                <div>
+                                    <label class="block font-bold mb-1">Waktu Tempuh (s): <span id="v-time-val" class="text-blue-600">5</span></label>
+                                    <input type="range" id="v-time" min="1" max="10" step="1" value="5" class="w-full" oninput="runSimSpeed()">
+                                </div>
+                            </div>
+                            <div class="w-full md:w-2/3 border-4 border-dashed border-gray-400 h-24 relative rounded overflow-hidden bg-white flex items-center">
+                                <!-- Track background -->
+                                <div class="absolute w-full h-1 bg-gray-300 top-1/2"></div>
+                                <!-- The Car -->
+                                <div id="v-car" class="text-5xl absolute left-0 z-10 car-move transform -translate-y-1/2 top-1/2">🏎️</div>
+                            </div>
+                        </div>
+                        <div class="mt-4 text-center">
+                            <button onclick="triggerCarAnim()" class="px-6 py-2 bg-orange-500 text-white font-bold rounded-lg hover:bg-orange-600 shadow">START / ULANG</button>
+                            <p class="mt-4 text-xl font-black text-gray-800">Kelajuan (v) = <span id="v-result" class="text-green-600 text-3xl border-b-4 border-green-500 pb-1">20 m/s</span></p>
+                        </div>
+                    </div>
+
+                    <!-- Lab 2: Simulasi Resultan Gaya -->
+                    <div class="bg-white p-6 md:p-8 rounded-3xl shadow-lg border-2 border-indigo-200 mb-10 relative overflow-hidden">
+                        <div class="absolute top-0 right-0 bg-indigo-500 text-white font-black px-6 py-2 rounded-bl-3xl shadow">SIMULASI 2</div>
+                        <h2 class="text-2xl font-black text-gray-800 mb-4">Tarik Tambang Resultan Gaya</h2>
+                        <p class="text-sm text-gray-600 mb-6">Atur gaya Tim Kiri dan Tim Kanan. Siapa yang menang? Ke mana balok bergeser?</p>
+
+                        <div class="grid md:grid-cols-3 gap-6 items-end bg-indigo-50 p-6 rounded-2xl border">
+                            <div class="text-center">
+                                <h3 class="font-bold text-red-600 mb-2">Tim KIRI (N)</h3>
+                                <input type="number" id="f-left" value="50" class="w-24 text-center p-2 border-2 border-red-300 rounded font-bold text-xl">
+                            </div>
+                            <div class="text-center">
+                                <div class="relative w-full h-24 border-b-4 border-gray-400 flex justify-center items-end pb-1 overflow-hidden">
+                                    <div id="force-box" class="w-16 h-16 bg-gradient-to-b from-yellow-700 to-yellow-900 border-2 border-black flex items-center justify-center text-white font-bold text-sm shadow-xl transition-transform duration-1000 transform translate-x-0">KOTAK</div>
+                                </div>
+                            </div>
+                            <div class="text-center">
+                                <h3 class="font-bold text-blue-600 mb-2">Tim KANAN (N)</h3>
+                                <input type="number" id="f-right" value="80" class="w-24 text-center p-2 border-2 border-blue-300 rounded font-bold text-xl">
+                            </div>
+                        </div>
+                        <div class="mt-6 text-center">
+                            <button onclick="runSimForce()" class="px-8 py-3 bg-indigo-600 text-white font-black rounded-xl hover:bg-indigo-700 shadow-lg transform hover:scale-105 transition">HITUNG RESULTAN & TARIK!</button>
+                            <div id="f-result" class="mt-6 text-xl font-bold p-4 bg-white border rounded shadow hidden"></div>
+                        </div>
+                    </div>
+
+                    <!-- Lab 3: Dinamometer Berat -->
+                    <div class="bg-white p-6 md:p-8 rounded-3xl shadow-lg border-2 border-pink-200 relative overflow-hidden">
+                        <div class="absolute top-0 right-0 bg-pink-500 text-white font-black px-6 py-2 rounded-bl-3xl shadow">SIMULASI 3</div>
+                        <h2 class="text-2xl font-black text-gray-800 mb-4">Neraca Pegas (Ukur Berat W=mg)</h2>
+                        <p class="text-sm text-gray-600 mb-6">Gantungkan beban pada pegas. Amati panjang pegas dan angka beratnya (Anggap gravitasi Bumi = 10 m/s²).</p>
+
+                        <div class="flex flex-col md:flex-row gap-10 items-center justify-center bg-pink-50 p-6 rounded-2xl border">
+                            <div class="w-full md:w-1/3 text-center">
+                                <label class="block font-bold mb-3 text-lg">Massa Beban: <span id="w-mass-val" class="text-pink-600 font-black">5</span> kg</label>
+                                <input type="range" id="w-mass" min="1" max="20" step="1" value="5" class="w-full accent-pink-600" oninput="runSimWeight()">
+                            </div>
+                            
+                            <div class="w-full md:w-1/3 flex flex-col items-center">
+                                <div class="w-32 h-6 bg-gray-800 rounded-t-lg relative flex justify-center">
+                                    <span class="absolute -top-6 font-bold text-xs text-gray-500">Atap Statif</span>
+                                </div>
+                                <!-- Spring -->
+                                <div id="w-spring" class="spring-coil" style="height: 50px;"></div>
+                                <!-- Hook/Mass -->
+                                <div class="w-16 h-16 bg-gradient-to-br from-gray-300 to-gray-500 rounded-b-xl rounded-t shadow-lg flex items-center justify-center text-center font-bold text-gray-800 border-2 border-gray-600 z-10 -mt-2">
+                                    <span id="w-box-label">5 kg</span>
+                                </div>
+                            </div>
+
+                            <div class="w-full md:w-1/3 text-center bg-white p-6 rounded-2xl border-4 border-pink-400 shadow-xl">
+                                <p class="font-bold text-gray-600 mb-2 uppercase text-sm">Pembacaan Skala Berat</p>
+                                <p class="text-4xl font-black text-pink-700" id="w-result-reading">50 N</p>
+                                <p class="text-xs font-mono mt-4 text-gray-400">W = m x 10</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Lab Logic
+        function runSimSpeed() {
+            let s = document.getElementById('v-dist').value;
+            let t = document.getElementById('v-time').value;
+            document.getElementById('v-dist-val').innerText = s;
+            document.getElementById('v-time-val').innerText = t;
+            let v = (s / t).toFixed(1);
+            document.getElementById('v-result').innerText = v + " m/s";
+        }
+        function triggerCarAnim() {
+            let t = document.getElementById('v-time').value;
+            let car = document.getElementById('v-car');
+            car.style.transitionDuration = '0s'; // reset
+            car.style.left = '0%';
+            
+            // force reflow
+            void car.offsetWidth;
+            
+            car.style.transitionDuration = t + 's';
+            car.style.left = '85%'; // move to end
+        }
+
+        function runSimForce() {
+            let fl = parseInt(document.getElementById('f-left').value) || 0;
+            let fr = parseInt(document.getElementById('f-right').value) || 0;
+            let resBox = document.getElementById('f-result');
+            let box = document.getElementById('force-box');
+
+            let R = Math.abs(fr - fl);
+            let dir = "";
+            let moveAmount = 0;
+
+            if(fr > fl) {
+                dir = "KE KANAN ➔";
+                resBox.className = "mt-6 text-xl font-bold p-4 bg-blue-100 text-blue-900 border-2 border-blue-400 rounded shadow block fade-in";
+                moveAmount = 100; // pixels approx
+            } else if (fl > fr) {
+                dir = "⬅ KE KIRI";
+                resBox.className = "mt-6 text-xl font-bold p-4 bg-red-100 text-red-900 border-2 border-red-400 rounded shadow block fade-in";
+                moveAmount = -100;
+            } else {
+                dir = "DIAM (SEIMBANG)";
+                resBox.className = "mt-6 text-xl font-bold p-4 bg-gray-100 text-gray-800 border-2 border-gray-400 rounded shadow block fade-in";
+                moveAmount = 0;
+            }
+
+            resBox.innerHTML = `Resultan (R) = |${fr} - ${fl}| = <span class="text-3xl font-black">${R} N</span> <br> Benda ${dir}`;
+            box.style.transform = `translateX(${moveAmount}%)`;
+        }
+
+        function runSimWeight() {
+            let m = parseInt(document.getElementById('w-mass').value);
+            document.getElementById('w-mass-val').innerText = m;
+            document.getElementById('w-box-label').innerText = m + " kg";
+            
+            let w = m * 10;
+            document.getElementById('w-result-reading').innerText = w + " N";
+            
+            // visual spring height (min 20px, max 150px)
+            let h = 20 + (m * 6.5); 
+            document.getElementById('w-spring').style.height = h + "px";
+        }
+
+        // ==========================================
+        // GAMES ZONE
+        // ==========================================
+        let gameScore = 0;
+        function renderGames() {
+            return `
+                <div class="fade-in max-w-4xl mx-auto pb-10">
+                    <div class="bg-gradient-to-r from-green-500 to-teal-500 text-white p-8 rounded-3xl shadow-lg mb-8 text-center">
+                        <div class="text-6xl mb-4">🕹️</div>
+                        <h1 class="text-4xl font-black mb-2">ARENA PERMAINAN SAINS</h1>
+                        <p class="text-green-100 font-semibold">Tebak dengan cepat dan kumpulkan poinmu!</p>
+                    </div>
+                    
+                    <div class="bg-white p-8 rounded-3xl shadow border-2 border-gray-200 text-center">
+                        <div class="flex justify-between items-center mb-6">
+                            <span class="bg-gray-100 px-4 py-2 rounded-full font-bold text-gray-600 text-sm">Gim: Tebak Jenis Gaya</span>
+                            <span class="bg-yellow-100 px-4 py-2 rounded-full font-black text-yellow-600 text-lg">Skor: <span id="g-score">${gameScore}</span></span>
+                        </div>
+
+                        <div id="game-container" class="min-h-[250px] flex flex-col justify-center items-center">
+                            <!-- Generated by JS -->
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        const gameQuestions = [
+            { event: "Buah kelapa tiba-tiba putus dari tangkainya dan jatuh ke tanah.", type: "Gravitasi" },
+            { event: "Kamu meluncur lancar di papan perosotan plastik karena licin.", type: "Gesek" },
+            { event: "Tukang paku memukul ujung obeng yang ujungnya menempelkan baut baja tanpa jatuh.", type: "Magnet" },
+            { event: "Adik melompat tinggi memantul di atas trampolin karet.", type: "Pegas" },
+            { event: "Kuda poni menarik delman berisi penumpang keliling taman.", type: "Otot" }
+        ];
+        let currGameQ = 0;
+
+        function loadGame() {
+            if(currGameQ >= gameQuestions.length) {
+                document.getElementById('game-container').innerHTML = `
+                    <h2 class="text-3xl font-black text-green-600 mb-4">🎉 GAME SELESAI! 🎉</h2>
+                    <p class="font-bold text-gray-600 mb-6">Kamu berhasil menyelesaikan tebakan gaya.</p>
+                    <button onclick="currGameQ=0; gameScore=0; navigate('games'); setTimeout(loadGame,50);" class="px-6 py-2 bg-blue-500 text-white font-bold rounded shadow">Main Lagi</button>
+                `;
+                return;
+            }
+            
+            let q = gameQuestions[currGameQ];
+            let html = `
+                <p class="text-xl md:text-2xl font-bold text-gray-800 mb-8 italic">"${q.event}"</p>
+                <p class="text-sm font-semibold text-gray-500 mb-4">Peristiwa ini terjadi karena peran paling besar dari gaya...</p>
+                <div class="flex flex-wrap justify-center gap-3">
+                    <button onclick="checkGameAns('Otot')" class="px-5 py-3 bg-red-100 hover:bg-red-200 border-2 border-red-300 rounded-xl font-bold text-red-700 transition">💪 Otot</button>
+                    <button onclick="checkGameAns('Gesek')" class="px-5 py-3 bg-gray-100 hover:bg-gray-200 border-2 border-gray-300 rounded-xl font-bold text-gray-700 transition">🔥 Gesek</button>
+                    <button onclick="checkGameAns('Gravitasi')" class="px-5 py-3 bg-blue-100 hover:bg-blue-200 border-2 border-blue-300 rounded-xl font-bold text-blue-700 transition">🍎 Gravitasi</button>
+                    <button onclick="checkGameAns('Pegas')" class="px-5 py-3 bg-green-100 hover:bg-green-200 border-2 border-green-300 rounded-xl font-bold text-green-700 transition">🏹 Pegas</button>
+                    <button onclick="checkGameAns('Magnet')" class="px-5 py-3 bg-purple-100 hover:bg-purple-200 border-2 border-purple-300 rounded-xl font-bold text-purple-700 transition">🧲 Magnet</button>
+                </div>
+                <div id="g-feedback" class="mt-6 text-xl font-black h-8"></div>
+            `;
+            document.getElementById('game-container').innerHTML = html;
+            // Add a small trick: disable buttons while showing feedback using pointer-events.
+        }
+
+        function checkGameAns(ans) {
+            let fb = document.getElementById('g-feedback');
+            if(ans === gameQuestions[currGameQ].type) {
+                fb.innerHTML = `<span class="text-green-500 fade-in inline-block">✅ Tepat Sekali! +20</span>`;
+                gameScore += 20;
+            } else {
+                fb.innerHTML = `<span class="text-red-500 fade-in inline-block">❌ Oh Tidak! Itu gaya ${gameQuestions[currGameQ].type}.</span>`;
+            }
+            document.getElementById('g-score').innerText = gameScore;
+            
+            // disable buttons temp
+            let btns = document.getElementById('game-container').querySelectorAll('button');
+            btns.forEach(b => b.style.pointerEvents = 'none');
+
+            setTimeout(() => {
+                currGameQ++;
+                loadGame();
+            }, 2000);
+        }
+
+        // Monkey patch to auto load game when navigating to 'games'
+        const origNavigate = navigate;
+        navigate = function(view, data) {
+            origNavigate(view, data);
+            if(view === 'games') setTimeout(loadGame, 50);
+        }
+
+        // ==========================================
+        // FINAL HOTS ASSESSMENT
+        // ==========================================
+        function renderAssessment() {
+            const content = document.getElementById('app-content');
+            let isComplete = appState.finalAnswers.filter(a => a !== null).length === finalQuizData.length;
+
+            if(isComplete) {
+                showAssessmentResults(content);
+                return;
+            }
+
+            const qIdx = appState.finalIndex;
+            const q = finalQuizData[qIdx];
+            const progress = ((qIdx + 1) / finalQuizData.length) * 100;
+
+            const optsHTML = q.options.map((opt, i) => `
+                <div onclick="selectFinalAns(${i})" class="p-4 border-2 rounded-xl mb-3 cursor-pointer transition ${appState.finalAnswers[qIdx] === i ? 'border-orange-500 bg-orange-50 scale-[1.02] shadow' : 'border-gray-200 hover:border-orange-200 bg-white'}">
+                    <span class="font-bold text-gray-800 text-lg flex gap-3">
+                        <span class="bg-gray-200 w-6 h-6 rounded-full flex items-center justify-center text-sm shrink-0 mt-0.5">${String.fromCharCode(65+i)}</span>
+                        ${opt.substring(3)} <!-- stripped the prefix -->
+                    </span>
+                </div>
+            `).join('');
+
+            content.innerHTML = `
+                <div class="max-w-4xl mx-auto fade-in pb-10">
+                    <div class="bg-gray-800 text-white p-6 md:p-8 rounded-t-3xl shadow relative overflow-hidden">
+                        <h2 class="text-3xl font-black mb-2 relative z-10">Uji Nalar HOTS 🧠</h2>
+                        <p class="text-gray-300 font-medium text-sm relative z-10">Pikirkan dalam-dalam, gunakan logikamu. Bukan sekadar hafalan!</p>
+                        <div class="absolute -right-10 -bottom-10 text-9xl opacity-20">⏳</div>
+                    </div>
+                    
+                    <div class="bg-white p-5 border-x border-gray-200">
+                        <div class="flex justify-between text-sm font-bold text-gray-500 mb-2">
+                            <span>Kasus ${qIdx + 1} dari ${finalQuizData.length}</span>
+                        </div>
+                        <div class="w-full bg-gray-100 rounded-full h-3 border shadow-inner">
+                            <div class="bg-orange-500 h-full rounded-full transition-all duration-300" style="width: ${progress}%"></div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white p-6 md:p-10 border-x border-b border-gray-200 rounded-b-3xl shadow mb-8">
+                        <p class="text-xl text-gray-800 font-bold mb-8 leading-relaxed">${q.q}</p>
+                        <div class="space-y-2">
+                            ${optsHTML}
+                        </div>
+                    </div>
+
+                    <div class="flex justify-between items-center">
+                        <button onclick="navFinal('prev')" class="${qIdx === 0 ? 'invisible' : ''} px-6 py-3 bg-white border-2 border-gray-300 font-bold text-gray-600 rounded-xl hover:bg-gray-50 transition">← Mundur</button>
+                        ${qIdx === finalQuizData.length - 1 
+                            ? `<button onclick="finishFinal()" class="px-8 py-3 bg-green-600 hover:bg-green-700 text-white font-black rounded-xl shadow-lg transition transform hover:scale-105">Kunci Jawaban! 🎯</button>`
+                            : `<button onclick="navFinal('next')" class="px-8 py-3 bg-orange-500 hover:bg-orange-600 text-white font-bold rounded-xl shadow transition">Lanjut Kasus →</button>`
+                        }
+                    </div>
+                </div>
+            `;
+        }
+
+        function selectFinalAns(idx) {
+            appState.finalAnswers[appState.finalIndex] = idx;
+            renderAssessment();
+        }
+
+        function navFinal(dir) {
+            if(dir === 'prev' && appState.finalIndex > 0) appState.finalIndex--;
+            else if(dir === 'next' && appState.finalIndex < finalQuizData.length - 1) appState.finalIndex++;
+            renderAssessment();
+        }
+
+        function finishFinal() {
+            if(appState.finalAnswers.includes(null)) {
+                let div = document.createElement('div');
+                div.className = "fixed top-20 left-1/2 transform -translate-x-1/2 bg-red-600 text-white px-8 py-4 rounded-full shadow-2xl z-50 font-bold animate-bounce";
+                div.innerText = "Hei! Masih ada kasus yang belum dipecahkan. Cek lagi ya!";
+                document.body.appendChild(div);
+                setTimeout(() => div.remove(), 3000);
+                return;
+            }
+            renderAssessment();
+        }
+
+        function showAssessmentResults(content) {
+            let correct = 0;
+            let reviewRows = '';
+
+            finalQuizData.forEach((q, i) => {
+                let uAns = appState.finalAnswers[i];
+                let isCorr = uAns === q.answer;
+                if(isCorr) correct++;
+
+                reviewRows += `
+                    <div class="mb-6 p-6 border-2 rounded-2xl ${isCorr ? 'bg-green-50 border-green-300' : 'bg-red-50 border-red-300'}">
+                        <div class="flex items-start gap-4">
+                            <div class="text-4xl mt-1">${isCorr ? '✅' : '❌'}</div>
+                            <div>
+                                <p class="font-bold text-gray-900 mb-3">${i+1}. ${q.q}</p>
+                                <p class="text-sm bg-white p-2 rounded border mb-1 ${isCorr ? 'text-green-700 border-green-400 font-bold' : 'text-gray-500'}">Jawabmu: ${uAns !== null ? q.options[uAns] : '-'}</p>
+                                ${!isCorr ? `<p class="text-sm bg-green-100 p-2 rounded border border-green-400 text-green-800 font-bold mb-1">Seharusnya: ${q.options[q.answer]}</p>` : ''}
+                                <div class="mt-3 p-3 bg-white bg-opacity-80 rounded-lg text-sm text-gray-800 border-l-4 ${isCorr ? 'border-green-500' : 'border-red-500'} italic shadow-sm">
+                                    <strong>Analisis Guru:</strong> ${q.explanation}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+
+            let score = (correct / finalQuizData.length) * 100;
+            let msg = score >= 80 ? "Sempurna! Kamu adalah Fisikawan Sejati! 🌟" : 
+                      score >= 60 ? "Hebat! Logikamu berjalan dengan baik. 👍" : 
+                      "Jangan Menyerah! Analisis butuh latihan ekstra. 💪";
+
+            content.innerHTML = `
+                <div class="max-w-4xl mx-auto fade-in pb-10">
+                    <div class="bg-gradient-to-b from-white to-gray-100 p-10 rounded-3xl shadow-xl text-center border-t-[10px] border-blue-500 mb-10">
+                        <h2 class="text-3xl font-black text-gray-800 mb-2">Laporan Analisis Misi</h2>
+                        <div class="text-[8rem] font-black leading-none ${score >= 70 ? 'text-green-500' : 'text-red-500'} my-4 drop-shadow-md">${score}</div>
+                        <p class="text-2xl font-bold text-gray-700 mb-2">${msg}</p>
+                        <p class="text-gray-500 font-semibold mb-8">Berhasil memecahkan ${correct} dari ${finalQuizData.length} teka-teki logika gaya dan gerak.</p>
+                        
+                        <div class="flex flex-col sm:flex-row justify-center gap-4">
+                            <button onclick="navigate('assessment')" class="px-8 py-3 bg-white border-2 border-gray-300 text-gray-700 font-bold rounded-xl shadow-sm hover:bg-gray-50 transition">Ulangi Misi 🔄</button>
+                            <button onclick="navigate('reflection')" class="px-8 py-3 bg-blue-600 text-white font-bold rounded-xl shadow-lg hover:bg-blue-700 transition transform hover:scale-105">Lanjut ke Jurnal Refleksi 📝</button>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-white p-8 md:p-10 rounded-3xl shadow border border-gray-200">
+                        <h3 class="text-2xl font-black text-gray-800 mb-6 border-b-4 border-gray-100 pb-4">Bedah Kasus Bersama</h3>
+                        ${reviewRows}
+                    </div>
+                </div>
+            `;
+        }
+
+        // ==========================================
+        // REFLECTION (Jurnal Siswa)
+        // ==========================================
+        const reflectQs = [
+            "1. Apa pengetahuan baru yang paling keren yang kamu dapat tentang gerak dan gaya hari ini?",
+            "2. Coba ceritakan dengan bahasamu, apa sih bedanya JARAK dan PERPINDAHAN?",
+            "3. Menurutmu, bagaimana gaya tak kasat mata (seperti gravitasi dan gesekan) memengaruhi kehidupan kita sehari-hari?",
+            "4. Dari 7 bagian materi, mana yang paling nempel di otakmu dan sangat gampang dimengerti?",
+            "5. Sejujurnya, bagian materi atau simulasi mana yang masih bikin otakmu 'nge-lag' (sulit)?",
+            "6. Setelah belajar soal Inersia (kelembaman), kebiasaan apa saat naik kendaraan yang akan kamu perhatikan?",
+            "7. Bagaimana rasanya belajar menggunakan media interaktif ini dibandingkan baca buku teks biasa?"
+        ];
+
+        function renderReflection() {
+            let sData = JSON.parse(localStorage.getItem('ipa_gaya_reflect')) || {};
+            
+            let qHTML = reflectQs.map((q, i) => `
+                <div class="mb-6">
+                    <label class="block text-gray-800 font-bold mb-2">${q}</label>
+                    <textarea id="ref_q_${i}" rows="3" class="w-full p-4 bg-gray-50 border border-gray-300 rounded-xl focus:outline-none focus:ring-4 focus:ring-blue-200 transition resize-none text-gray-700 font-medium" placeholder="Tulis ungkapan hatimu secara jujur...">${sData[i] || ''}</textarea>
+                </div>
+            `).join('');
+
+            return `
+                <div class="max-w-4xl mx-auto fade-in pb-10">
+                    <div class="bg-white p-8 md:p-12 rounded-3xl shadow-xl border-t-8 border-purple-500">
+                        <div class="text-center mb-10">
+                            <h2 class="text-4xl font-black text-gray-800 mb-2">Jurnal Refleksi Diri 📓</h2>
+                            <p class="text-gray-500 font-medium">Bapak Ibu guru ingin mendengar suaramu. Tuliskan curhatan ilmiahmu!</p>
+                        </div>
+                        
+                        <div class="space-y-2">
+                            ${qHTML}
+                        </div>
+
+                        <div class="mt-10 text-center relative">
+                            <button onclick="saveReflect()" class="px-10 py-4 bg-purple-600 hover:bg-purple-700 text-white font-black text-xl rounded-2xl shadow-xl transition transform hover:scale-105">SIMPAN JURNAL 💾</button>
+                            <p id="ref-msg" class="absolute left-0 right-0 -bottom-8 font-bold text-green-600 transition-opacity duration-300 opacity-0">Berhasil dikunci aman di memori browser-mu! ✨</p>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function saveReflect() {
+            let data = {};
+            for(let i=0; i<reflectQs.length; i++){
+                data[i] = document.getElementById(`ref_q_${i}`).value;
+            }
+            localStorage.setItem('ipa_gaya_reflect', JSON.stringify(data));
+            
+            let msg = document.getElementById('ref-msg');
+            msg.style.opacity = '1';
+            setTimeout(() => msg.style.opacity = '0', 3000);
+        }
+
+        // ==========================================
+        // INITIALIZE APP
+        // ==========================================
+        window.onload = () => {
+            navigate('home');
+        };
+
+    </script>
+</body>
+</html>
