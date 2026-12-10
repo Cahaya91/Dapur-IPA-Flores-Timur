@@ -1,0 +1,2640 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Transformasi Pembelajaran - SMPN Satap Wulublolong</title>
+  <!-- Tailwind CSS CDN untuk tata letak responsif dan modern -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Plus Jakarta Sans & Inter untuk keterbacaan optimal di layar proyektor/smartboard -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            navy: {
+              950: '#07162b',
+              900: '#0c2340',
+              800: '#13345e',
+              700: '#1b4982',
+              600: '#2563eb',
+            },
+            eduGreen: {
+              50: '#ecfdf5',
+              100: '#d1fae5',
+              500: '#10b981',
+              600: '#059669',
+              700: '#047857',
+            },
+            eduOrange: {
+              50: '#fff7ed',
+              100: '#ffedd5',
+              500: '#f97316',
+              600: '#ea580c',
+              700: '#c2410c',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Gaya Dasar & Rasio Presentasi 16:9 yang Adaptif */
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: #07162b;
+      color: #0f172a;
+      font-family: 'Inter', system-ui, sans-serif;
+      overflow-x: hidden;
+      margin: 0;
+      padding: 0;
+    }
+
+    /* Bingkai Utama Papan Interaktif (Menjaga Proporsi 16:9 di Layar Lebar namun Fleksibel di Semua Perangkat) */
+    #board-shell {
+      width: 100%;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 0.5rem;
+      background: radial-gradient(circle at top right, #13345e 0%, #07162b 65%);
+    }
+
+    #board-stage {
+      width: 100%;
+      max-width: 1536px;
+      min-height: calc(100vh - 1rem);
+      background: #f8fafc;
+      border-radius: 1.25rem;
+      box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(255, 255, 255, 0.12);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      position: relative;
+    }
+
+    @media (min-width: 1024px) {
+      #board-stage {
+        aspect-ratio: 16 / 9;
+        min-height: auto;
+        max-height: 96vh;
+      }
+    }
+
+    /* Transisi Halus Antar Halaman */
+    .page-enter {
+      animation: fadeSlideIn 0.38s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes fadeSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px) scale(0.992);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-7px); }
+    }
+
+    .animate-float {
+      animation: floatSlow 4s ease-in-out infinite;
+    }
+
+    /* Scrollbar Rapi untuk Konten Padat pada Layar Kecil */
+    .custom-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: #e2e8f0;
+      border-radius: 999px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: #94a3b8;
+      border-radius: 999px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb:hover {
+      background: #64748b;
+    }
+
+    /* Pola Latar Pendidikan Halus */
+    .edu-grid-bg {
+      background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+      background-size: 22px 22px;
+    }
+
+    /* Efek Tombol Touch-Friendly untuk Smartboard */
+    .btn-touch {
+      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+      user-select: none;
+    }
+    .btn-touch:active {
+      transform: scale(0.97);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Container Utama Aplikasi -->
+  <div id="board-shell">
+    <main id="board-stage" aria-label="Papan Interaktif Transformasi Pembelajaran">
+
+      <!-- HEADER BAR / STATUS PRESENTASI (Tampil di semua halaman kecuali Pembuka) -->
+      <header id="top-bar" class="hidden bg-navy-900 text-white px-4 sm:px-6 py-2.5 flex items-center justify-between border-b border-white/10 shrink-0 z-20">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-eduOrange-500 to-eduOrange-600 flex items-center justify-center font-display font-extrabold text-white shadow-md shrink-0">
+            SW
+          </div>
+          <div class="min-w-0">
+            <p class="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-eduOrange-400 truncate" id="header-section-tag">
+              PENGIMBASAN GURU • SMPN SATAP WULUBLONG
+            </p>
+            <h1 class="text-xs sm:text-sm font-bold text-white truncate" id="header-title">
+              TRANSFORMASI PEMBELAJARAN: PENGUATAN LITERASI, NUMERASI, DAN DIGITALISASI PEMBELAJARAN
+            </h1>
+          </div>
+        </div>
+
+        <!-- Alat Bantu Fasilitator & Kontrol Layar -->
+        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <!-- Timer Diskusi Cepat -->
+          <button onclick="toggleTimerModal()" title="Pengatur Waktu Diskusi" class="btn-touch px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-semibold flex items-center gap-1.5 text-emerald-300 border border-white/10">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            <span id="mini-timer-label" class="hidden md:inline">Timer</span>
+          </button>
+
+          <!-- Indikator & Daftar Slide -->
+          <button onclick="toggleSlideDrawer()" title="Daftar Semua Halaman" class="btn-touch px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-semibold flex items-center gap-1.5 border border-white/10">
+            <svg class="w-4 h-4 text-sky-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h10"/></svg>
+            <span id="page-counter-badge">1 / 15</span>
+          </button>
+
+          <!-- Tombol Mode Layar Penuh -->
+          <button onclick="toggleFullscreen()" id="fullscreen-btn" title="Mode Layar Penuh (Fullscreen)" class="btn-touch px-2.5 py-1.5 rounded-lg bg-eduOrange-600 hover:bg-eduOrange-500 text-white text-xs font-bold flex items-center gap-1.5 shadow">
+            <svg id="fs-icon-expand" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"/></svg>
+            <span class="hidden sm:inline" id="fs-label">Layar Penuh</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- AREA KONTEN DINAMIS (Diisi oleh Engine Halaman) -->
+      <section id="content-area" class="flex-1 overflow-y-auto custom-scroll relative flex flex-col">
+        <!-- Konten dirender melalui JavaScript -->
+      </section>
+
+      <!-- BOTTOM NAVIGATION BAR (Beranda, Menu Utama, Sebelumnya, Berikutnya) -->
+      <footer id="bottom-nav" class="hidden bg-white border-t border-slate-200 px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2 shrink-0 z-20 shadow-[0_-4px_15px_rgba(15,23,42,0.05)]">
+        <!-- Kiri: Beranda & Menu Utama -->
+        <div class="flex items-center gap-2">
+          <button onclick="goToPage(0)" class="btn-touch px-3 sm:px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-navy-900 font-bold text-xs sm:text-sm flex items-center gap-1.5 border border-slate-300">
+            <svg class="w-4 h-4 text-navy-800" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+            <span>Beranda</span>
+          </button>
+
+          <button onclick="goToPage(1)" class="btn-touch px-3 sm:px-4 py-2 rounded-xl bg-navy-900 hover:bg-navy-800 text-white font-bold text-xs sm:text-sm flex items-center gap-1.5 shadow-sm">
+            <svg class="w-4 h-4 text-eduOrange-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
+            <span>Menu Utama</span>
+          </button>
+        </div>
+
+        <!-- Tengah: Progress Bar Tipis -->
+        <div class="hidden lg:flex flex-col items-center flex-1 max-w-md px-4">
+          <div class="w-full flex justify-between text-[11px] font-semibold text-slate-500 mb-1">
+            <span id="nav-current-label">Halaman</span>
+            <span id="nav-percent-label">0%</span>
+          </div>
+          <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+            <div id="nav-progress-bar" class="h-full bg-gradient-to-r from-navy-800 via-eduGreen-600 to-eduOrange-500 transition-all duration-300" style="width: 10%"></div>
+          </div>
+        </div>
+
+        <!-- Kanan: Sebelumnya & Berikutnya -->
+        <div class="flex items-center gap-2 ml-auto sm:ml-0">
+          <button id="btn-prev" onclick="prevPage()" class="btn-touch px-3.5 sm:px-5 py-2 rounded-xl bg-white hover:bg-slate-100 disabled:opacity-40 disabled:pointer-events-none text-navy-900 font-bold text-xs sm:text-sm flex items-center gap-1.5 border-2 border-navy-900/20">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7"/></svg>
+            <span>Sebelumnya</span>
+          </button>
+
+          <button id="btn-next" onclick="nextPage()" class="btn-touch px-4 sm:px-5 py-2 rounded-xl bg-eduGreen-600 hover:bg-eduGreen-700 disabled:opacity-40 disabled:pointer-events-none text-white font-bold text-xs sm:text-sm flex items-center gap-1.5 shadow-md">
+            <span>Berikutnya</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/></svg>
+          </button>
+        </div>
+      </footer>
+
+      <!-- DRAWER DAFTAR HALAMAN (Untuk Lompat Cepat oleh Pemateri) -->
+      <div id="slide-drawer" class="hidden fixed inset-0 bg-navy-950/70 backdrop-blur-sm z-50 flex justify-end">
+        <div class="bg-white w-full max-w-md h-full shadow-2xl flex flex-col p-5 overflow-hidden">
+          <div class="flex items-center justify-between pb-3 border-b border-slate-200">
+            <div>
+              <h3 class="font-display font-extrabold text-navy-900 text-lg">Navigasi Cepat Materi</h3>
+              <p class="text-xs text-slate-500">Pilih halaman untuk langsung berpindah</p>
+            </div>
+            <button onclick="toggleSlideDrawer()" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold">✕</button>
+          </div>
+          <div id="slide-drawer-list" class="flex-1 overflow-y-auto custom-scroll py-3 space-y-1.5">
+            <!-- Diisi otomatis -->
+          </div>
+        </div>
+      </div>
+
+      <!-- MODAL TIMER DISKUSI FASILITATOR -->
+      <div id="timer-modal" class="hidden fixed inset-0 bg-navy-950/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-6 border border-slate-200 text-center">
+          <div class="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-eduOrange-100 text-eduOrange-600 mb-3">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          </div>
+          <h3 class="font-display font-extrabold text-navy-900 text-lg">Timer Diskusi Kelompok</h3>
+          <p class="text-xs text-slate-500 mb-4">Gunakan saat sesi refleksi & diskusi guru</p>
+          <div id="timer-display" class="font-display font-extrabold text-5xl text-navy-900 my-4 tracking-wider">05:00</div>
+          <div class="flex justify-center gap-2 mb-4">
+            <button onclick="setTimerMinutes(3)" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700">3 Menit</button>
+            <button onclick="setTimerMinutes(5)" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700">5 Menit</button>
+            <button onclick="setTimerMinutes(10)" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700">10 Menit</button>
+          </div>
+          <div class="flex gap-2">
+            <button onclick="startStopTimer()" id="timer-toggle-btn" class="flex-1 py-2.5 rounded-xl bg-eduGreen-600 hover:bg-eduGreen-700 text-white font-bold text-sm">Mulai</button>
+            <button onclick="resetTimer()" class="px-4 py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-sm">Reset</button>
+            <button onclick="toggleTimerModal()" class="px-4 py-2.5 rounded-xl bg-navy-900 text-white font-bold text-sm">Tutup</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- NOTIFIKASI TOAST (Pengganti alert()) -->
+      <div id="toast-box" class="fixed bottom-16 right-6 z-50 pointer-events-none transition-all duration-300 opacity-0 translate-y-3">
+        <div class="bg-navy-900 text-white px-4 py-3 rounded-xl shadow-xl border border-white/15 flex items-center gap-2.5 text-sm font-semibold">
+          <span class="w-2.5 h-2.5 rounded-full bg-eduGreen-500 shrink-0"></span>
+          <span id="toast-message">Pesan notifikasi</span>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- LOGIKA APLIKASI & KONTEN INTERAKTIF LENGKAP -->
+  <script>
+    /**
+     * ============================================================================
+     * STATE GLOBAL & PENYIMPANAN OFFLINE (LocalStorage)
+     * ============================================================================
+     */
+    const STORAGE_KEYS = {
+      LITNUM_COMMITMENTS: 'wulublolong_litnum_commitments_v1',
+      RTL_COMMITMENTS: 'wulublolong_rtl_commitments_v1',
+      DEMO_LINKS: 'wulublolong_demo_links_v1',
+      DISCUSSION_NOTES: 'wulublolong_discussion_notes_v1'
+    };
+
+    const appState = {
+      currentPage: 0,
+      // State interaktif Halaman 1 Litnum (Grafik & Refleksi)
+      litnumChartMode: 'capaian', // 'capaian' atau 'penurunan'
+      showRefleksiRapor: false,
+      // State interaktif Halaman 2 Litnum (Akar Masalah)
+      selectedRootFactor: 0,
+      discussionNotes: JSON.parse(localStorage.getItem(STORAGE_KEYS.DISCUSSION_NOTES) || '{"q1":"","q2":"","q3":""}'),
+      // State interaktif Halaman 3 Litnum (Strategi)
+      activeStrategy: 0,
+      // State interaktif Halaman 4 Litnum (Kontekstual Solor)
+      solorTab: 'literasi', // 'literasi' | 'numerasi' | 'mapel'
+      selectedMapel: 'IPA',
+      solorQuizAnswer: null,
+      // State interaktif Halaman 5 Litnum (Komitmen Litnum)
+      litnumCommitments: JSON.parse(localStorage.getItem(STORAGE_KEYS.LITNUM_COMMITMENTS) || '[]'),
+      // State interaktif Bagian 2 Hal 1 (Papan Interaktif)
+      selectedBoardFeature: 0,
+      miniBoardQuiz: null,
+      // State interaktif Bagian 2 Hal 2 (RPM Satu Lembar)
+      rpmSubject: 'IPA',
+      // State interaktif Bagian 2 Hal 3 (RPM Cloud & AI)
+      cloudStep: 0,
+      aiSimulated: false,
+      // State interaktif Bagian 2 Hal 4 (Video Pembelajaran)
+      videoScene: 0,
+      // State interaktif Bagian 2 Hal 5 (Tautan Demo Pemateri - Kosong secara default, diisi pemateri)
+      demoLinks: JSON.parse(localStorage.getItem(STORAGE_KEYS.DEMO_LINKS) || '{"papan":"","rpm1":"","rpmCloud":"","video":""}'),
+      // State interaktif Bagian 2 Hal 6 (RTL & Komitmen Akhir)
+      rtlCommitments: JSON.parse(localStorage.getItem(STORAGE_KEYS.RTL_COMMITMENTS) || '[]')
+    };
+
+    /**
+     * ============================================================================
+     * DEFINISI HALAMAN & STRUKTUR ALUR PRESENTASI (15 HALAMAN TERHUBUNG)
+     * ============================================================================
+     */
+    const PAGES = [
+      { id: 0, section: 'PEMBUKA', title: 'Halaman Pembuka' },
+      { id: 1, section: 'NAVIGASI', title: 'Menu Utama' },
+      { id: 2, section: 'BAGIAN 1 • LITNUM', title: '1. Kondisi Literasi & Numerasi (Rapor 2025)' },
+      { id: 3, section: 'BAGIAN 1 • LITNUM', title: '2. Analisis Akar Masalah' },
+      { id: 4, section: 'BAGIAN 1 • LITNUM', title: '3. Strategi & Solusi Penguatan Litnum' },
+      { id: 5, section: 'BAGIAN 1 • LITNUM', title: '4. Contoh Integrasi Litnum (Pulau Solor)' },
+      { id: 6, section: 'BAGIAN 1 • LITNUM', title: '5. Komitmen Penguatan Litnum' },
+      { id: 7, section: 'BAGIAN 2 • DIGITALISASI', title: 'Pengantar Digitalisasi Pembelajaran' },
+      { id: 8, section: 'BAGIAN 2 • DIGITALISASI', title: '1. Pembuatan Papan Interaktif' },
+      { id: 9, section: 'BAGIAN 2 • DIGITALISASI', title: '2. Pembuatan RPM Satu Lembar' },
+      { id: 10, section: 'BAGIAN 2 • DIGITALISASI', title: '3. RPM Terintegrasi Litnum via Cloud' },
+      { id: 11, section: 'BAGIAN 2 • DIGITALISASI', title: '4. Pembuatan Video Pembelajaran' },
+      { id: 12, section: 'BAGIAN 2 • DIGITALISASI', title: '5. Demonstrasi Praktik Digitalisasi' },
+      { id: 13, section: 'BAGIAN 2 • DIGITALISASI', title: '6. Refleksi & Rencana Tindak Lanjut' },
+      { id: 14, section: 'PENUTUP', title: 'Halaman Penutup' }
+    ];
+
+    /**
+     * ============================================================================
+     * FUNGSI UTILITAS UI (TOAST, FULLSCREEN, NAVIGASI, TIMER)
+     * ============================================================================
+     */
+    let toastTimeout = null;
+    function showToast(msg) {
+      const box = document.getElementById('toast-box');
+      const text = document.getElementById('toast-message');
+      text.textContent = msg;
+      box.classList.remove('opacity-0', 'translate-y-3');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        box.classList.add('opacity-0', 'translate-y-3');
+      }, 3200);
+    }
+
+    function escapeHTML(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function goToPage(index) {
+      if (index < 0 || index >= PAGES.length) return;
+      appState.currentPage = index;
+      renderCurrentPage();
+      const contentArea = document.getElementById('content-area');
+      if (contentArea) contentArea.scrollTop = 0;
+    }
+
+    function nextPage() {
+      if (appState.currentPage < PAGES.length - 1) {
+        goToPage(appState.currentPage + 1);
+      }
+    }
+
+    function prevPage() {
+      if (appState.currentPage > 0) {
+        goToPage(appState.currentPage - 1);
+      }
+    }
+
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {
+          showToast('Gunakan tombol F11 pada keyboard untuk mode layar penuh.');
+        });
+      } else {
+        if (document.exitFullscreen) {
+          document.exitFullscreen();
+        }
+      }
+    }
+
+    document.addEventListener('fullscreenchange', () => {
+      const label = document.getElementById('fs-label');
+      if (label) {
+        label.textContent = document.fullscreenElement ? 'Keluar Layar Penuh' : 'Layar Penuh';
+      }
+    });
+
+    function toggleSlideDrawer() {
+      const drawer = document.getElementById('slide-drawer');
+      drawer.classList.toggle('hidden');
+      if (!drawer.classList.contains('hidden')) {
+        const list = document.getElementById('slide-drawer-list');
+        list.innerHTML = PAGES.map((p, idx) => {
+          const isActive = idx === appState.currentPage;
+          return `
+            <button onclick="goToPage(${idx}); toggleSlideDrawer();" class="w-full text-left p-3 rounded-xl border transition flex items-center justify-between ${isActive ? 'bg-navy-900 text-white border-navy-900 shadow' : 'bg-slate-50 hover:bg-slate-100 text-slate-800 border-slate-200'}">
+              <div>
+                <div class="text-[10px] font-bold uppercase tracking-wider ${isActive ? 'text-eduOrange-400' : 'text-slate-400'}">${p.section}</div>
+                <div class="text-sm font-bold">${p.title}</div>
+              </div>
+              <span class="text-xs font-extrabold px-2 py-1 rounded-lg ${isActive ? 'bg-white/15 text-white' : 'bg-slate-200 text-slate-600'}">${idx + 1}</span>
+            </button>
+          `;
+        }).join('');
+      }
+    }
+
+    // Timer Diskusi
+    let timerSeconds = 300;
+    let timerInterval = null;
+    function toggleTimerModal() {
+      document.getElementById('timer-modal').classList.toggle('hidden');
+    }
+    function updateTimerUI() {
+      const mins = String(Math.floor(timerSeconds / 60)).padStart(2, '0');
+      const secs = String(timerSeconds % 60).padStart(2, '0');
+      const formatted = `${mins}:${secs}`;
+      document.getElementById('timer-display').textContent = formatted;
+      document.getElementById('mini-timer-label').textContent = timerInterval ? formatted : 'Timer';
+    }
+    function setTimerMinutes(m) {
+      clearInterval(timerInterval);
+      timerInterval = null;
+      document.getElementById('timer-toggle-btn').textContent = 'Mulai';
+      timerSeconds = m * 60;
+      updateTimerUI();
+    }
+    function startStopTimer() {
+      const btn = document.getElementById('timer-toggle-btn');
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+        btn.textContent = 'Lanjut';
+      } else {
+        btn.textContent = 'Jeda';
+        timerInterval = setInterval(() => {
+          if (timerSeconds > 0) {
+            timerSeconds--;
+            updateTimerUI();
+          } else {
+            clearInterval(timerInterval);
+            timerInterval = null;
+            btn.textContent = 'Mulai';
+            showToast('Waktu diskusi telah selesai!');
+          }
+        }, 1000);
+      }
+    }
+    function resetTimer() {
+      setTimerMinutes(5);
+    }
+
+    // Navigasi Keyboard & Gestur Usap (Swipe) Smartboard/Tablet
+    document.addEventListener('keydown', (e) => {
+      if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
+      if (e.key === 'ArrowRight') nextPage();
+      if (e.key === 'ArrowLeft') prevPage();
+    });
+
+    let touchStartX = 0;
+    let touchEndX = 0;
+    document.addEventListener('touchstart', (e) => {
+      touchStartX = e.changedTouches[0].screenX;
+    }, { passive: true });
+    document.addEventListener('touchend', (e) => {
+      touchEndX = e.changedTouches[0].screenX;
+      const diff = touchStartX - touchEndX;
+      if (Math.abs(diff) > 85) {
+        if (diff > 0) nextPage();
+        else prevPage();
+      }
+    }, { passive: true });
+
+    /**
+     * ============================================================================
+     * RENDERER TIAP HALAMAN (15 HALAMAN LENGKAP & INTERAKTIF)
+     * ============================================================================
+     */
+    function renderCurrentPage() {
+      const idx = appState.currentPage;
+      const pageMeta = PAGES[idx];
+      const topBar = document.getElementById('top-bar');
+      const bottomNav = document.getElementById('bottom-nav');
+      const contentArea = document.getElementById('content-area');
+
+      // Sembunyikan header/footer standar pada Halaman Pembuka (Page 0) agar tampil penuh & megah
+      if (idx === 0) {
+        topBar.classList.add('hidden');
+        bottomNav.classList.add('hidden');
+      } else {
+        topBar.classList.remove('hidden');
+        bottomNav.classList.remove('hidden');
+        document.getElementById('header-section-tag').textContent = `${pageMeta.section} • SMPN SATAP WULUBLONG`;
+        document.getElementById('page-counter-badge').textContent = `${idx + 1} / ${PAGES.length}`;
+        document.getElementById('nav-current-label').textContent = pageMeta.title;
+        const pct = Math.round(((idx + 1) / PAGES.length) * 100);
+        document.getElementById('nav-percent-label').textContent = `${pct}%`;
+        document.getElementById('nav-progress-bar').style.width = `${pct}%`;
+
+        document.getElementById('btn-prev').disabled = idx === 0;
+        document.getElementById('btn-next').disabled = idx === PAGES.length - 1;
+      }
+
+      // Render HTML halaman sesuai index
+      let html = '';
+      switch (idx) {
+        case 0: html = renderPage0Pembuka(); break;
+        case 1: html = renderPage1MenuUtama(); break;
+        case 2: html = renderPage2LitnumKondisi(); break;
+        case 3: html = renderPage3LitnumAkarMasalah(); break;
+        case 4: html = renderPage4LitnumStrategi(); break;
+        case 5: html = renderPage5LitnumSolor(); break;
+        case 6: html = renderPage6LitnumKomitmen(); break;
+        case 7: html = renderPage7DigitalPengantar(); break;
+        case 8: html = renderPage8DigitalPapan(); break;
+        case 9: html = renderPage9DigitalRpmSatuLembar(); break;
+        case 10: html = renderPage10DigitalRpmCloud(); break;
+        case 11: html = renderPage11DigitalVideo(); break;
+        case 12: html = renderPage12DigitalDemo(); break;
+        case 13: html = renderPage13DigitalRefleksi(); break;
+        case 14: html = renderPage14Penutup(); break;
+      }
+
+      contentArea.innerHTML = `<div class="page-enter flex-1 flex flex-col">${html}</div>`;
+    }
+
+    /**
+     * ----------------------------------------------------------------------------
+     * HALAMAN 0: HALAMAN PEMBUKA
+     * ----------------------------------------------------------------------------
+     */
+    function renderPage0Pembuka() {
+      return `
+        <div class="flex-1 bg-gradient-to-br from-navy-950 via-navy-900 to-navy-800 text-white p-6 sm:p-10 lg:p-12 flex flex-col justify-between relative overflow-hidden">
+          <!-- Ornamen Latar -->
+          <div class="absolute -top-24 -right-24 w-96 h-96 rounded-full bg-eduOrange-500/15 blur-3xl pointer-events-none"></div>
+          <div class="absolute -bottom-24 -left-24 w-96 h-96 rounded-full bg-eduGreen-500/15 blur-3xl pointer-events-none"></div>
+
+          <!-- Baris Atas Identitas Aplikasi -->
+          <div class="flex flex-wrap items-center justify-between gap-3 z-10">
+            <div class="inline-flex items-center gap-2.5 bg-white/10 border border-white/15 px-4 py-2 rounded-full backdrop-blur-xs">
+              <span class="w-2.5 h-2.5 rounded-full bg-eduGreen-400 animate-pulse"></span>
+              <span class="text-xs sm:text-sm font-bold tracking-wide text-sky-200">PAPAN INTERAKTIF PEMBELAJARAN DIGITAL</span>
+            </div>
+            <button onclick="toggleFullscreen()" class="btn-touch px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-xs sm:text-sm font-bold flex items-center gap-2">
+              <svg class="w-4 h-4 text-eduOrange-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"/></svg>
+              <span>Mode Layar Penuh</span>
+            </button>
+          </div>
+
+          <!-- Grid Utama: Teks Judul & Ilustrasi Pendidikan -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center my-auto py-6 z-10">
+            <!-- Kolom Kiri: Judul & Identitas Sekolah -->
+            <div class="lg:col-span-7 space-y-5">
+              <div class="inline-block px-3.5 py-1.5 rounded-lg bg-eduOrange-500/20 border border-eduOrange-400/40 text-eduOrange-300 font-bold text-xs sm:text-sm tracking-wider uppercase">
+                Transformasi Pembelajaran: Penguatan Literasi, Numerasi, dan Digitalisasi Pembelajaran
+              </div>
+
+              <h1 class="font-display font-extrabold text-3xl sm:text-5xl lg:text-[3.25rem] leading-tight tracking-tight text-white">
+                PENGIMBASAN HASIL PELATIHAN GURU
+              </h1>
+
+              <p class="text-lg sm:text-2xl font-semibold text-emerald-300 italic">
+                “Bergerak Bersama Meningkatkan Kualitas Pembelajaran”
+              </p>
+
+              <div class="bg-white/10 border-l-4 border-eduOrange-500 rounded-r-2xl p-4 sm:p-5 backdrop-blur-xs max-w-xl">
+                <p class="font-display font-extrabold text-lg sm:text-xl text-white tracking-wide">
+                  SMPN SATAP WULUBLONG
+                </p>
+                <p class="text-sm sm:text-base text-sky-200 font-medium mt-0.5">
+                  Kecamatan Solor Timur – Kabupaten Flores Timur
+                </p>
+              </div>
+
+              <div class="pt-2 flex flex-wrap items-center gap-4">
+                <button onclick="goToPage(1)" class="btn-touch group px-8 py-4 rounded-2xl bg-gradient-to-r from-eduOrange-500 to-eduOrange-600 hover:from-eduOrange-400 hover:to-eduOrange-500 text-white font-display font-extrabold text-lg sm:text-xl shadow-xl shadow-eduOrange-600/30 flex items-center gap-3">
+                  <span>MULAI</span>
+                  <svg class="w-6 h-6 transition-transform group-hover:translate-x-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
+                </button>
+                <span class="text-xs sm:text-sm text-slate-300">Klik tombol <strong>MULAI</strong> atau tekan panah kanan →</span>
+              </div>
+            </div>
+
+            <!-- Kolom Kanan: Ilustrasi SVG Kustom (Guru, Peserta Didik, Buku, Angka, Laptop, Papan Digital) -->
+            <div class="lg:col-span-5 flex justify-center">
+              <div class="w-full max-w-md bg-white/10 border border-white/15 rounded-3xl p-5 backdrop-blur-sm shadow-2xl animate-float">
+                <svg viewBox="0 0 460 360" class="w-full h-auto" role="img" aria-label="Ilustrasi Guru, Peserta Didik, Buku, Angka, Laptop, dan Papan Digital">
+                  <!-- Latar Belakang Lingkaran -->
+                  <circle cx="230" cy="180" r="155" fill="#1e3a8a" opacity="0.45"/>
+                  <circle cx="230" cy="180" r="120" fill="#0f294a" opacity="0.65"/>
+
+                  <!-- Papan Digital Interaktif (Smartboard) -->
+                  <rect x="115" y="42" width="230" height="142" rx="14" fill="#ffffff" stroke="#38bdf8" stroke-width="5"/>
+                  <rect x="127" y="54" width="206" height="114" rx="8" fill="#f0f9ff"/>
+                  <!-- Grafik & Angka di Papan Digital -->
+                  <rect x="142" y="116" width="20" height="38" rx="4" fill="#10b981"/>
+                  <rect x="170" y="98" width="20" height="56" rx="4" fill="#f97316"/>
+                  <rect x="198" y="84" width="20" height="70" rx="4" fill="#1d4ed8"/>
+                  <text x="142" y="76" fill="#0f172a" font-size="13" font-weight="800" font-family="sans-serif">LITNUM &amp; DIGITAL</text>
+                  <text x="242" y="102" fill="#059669" font-size="18" font-weight="800" font-family="sans-serif">123 + %</text>
+                  <path d="M242 122 H316 M242 136 H298" stroke="#64748b" stroke-width="4" stroke-linecap="round"/>
+
+                  <!-- Simbol Melayang: Buku & Angka -->
+                  <g transform="translate(42, 72)">
+                    <rect width="54" height="44" rx="10" fill="#10b981"/>
+                    <path d="M14 14 H26 V32 H14 Z M28 14 H40 V32 H28 Z" fill="#ffffff"/>
+                  </g>
+                  <g transform="translate(364, 68)">
+                    <rect width="56" height="44" rx="10" fill="#f97316"/>
+                    <text x="11" y="28" fill="#ffffff" font-size="15" font-weight="800" font-family="sans-serif">∑ π %</text>
+                  </g>
+
+                  <!-- Sosok Guru (Kiri) -->
+                  <g transform="translate(78, 165)">
+                    <circle cx="38" cy="30" r="22" fill="#fcd34d"/>
+                    <path d="M16 26 C18 10, 58 10, 60 26" fill="#1e293b"/>
+                    <path d="M10 105 C10 68, 66 68, 66 105 Z" fill="#ea580c"/>
+                    <!-- Tongkat Penunjuk ke Papan -->
+                    <line x1="60" y1="78" x2="108" y2="32" stroke="#f8fafc" stroke-width="4" stroke-linecap="round"/>
+                  </g>
+
+                  <!-- Dua Peserta Didik & Laptop di Meja Belajar (Kanan/Tengah) -->
+                  <g transform="translate(215, 195)">
+                    <!-- Siswa 1 -->
+                    <circle cx="36" cy="24" r="18" fill="#fde68a"/>
+                    <path d="M18 20 C20 6, 52 6, 54 20" fill="#0f172a"/>
+                    <path d="M12 78 C12 48, 60 48, 60 78 Z" fill="#059669"/>
+                    <!-- Siswa 2 -->
+                    <circle cx="112" cy="24" r="18" fill="#fcd34d"/>
+                    <path d="M94 20 C96 6, 128 6, 130 20" fill="#1e293b"/>
+                    <path d="M88 78 C88 48, 136 48, 136 78 Z" fill="#2563eb"/>
+                    <!-- Meja & Laptop -->
+                    <rect x="-5" y="75" width="165" height="14" rx="6" fill="#cbd5e1"/>
+                    <polygon points="48,75 96,75 104,48 56,48" fill="#334155"/>
+                    <rect x="44" y="73" width="60" height="5" rx="2" fill="#94a3b8"/>
+                    <!-- Tumpukan Buku -->
+                    <rect x="115" y="61" width="32" height="7" rx="2" fill="#f97316"/>
+                    <rect x="117" y="68" width="32" height="7" rx="2" fill="#10b981"/>
+                  </g>
+                </svg>
+                <div class="grid grid-cols-3 gap-2 text-center mt-2 pt-2 border-t border-white/10 text-[11px] font-bold text-sky-200">
+                  <div class="bg-white/5 rounded-lg py-1.5">📚 Budaya Baca</div>
+                  <div class="bg-white/5 rounded-lg py-1.5">🔢 Bernalar Numerasi</div>
+                  <div class="bg-white/5 rounded-lg py-1.5">💻 Inovasi Digital</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Footer Pembuka -->
+          <div class="flex flex-wrap items-center justify-between text-xs text-slate-300 border-t border-white/10 pt-3 z-10">
+            <span>Materi 1: Penguatan Literasi &amp; Numerasi • Materi 2: Digitalisasi Pembelajaran</span>
+            <span class="font-semibold text-white">Siap digunakan pada Laptop, Chromebook, Proyektor &amp; Smartboard</span>
+          </div>
+        </div>
+      `;
+    }
+
+    /**
+     * ----------------------------------------------------------------------------
+     * HALAMAN 1: MENU UTAMA
+     * ----------------------------------------------------------------------------
+     */
+    function renderPage1MenuUtama() {
+      return `
+        <div class="flex-1 bg-slate-50 edu-grid-bg p-5 sm:p-8 lg:p-10 flex flex-col justify-between">
+          <!-- Judul Bagian -->
+          <div class="text-center max-w-3xl mx-auto">
+            <span class="inline-block px-3.5 py-1 rounded-full bg-navy-900 text-white text-xs font-bold tracking-wider uppercase mb-2">
+              Alur Kegiatan Pengimbasan
+            </span>
+            <h2 class="font-display font-extrabold text-2xl sm:text-4xl text-navy-900">
+              MENU UTAMA MATERI PENGIMBASAN
+            </h2>
+            <p class="text-sm sm:text-base text-slate-600 mt-1.5">
+              Pilih materi utama di bawah ini untuk memulai sesi pemaparan dan diskusi interaktif bersama rekan guru.
+            </p>
+          </div>
+
+          <!-- Dua Kartu Utama (Urutan Wajib: 1. Penguatan Litnum, 2. Digitalisasi Pembelajaran) -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 max-w-6xl w-full mx-auto my-auto py-4">
+            <!-- KARTU MENU 1: PENGUATAN LITERASI DAN NUMERASI -->
+            <div class="bg-white rounded-3xl border-2 border-eduGreen-600/30 hover:border-eduGreen-600 shadow-lg hover:shadow-2xl transition-all p-6 sm:p-7 flex flex-col justify-between group">
+              <div>
+                <div class="flex items-center justify-between gap-3 mb-4">
+                  <span class="px-3.5 py-1.5 rounded-xl bg-eduGreen-600 text-white font-display font-extrabold text-xs sm:text-sm tracking-wide">
+                    MATERI 1 (UTAMA)
+                  </span>
+                  <div class="w-12 h-12 rounded-2xl bg-eduGreen-50 text-eduGreen-600 flex items-center justify-center group-hover:scale-110 transition-transform">
+                    <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+                  </div>
+                </div>
+
+                <h3 class="font-display font-extrabold text-xl sm:text-2xl text-navy-900 mb-3">
+                  PENGUATAN LITERASI DAN NUMERASI
+                </h3>
+
+                <p class="text-slate-600 text-sm sm:text-base leading-relaxed bg-eduGreen-50/70 p-4 rounded-2xl border border-eduGreen-100">
+                  “Membaca kondisi, menemukan akar masalah, dan merancang solusi untuk meningkatkan kemampuan literasi dan numerasi peserta didik.”
+                </p>
+
+                <!-- Pintasan Sub-halaman Materi 1 -->
+                <div class="mt-4">
+                  <p class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Sub-Topik Pembahasan:</p>
+                  <div class="flex flex-wrap gap-1.5">
+                    <button onclick="goToPage(2)" class="text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-eduGreen-100 text-slate-700 hover:text-eduGreen-800 transition">1. Rapor Pendidikan 2025</button>
+                    <button onclick="goToPage(3)" class="text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-eduGreen-100 text-slate-700 hover:text-eduGreen-800 transition">2. Akar Masalah</button>
+                    <button onclick="goToPage(4)" class="text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-eduGreen-100 text-slate-700 hover:text-eduGreen-800 transition">3. 3 Strategi Aksi</button>
+                    <button onclick="goToPage(5)" class="text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-eduGreen-100 text-slate-700 hover:text-eduGreen-800 transition">4. Konteks Solor</button>
+                    <button onclick="goToPage(6)" class="text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-eduGreen-100 text-slate-700 hover:text-eduGreen-800 transition">5. Komitmen Guru</button>
+                  </div>
+                </div>
+              </div>
+
+              <button onclick="goToPage(2)" class="btn-touch mt-6 w-full py-3.5 px-5 rounded-2xl bg-eduGreen-600 hover:bg-eduGreen-700 text-white font-display font-bold text-base flex items-center justify-center gap-2 shadow-md">
+                <span>Buka Materi Literasi &amp; Numerasi</span>
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+              </button>
+            </div>
+
+            <!-- KARTU MENU 2: DIGITALISASI PEMBELAJARAN -->
+            <div class="bg-white rounded-3xl border-2 border-eduOrange-500/30 hover:border-eduOrange-500 shadow-lg hover:shadow-2xl transition-all p-6 sm:p-7 flex flex-col justify-between group">
+              <div>
+                <div class="flex items-center justify-between gap-3 mb-4">
+                  <span class="px-3.5 py-1.5 rounded-xl bg-eduOrange-600 text-white font-display font-extrabold text-xs sm:text-sm tracking-wide">
+                    MATERI 2 (LANJUTAN)
+                  </span>
+                  <div class="w-12 h-12 rounded-2xl bg-eduOrange-50 text-eduOrange-600 flex items-center justify-center group-hover:scale-110 transition-transform">
+                    <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+                  </div>
+                </div>
+
+                <h3 class="font-display font-extrabold text-xl sm:text-2xl text-navy-900 mb-3">
+                  DIGITALISASI PEMBELAJARAN
+                </h3>
+
+                <p class="text-slate-600 text-sm sm:text-base leading-relaxed bg-eduOrange-50/70 p-4 rounded-2xl border border-eduOrange-100">
+                  “Memanfaatkan teknologi digital untuk menciptakan pembelajaran yang kreatif, interaktif, dan bermakna.”
+                </p>
+
+                <!-- Pintasan Sub-halaman Materi 2 -->
+                <div class="mt-4">
+                  <p class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Sub-Topik Praktik Digital:</p>
+                  <div class="flex flex-wrap gap-1.5">
+                    <button onclick="goToPage(7)" class="text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-eduOrange-100 text-slate-700 hover:text-eduOrange-800 transition">Pengantar</button>
+                    <button onclick="goToPage(8)" class="text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-eduOrange-100 text-slate-700 hover:text-eduOrange-800 transition">1. Papan Interaktif</button>
+                    <button onclick="goToPage(9)" class="text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-eduOrange-100 text-slate-700 hover:text-eduOrange-800 transition">2. RPM 1 Lembar</button>
+                    <button onclick="goToPage(10)" class="text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-eduOrange-100 text-slate-700 hover:text-eduOrange-800 transition">3. RPM Cloud</button>
+                    <button onclick="goToPage(11)" class="text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-eduOrange-100 text-slate-700 hover:text-eduOrange-800 transition">4. Video Belajar</button>
+                    <button onclick="goToPage(12)" class="text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-eduOrange-100 text-slate-700 hover:text-eduOrange-800 transition">5. Demo Karya</button>
+                    <button onclick="goToPage(13)" class="text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-eduOrange-100 text-slate-700 hover:text-eduOrange-800 transition">6. Refleksi &amp; RTL</button>
+                  </div>
+                </div>
+              </div>
+
+              <button onclick="goToPage(7)" class="btn-touch mt-6 w-full py-3.5 px-5 rounded-2xl bg-eduOrange-600 hover:bg-eduOrange-700 text-white font-display font-bold text-base flex items-center justify-center gap-2 shadow-md">
+                <span>Buka Materi Digitalisasi Pembelajaran</span>
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- Tombol Pintas ke Halaman Penutup -->
+          <div class="text-center">
+            <button onclick="goToPage(14)" class="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-navy-800 hover:text-eduOrange-600 transition">
+              <span>Atau langsung menuju Halaman Penutup &amp; Pesan Kunci</span>
+              <span>→</span>
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    /**
+     * ----------------------------------------------------------------------------
+     * BAGIAN 1 - HALAMAN 1 (INDEX 2): MEMBACA KONDISI LITERASI & NUMERASI SEKOLAH
+     * Data Rapor Pendidikan SMPN Satap Wulublolong Tahun 2025 (100% Akurat Sesuai Prompt)
+     * ----------------------------------------------------------------------------
+     */
+    function toggleLitnumChartMode(mode) {
+      appState.litnumChartMode = mode;
+      renderCurrentPage();
+    }
+
+    function toggleRefleksiRapor() {
+      appState.showRefleksiRapor = !appState.showRefleksiRapor;
+      renderCurrentPage();
+    }
+
+    function renderPage2LitnumKondisi() {
+      const isCapaian = appState.litnumChartMode === 'capaian';
+
+      return `
+        <div class="flex-1 bg-slate-50 p-4 sm:p-6 lg:p-8 flex flex-col justify-between gap-4">
+          <!-- Header Halaman -->
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <span class="px-3 py-1 rounded-lg bg-eduGreen-100 text-eduGreen-800 font-bold text-xs uppercase tracking-wider">
+                Bagian 1 • Halaman 1 • Rapor Pendidikan Tahun 2025
+              </span>
+              <h2 class="font-display font-extrabold text-xl sm:text-3xl text-navy-900 mt-1">
+                “BAGAIMANA KONDISI LITERASI DAN NUMERASI KITA?”
+              </h2>
+            </div>
+            <div class="bg-navy-900 text-white px-4 py-2 rounded-xl text-xs sm:text-sm font-bold">
+              Sumber: Rapor Pendidikan SMPN Satap Wulublolong (2025)
+            </div>
+          </div>
+
+          <!-- Grid Utama: 2 Kartu Data + Diagram Perbandingan -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+
+            <!-- KARTU 1: DATA KEMAMPUAN LITERASI -->
+            <div class="lg:col-span-4 bg-white rounded-2xl border-2 border-navy-800/15 shadow-md p-5 flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between mb-3">
+                  <div class="flex items-center gap-2.5">
+                    <div class="w-10 h-10 rounded-xl bg-navy-900 text-white flex items-center justify-center font-bold">
+                      📚
+                    </div>
+                    <h3 class="font-display font-extrabold text-lg text-navy-900">KEMAMPUAN LITERASI</h3>
+                  </div>
+                  <span class="px-3 py-1 rounded-full bg-eduGreen-100 text-eduGreen-700 font-extrabold text-xs border border-eduGreen-300">
+                    Predikat: BAIK
+                  </span>
+                </div>
+
+                <!-- Angka Utama & Indikator Penurunan -->
+                <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200 my-3">
+                  <div class="flex items-end justify-between gap-2">
+                    <div>
+                      <p class="text-xs font-semibold text-slate-500">Mencapai Kompetensi Minimum</p>
+                      <p class="font-display font-extrabold text-3xl sm:text-4xl text-navy-900 mt-0.5">77,55%</p>
+                    </div>
+                    <div class="bg-red-50 border border-red-200 px-3 py-2 rounded-xl text-right">
+                      <p class="text-[11px] font-bold text-red-700 uppercase">Penurunan</p>
+                      <p class="font-display font-extrabold text-lg sm:text-xl text-red-600 flex items-center justify-end gap-1">
+                        <span>↓</span>
+                        <span>15,78</span>
+                      </p>
+                    </div>
+                  </div>
+                  <!-- Bar Visual Persentase -->
+                  <div class="w-full h-3 bg-slate-200 rounded-full overflow-hidden mt-3">
+                    <div class="h-full bg-navy-800 rounded-full" style="width: 77.55%"></div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Peringkat -->
+              <div class="space-y-2 text-xs sm:text-sm">
+                <div class="flex items-center justify-between p-2.5 rounded-xl bg-blue-50/70 border border-blue-100">
+                  <span class="text-slate-600 font-medium">Peringkat Kab./Kota:</span>
+                  <span class="font-bold text-navy-900">Menengah (41–60%)</span>
+                </div>
+                <div class="flex items-center justify-between p-2.5 rounded-xl bg-blue-50/70 border border-blue-100">
+                  <span class="text-slate-600 font-medium">Peringkat Nasional:</span>
+                  <span class="font-bold text-navy-900">Menengah (41–60%)</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- KARTU 2: DATA KEMAMPUAN NUMERASI -->
+            <div class="lg:col-span-4 bg-white rounded-2xl border-2 border-eduGreen-600/25 shadow-md p-5 flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between mb-3">
+                  <div class="flex items-center gap-2.5">
+                    <div class="w-10 h-10 rounded-xl bg-eduGreen-600 text-white flex items-center justify-center font-bold">
+                      🔢
+                    </div>
+                    <h3 class="font-display font-extrabold text-lg text-navy-900">KEMAMPUAN NUMERASI</h3>
+                  </div>
+                  <span class="px-3 py-1 rounded-full bg-eduGreen-100 text-eduGreen-700 font-extrabold text-xs border border-eduGreen-300">
+                    Predikat: BAIK
+                  </span>
+                </div>
+
+                <!-- Angka Utama & Indikator Penurunan -->
+                <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200 my-3">
+                  <div class="flex items-end justify-between gap-2">
+                    <div>
+                      <p class="text-xs font-semibold text-slate-500">Mencapai Kompetensi Minimum</p>
+                      <p class="font-display font-extrabold text-3xl sm:text-4xl text-eduGreen-700 mt-0.5">79,59%</p>
+                    </div>
+                    <div class="bg-red-50 border border-red-200 px-3 py-2 rounded-xl text-right">
+                      <p class="text-[11px] font-bold text-red-700 uppercase">Penurunan</p>
+                      <p class="font-display font-extrabold text-lg sm:text-xl text-red-600 flex items-center justify-end gap-1">
+                        <span>↓</span>
+                        <span>15,97</span>
+                      </p>
+                    </div>
+                  </div>
+                  <!-- Bar Visual Persentase -->
+                  <div class="w-full h-3 bg-slate-200 rounded-full overflow-hidden mt-3">
+                    <div class="h-full bg-eduGreen-600 rounded-full" style="width: 79.59%"></div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Peringkat -->
+              <div class="space-y-2 text-xs sm:text-sm">
+                <div class="flex items-center justify-between p-2.5 rounded-xl bg-emerald-50/70 border border-emerald-100">
+                  <span class="text-slate-600 font-medium">Peringkat Kab./Kota:</span>
+                  <span class="font-bold text-eduGreen-800">Atas (1–20%)</span>
+                </div>
+                <div class="flex items-center justify-between p-2.5 rounded-xl bg-emerald-50/70 border border-emerald-100">
+                  <span class="text-slate-600 font-medium">Peringkat Nasional:</span>
+                  <span class="font-bold text-eduGreen-800">Menengah Atas (21–40%)</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- KARTU 3: DIAGRAM PERBANDINGAN INTERAKTIF -->
+            <div class="lg:col-span-4 bg-white rounded-2xl border border-slate-200 shadow-md p-5 flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between gap-2 mb-3">
+                  <h3 class="font-display font-extrabold text-base text-navy-900">Diagram Perbandingan</h3>
+                  <div class="inline-flex rounded-xl bg-slate-100 p-1 text-xs font-bold">
+                    <button onclick="toggleLitnumChartMode('capaian')" class="px-2.5 py-1 rounded-lg transition ${isCapaian ? 'bg-navy-900 text-white shadow' : 'text-slate-600'}">Capaian (%)</button>
+                    <button onclick="toggleLitnumChartMode('penurunan')" class="px-2.5 py-1 rounded-lg transition ${!isCapaian ? 'bg-red-600 text-white shadow' : 'text-slate-600'}">Penurunan</button>
+                  </div>
+                </div>
+
+                <!-- Grafik Batang Vertikal -->
+                <div class="h-44 bg-slate-50 rounded-2xl border border-slate-200 p-4 flex items-end justify-around gap-6 relative">
+                  <!-- Garis Grid -->
+                  <div class="absolute inset-x-4 top-6 border-b border-dashed border-slate-300 text-[10px] text-slate-400">${isCapaian ? '100%' : '20 poin'}</div>
+                  <div class="absolute inset-x-4 top-1/2 border-b border-dashed border-slate-300 text-[10px] text-slate-400">${isCapaian ? '50%' : '10 poin'}</div>
+
+                  <!-- Batang Literasi -->
+                  <div class="flex flex-col items-center z-10 w-24">
+                    <span class="font-display font-extrabold text-sm mb-1 ${isCapaian ? 'text-navy-900' : 'text-red-600'}">
+                      ${isCapaian ? '77,55%' : '↓ 15,78'}
+                    </span>
+                    <div class="w-14 rounded-t-xl transition-all duration-500 shadow ${isCapaian ? 'bg-navy-800' : 'bg-red-500'}"
+                         style="height: ${isCapaian ? '96px' : '92px'}"></div>
+                    <span class="text-xs font-bold text-slate-700 mt-2">Literasi</span>
+                  </div>
+
+                  <!-- Batang Numerasi -->
+                  <div class="flex flex-col items-center z-10 w-24">
+                    <span class="font-display font-extrabold text-sm mb-1 ${isCapaian ? 'text-eduGreen-700' : 'text-red-600'}">
+                      ${isCapaian ? '79,59%' : '↓ 15,97'}
+                    </span>
+                    <div class="w-14 rounded-t-xl transition-all duration-500 shadow ${isCapaian ? 'bg-eduGreen-600' : 'bg-red-600'}"
+                         style="height: ${isCapaian ? '100px' : '94px'}"></div>
+                    <span class="text-xs font-bold text-slate-700 mt-2">Numerasi</span>
+                  </div>
+                </div>
+              </div>
+
+              <p class="text-xs text-slate-600 mt-3 leading-relaxed">
+                <strong>Catatan Data:</strong> Meskipun capaian Numerasi (<strong>79,59%</strong>) sedikit lebih tinggi dari Literasi (<strong>77,55%</strong>), keduanya mengalami penurunan yang hampir sama besar (<strong>15,78</strong> dan <strong>15,97</strong>).
+              </p>
+            </div>
+          </div>
+
+          <!-- PERTANYAAN REFLEKTIF INTERAKTIF -->
+          <div class="bg-gradient-to-r from-navy-900 to-navy-800 text-white rounded-2xl p-4 sm:p-5 shadow-lg">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+              <div class="flex items-start gap-3">
+                <div class="w-10 h-10 rounded-xl bg-eduOrange-500 text-white flex items-center justify-center font-display font-extrabold text-lg shrink-0">?</div>
+                <div>
+                  <p class="text-xs font-bold uppercase tracking-wider text-eduOrange-300">Pertanyaan Reflektif Bersama</p>
+                  <h4 class="font-display font-extrabold text-base sm:text-lg text-white">
+                    “Jika predikat literasi dan numerasi kita masih BAIK, mengapa kita tetap perlu melakukan perubahan?”
+                  </h4>
+                </div>
+              </div>
+              <button onclick="toggleRefleksiRapor()" class="btn-touch px-4 py-2.5 rounded-xl bg-eduOrange-500 hover:bg-eduOrange-600 text-white font-bold text-xs sm:text-sm shrink-0">
+                ${appState.showRefleksiRapor ? 'Sembunyikan Makna Refleksi' : 'Tampilkan Makna Refleksi'}
+              </button>
+            </div>
+
+            ${appState.showRefleksiRapor ? `
+              <div class="mt-3 pt-3 border-t border-white/15 text-sm sm:text-base text-sky-100 leading-relaxed bg-white/5 p-3.5 rounded-xl">
+                <strong class="text-emerald-300">Predikat BAIK tidak berarti pekerjaan kita telah selesai.</strong> Penurunan capaian sebesar <strong class="text-red-300">15,78 pada Literasi</strong> dan <strong class="text-red-300">15,97 pada Numerasi</strong> merupakan sinyal peringatan bahwa sekolah perlu melakukan refleksi dan perbaikan berkelanjutan agar kualitas belajar murid terus bertumbuh, bukan menurun.
+              </div>
+            ` : ''}
+          </div>
+        </div>
+      `;
+    }
+
+    /**
+     * ----------------------------------------------------------------------------
+     * BAGIAN 1 - HALAMAN 2 (INDEX 3): ANALISIS AKAR MASALAH
+     * ----------------------------------------------------------------------------
+     */
+    const ROOT_FACTORS = [
+      {
+        title: '1. Kebiasaan membaca peserta didik belum optimal.',
+        detail: 'Minat dan rutinitas membaca murid di luar jam pelajaran maupun sebelum pembelajaran dimulai masih terbatas pada buku teks wajib, sehingga kosakata dan kecepatan memahami bacaan belum berkembang maksimal.',
+        checkPrompt: 'Apakah murid sudah memiliki waktu khusus membaca setiap hari di sekolah?'
+      },
+      {
+        title: '2. Pembelajaran belum secara konsisten mengintegrasikan literasi dan numerasi.',
+        detail: 'Penguatan literasi dan numerasi masih sering dipersepsikan hanya sebagai tugas mata pelajaran Bahasa Indonesia dan Matematika, belum terintegrasi dalam Rencana Pembelajaran Mendalam (RPM) lintas mapel.',
+        checkPrompt: 'Seberapa sering RPP/RPM di semua mapel memuat aktivitas membaca teks informasi & mengolah data?'
+      },
+      {
+        title: '3. Peserta didik belum terbiasa memahami dan menganalisis informasi dari berbagai teks.',
+        detail: 'Murid cenderung terbiasa menjawab soal hafalan langsung dari teks, namun masih kesulitan menyimpulkan informasi tersirat, membandingkan dua sumber bacaan, atau menafsirkan infografis.',
+        checkPrompt: 'Apakah pertanyaan pemantik di kelas sudah melatih murid menyimpulkan dan mengevaluasi bacaan?'
+      },
+      {
+        title: '4. Latihan numerasi kontekstual belum optimal.',
+        detail: 'Soal-soal berhitung masih banyak bersifat prosedural/abstrak, belum banyak dikaitkan dengan situasi nyata di sekitar kehidupan murid (seperti data tangkapan ikan, pertanian, atau ekonomi lokal Solor).',
+        checkPrompt: 'Apakah soal dan aktivitas belajar sudah menghadirkan konteks nyata kehidupan murid?'
+      },
+      {
+        title: '5. Pemanfaatan sumber belajar yang menarik dan bervariasi masih perlu ditingkatkan.',
+        detail: 'Ketersediaan bahan bacaan non-pelajaran (pojok baca kelas) dan media visual/digital interaktif masih perlu diperkaya agar murid lebih antusias dalam belajar.',
+        checkPrompt: 'Sumber belajar apa saja yang tersedia di kelas selain buku paket utama?'
+      }
+    ];
+
+    function selectRootFactor(idx) {
+      appState.selectedRootFactor = idx;
+      renderCurrentPage();
+    }
+
+    function saveDiscussionNote(key, val) {
+      appState.discussionNotes[key] = val;
+      localStorage.setItem(STORAGE_KEYS.DISCUSSION_NOTES, JSON.stringify(appState.discussionNotes));
+    }
+
+    function renderPage3LitnumAkarMasalah() {
+      const activeF = ROOT_FACTORS[appState.selectedRootFactor];
+
+      return `
+        <div class="flex-1 bg-slate-50 p-4 sm:p-6 lg:p-8 flex flex-col justify-between gap-4">
+          <!-- Header -->
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span class="px-3 py-1 rounded-lg bg-eduOrange-100 text-eduOrange-800 font-bold text-xs uppercase tracking-wider">
+                Bagian 1 • Halaman 2 • Diagnostik &amp; Refleksi
+              </span>
+              <h2 class="font-display font-extrabold text-xl sm:text-3xl text-navy-900 mt-1">
+                “MENGAPA CAPAIAN LITERASI DAN NUMERASI MENURUN?”
+              </h2>
+            </div>
+            <div class="bg-amber-50 border border-amber-300 text-amber-900 px-3.5 py-2 rounded-xl text-xs font-semibold max-w-md">
+              <strong>Catatan:</strong> Faktor di bawah ini merupakan <em>kemungkinan akar masalah</em> yang perlu diverifikasi melalui refleksi dan evaluasi kondisi nyata sekolah.
+            </div>
+          </div>
+
+          <!-- Diagram Pohon Masalah / Sebab-Akibat -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+            <!-- Kiri: Alur Sebab -> Masalah Utama -> Dampak -->
+            <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 flex flex-col justify-between">
+              <!-- Dampak (Atas) -->
+              <div class="bg-red-50 border border-red-200 rounded-xl p-3 text-center">
+                <span class="text-[10px] font-extrabold uppercase tracking-wider text-red-700">Dampak Terhadap Pembelajaran</span>
+                <p class="text-xs sm:text-sm font-bold text-red-900 mt-0.5">
+                  Murid kesulitan memahami bacaan kompleks, menafsirkan data, dan memecahkan masalah lintas mata pelajaran.
+                </p>
+              </div>
+
+              <!-- Panah Hubungan -->
+              <div class="flex justify-center my-1 text-red-500 font-extrabold text-sm">↑ Mengakibatkan ↑</div>
+
+              <!-- Masalah Utama (Tengah) -->
+              <div class="bg-navy-900 text-white rounded-2xl p-3.5 text-center shadow-md border-2 border-eduOrange-500">
+                <span class="text-[10px] font-bold uppercase tracking-widest text-eduOrange-300">MASALAH UTAMA</span>
+                <h3 class="font-display font-extrabold text-base sm:text-lg mt-0.5">
+                  “Penurunan capaian literasi dan numerasi peserta didik.”
+                </h3>
+              </div>
+
+              <!-- Panah Hubungan -->
+              <div class="flex justify-center my-1 text-navy-700 font-extrabold text-sm">↑ Dipengaruhi Oleh (Klik Faktor Untuk Penjelasan) ↑</div>
+
+              <!-- 5 Kemungkinan Faktor Penyebab -->
+              <div class="space-y-1.5">
+                ${ROOT_FACTORS.map((f, idx) => {
+                  const active = idx === appState.selectedRootFactor;
+                  return `
+                    <button onclick="selectRootFactor(${idx})" class="btn-touch w-full text-left px-3.5 py-2.5 rounded-xl border text-xs sm:text-sm font-bold flex items-center justify-between transition ${active ? 'bg-eduGreen-600 text-white border-eduGreen-700 shadow' : 'bg-slate-50 hover:bg-emerald-50 text-slate-800 border-slate-200'}">
+                      <span>${f.title}</span>
+                      <span class="text-xs px-2 py-0.5 rounded-lg ${active ? 'bg-white/20 text-white' : 'bg-slate-200 text-slate-600'}">Detail</span>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+
+            <!-- Kanan: Penjelasan Faktor Terpilih & Pertanyaan Diskusi -->
+            <div class="lg:col-span-5 flex flex-col gap-4">
+              <!-- Panel Penjelasan Faktor -->
+              <div class="bg-emerald-900 text-white rounded-2xl p-5 shadow-md flex-1 flex flex-col justify-between">
+                <div>
+                  <span class="px-2.5 py-1 rounded-lg bg-white/15 text-emerald-200 text-xs font-bold">
+                    Analisis Kemungkinan Faktor #${appState.selectedRootFactor + 1}
+                  </span>
+                  <h4 class="font-display font-extrabold text-base sm:text-lg mt-2.5 text-white">
+                    ${activeF.title}
+                  </h4>
+                  <p class="text-xs sm:text-sm text-emerald-100 mt-2 leading-relaxed">
+                    ${activeF.detail}
+                  </p>
+                </div>
+                <div class="mt-3 pt-3 border-t border-white/15 bg-black/20 rounded-xl p-3">
+                  <p class="text-[11px] font-bold uppercase text-eduOrange-300">Pertanyaan Verifikasi Sekolah:</p>
+                  <p class="text-xs sm:text-sm font-semibold text-white mt-0.5">${activeF.checkPrompt}</p>
+                </div>
+              </div>
+
+              <!-- Pertanyaan Diskusi Interaktif (Bisa diisi catatan langsung oleh pemateri) -->
+              <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+                <h4 class="font-display font-extrabold text-sm sm:text-base text-navy-900 mb-2 flex items-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-full bg-eduOrange-500"></span>
+                  <span>Pertanyaan Diskusi Bersama</span>
+                </h4>
+                <div class="space-y-2 text-xs">
+                  <div class="p-2 rounded-xl bg-slate-50 border border-slate-200">
+                    <p class="font-bold text-navy-900">1. Apa yang selama ini sudah kita lakukan?</p>
+                    <input type="text" value="${escapeHTML(appState.discussionNotes.q1)}" oninput="saveDiscussionNote('q1', this.value)" placeholder="Catat poin diskusi guru..." class="w-full mt-1 bg-white border border-slate-300 rounded-lg px-2.5 py-1 text-xs focus:outline-none focus:border-navy-700"/>
+                  </div>
+                  <div class="p-2 rounded-xl bg-slate-50 border border-slate-200">
+                    <p class="font-bold text-navy-900">2. Apa yang belum berjalan optimal?</p>
+                    <input type="text" value="${escapeHTML(appState.discussionNotes.q2)}" oninput="saveDiscussionNote('q2', this.value)" placeholder="Catat poin diskusi guru..." class="w-full mt-1 bg-white border border-slate-300 rounded-lg px-2.5 py-1 text-xs focus:outline-none focus:border-navy-700"/>
+                  </div>
+                  <div class="p-2 rounded-xl bg-slate-50 border border-slate-200">
+                    <p class="font-bold text-navy-900">3. Apa yang bisa kita perbaiki bersama?</p>
+                    <input type="text" value="${escapeHTML(appState.discussionNotes.q3)}" oninput="saveDiscussionNote('q3', this.value)" placeholder="Catat poin diskusi guru..." class="w-full mt-1 bg-white border border-slate-300 rounded-lg px-2.5 py-1 text-xs focus:outline-none focus:border-navy-700"/>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    /**
+     * ----------------------------------------------------------------------------
+     * BAGIAN 1 - HALAMAN 3 (INDEX 4): STRATEGI DAN SOLUSI PENGUATAN LITNUM
+     * ----------------------------------------------------------------------------
+     */
+    function selectStrategy(idx) {
+      appState.activeStrategy = idx;
+      renderCurrentPage();
+    }
+
+    function renderPage4LitnumStrategi() {
+      const strategies = [
+        {
+          badge: 'STRATEGI 1',
+          title: 'RPM TERINTEGRASI LITERASI DAN NUMERASI',
+          color: 'navy',
+          accentBg: 'bg-navy-900',
+          borderClass: 'border-navy-800',
+          points: [
+            'Menyusun Rencana Pembelajaran Mendalam (RPM) yang mengintegrasikan literasi dan numerasi.',
+            'Menghadirkan teks bacaan dalam berbagai mata pelajaran.',
+            'Membiasakan peserta didik memahami, menganalisis, dan menyimpulkan informasi.',
+            'Mengintegrasikan tabel, grafik, angka, dan permasalahan kontekstual.',
+            'Mengembangkan kemampuan berpikir kritis dan pemecahan masalah.'
+          ],
+          svg: `
+            <svg viewBox="0 0 200 110" class="w-full h-24">
+              <rect x="25" y="12" width="150" height="86" rx="10" fill="#dbeafe" stroke="#1e3a8a" stroke-width="3"/>
+              <rect x="40" y="24" width="65" height="10" rx="3" fill="#1e3a8a"/>
+              <path d="M40 44 H110 M40 56 H95 M40 68 H105" stroke="#3b82f6" stroke-width="4" stroke-linecap="round"/>
+              <rect x="122" y="48" width="10" height="32" rx="2" fill="#059669"/>
+              <rect x="136" y="38" width="10" height="42" rx="2" fill="#ea580c"/>
+              <rect x="150" y="30" width="10" height="50" rx="2" fill="#1e3a8a"/>
+            </svg>
+          `
+        },
+        {
+          badge: 'STRATEGI 2',
+          title: 'PEMBIASAAN MEMBACA 15 MENIT SEBELUM KBM',
+          color: 'green',
+          accentBg: 'bg-eduGreen-600',
+          borderClass: 'border-eduGreen-600',
+          points: [
+            'Membiasakan peserta didik membaca selama 15 menit sebelum kegiatan belajar mengajar.',
+            'Menyediakan bahan bacaan yang sesuai dengan tingkat kemampuan peserta didik.',
+            'Memberikan kesempatan kepada peserta didik untuk menceritakan kembali isi bacaan.',
+            'Mengembangkan budaya membaca secara konsisten.'
+          ],
+          svg: `
+            <svg viewBox="0 0 200 110" class="w-full h-24">
+              <circle cx="62" cy="55" r="34" fill="#d1fae5" stroke="#059669" stroke-width="3"/>
+              <path d="M62 34 V55 L76 64" stroke="#047857" stroke-width="4" stroke-linecap="round" fill="none"/>
+              <text x="48" y="80" fill="#065f46" font-size="11" font-weight="800" font-family="sans-serif">15 MNT</text>
+              <path d="M110 34 C126 28, 140 34, 140 34 V78 C140 78, 126 72, 110 78 Z" fill="#10b981"/>
+              <path d="M170 34 C154 28, 140 34, 140 34 V78 C140 78, 154 72, 170 78 Z" fill="#059669"/>
+            </svg>
+          `
+        },
+        {
+          badge: 'STRATEGI 3',
+          title: 'PEMBUATAN POJOK BACA DI KELAS',
+          color: 'orange',
+          accentBg: 'bg-eduOrange-600',
+          borderClass: 'border-eduOrange-600',
+          points: [
+            'Menyediakan sudut baca yang menarik dan nyaman.',
+            'Mengumpulkan buku cerita, pengetahuan umum, majalah, dan bahan bacaan lainnya.',
+            'Melibatkan peserta didik dalam pengelolaan pojok baca.',
+            'Membiasakan peserta didik memanfaatkan pojok baca.'
+          ],
+          svg: `
+            <svg viewBox="0 0 200 110" class="w-full h-24">
+              <rect x="30" y="18" width="140" height="76" rx="10" fill="#ffedd5" stroke="#ea580c" stroke-width="3"/>
+              <line x1="40" y1="54" x2="160" y2="54" stroke="#c2410c" stroke-width="4"/>
+              <rect x="48" y="28" width="12" height="24" rx="2" fill="#1e3a8a"/>
+              <rect x="63" y="32" width="12" height="20" rx="2" fill="#059669"/>
+              <rect x="78" y="26" width="12" height="26" rx="2" fill="#ea580c"/>
+              <rect x="115" y="30" width="34" height="22" rx="4" fill="#ffffff" stroke="#ea580c" stroke-width="2"/>
+              <text x="58" y="76" fill="#9a3412" font-size="12" font-weight="800" font-family="sans-serif">POJOK BACA KELAS</text>
+            </svg>
+          `
+        }
+      ];
+
+      return `
+        <div class="flex-1 bg-slate-50 p-4 sm:p-6 lg:p-8 flex flex-col justify-between gap-4">
+          <!-- Header -->
+          <div class="text-center max-w-3xl mx-auto">
+            <span class="px-3 py-1 rounded-lg bg-eduGreen-100 text-eduGreen-800 font-bold text-xs uppercase tracking-wider">
+              Bagian 1 • Halaman 3 • Rencana Aksi Sekolah
+            </span>
+            <h2 class="font-display font-extrabold text-2xl sm:text-3xl text-navy-900 mt-1">
+              “DARI REFLEKSI MENUJU AKSI NYATA”
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-600 mt-1">
+              Klik setiap kartu strategi untuk menyorot fokus implementasi bersama di SMPN Satap Wulublolong.
+            </p>
+          </div>
+
+          <!-- 3 Kartu Strategi Interaktif -->
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-5 my-auto">
+            ${strategies.map((st, idx) => {
+              const isSelected = appState.activeStrategy === idx;
+              return `
+                <div onclick="selectStrategy(${idx})" class="btn-touch cursor-pointer bg-white rounded-3xl p-5 border-2 transition-all flex flex-col justify-between ${isSelected ? `${st.borderClass} shadow-xl ring-4 ring-navy-900/5 scale-[1.01]` : 'border-slate-200 shadow-sm hover:shadow-md'}">
+                  <div>
+                    <div class="flex items-center justify-between mb-3">
+                      <span class="px-3 py-1 rounded-xl ${st.accentBg} text-white font-display font-extrabold text-xs tracking-wide">
+                        ${st.badge}
+                      </span>
+                      ${isSelected ? '<span class="text-xs font-extrabold text-eduGreen-600">● Fokus Aktif</span>' : '<span class="text-xs text-slate-400">Klik pilih</span>'}
+                    </div>
+
+                    <!-- Ilustrasi SVG -->
+                    <div class="bg-slate-50 rounded-2xl p-2 mb-3 border border-slate-100">
+                      ${st.svg}
+                    </div>
+
+                    <h3 class="font-display font-extrabold text-base sm:text-lg text-navy-900 mb-3 leading-snug">
+                      ${st.title}
+                    </h3>
+
+                    <ul class="space-y-2">
+                      ${st.points.map(pt => `
+                        <li class="flex items-start gap-2 text-xs sm:text-sm text-slate-700 leading-snug">
+                          <span class="w-5 h-5 rounded-full bg-emerald-100 text-eduGreen-700 flex items-center justify-center text-xs font-extrabold shrink-0 mt-0.5">✓</span>
+                          <span>${pt}</span>
+                        </li>
+                      `).join('')}
+                    </ul>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    /**
+     * ----------------------------------------------------------------------------
+     * BAGIAN 1 - HALAMAN 4 (INDEX 5): CONTOH INTEGRASI LITERASI & NUMERASI
+     * Tema Kontekstual: "KEHIDUPAN NELAYAN DI PULAU SOLOR" (Data Simulasi)
+     * ----------------------------------------------------------------------------
+     */
+    function setSolorTab(tab) {
+      appState.solorTab = tab;
+      renderCurrentPage();
+    }
+
+    function setSelectedMapel(mapel) {
+      appState.selectedMapel = mapel;
+      renderCurrentPage();
+    }
+
+    function answerSolorQuiz(opt) {
+      appState.solorQuizAnswer = opt;
+      renderCurrentPage();
+    }
+
+    function renderPage5LitnumSolor() {
+      const mapelExamples = {
+        'IPA': {
+          title: 'Ilmu Pengetahuan Alam (IPA)',
+          desc: 'Membaca hasil pengamatan kondisi cuaca perairan Selat Solor dan menganalisis data pengaruh suhu serta arus laut terhadap jumlah tangkapan ikan pelagis.',
+          activity: 'Murid membaca teks singkat tentang rantai makanan laut dan menganalisis tabel suhu permukaan air vs hasil tangkapan.'
+        },
+        'IPS': {
+          title: 'Ilmu Pengetahuan Sosial (IPS)',
+          desc: 'Membaca data mata pencaharian penduduk pesisir Kecamatan Solor Timur dan menganalisis alur kegiatan ekonomi maritim serta distribusi hasil laut ke pasar lokal.',
+          activity: 'Murid membandingkan pendapatan kotor nelayan dan menghitung selisih biaya bahan bakar perahu motor.'
+        },
+        'Bahasa Indonesia': {
+          title: 'Bahasa Indonesia',
+          desc: 'Memahami struktur teks eksposisi/laporan pengamatan tentang kehidupan nelayan Pulau Solor, menemukan gagasan pokok, serta menafsirkan informasi tersurat dan tersirat.',
+          activity: 'Murid meringkas bacaan 2 paragraf menjadi 3 kalimat inti dan mempresentasikannya secara lisan.'
+        },
+        'Matematika': {
+          title: 'Matematika',
+          desc: 'Mengolah data hasil tangkapan ikan dari tabel simulasi, menghitung jumlah total, rata-rata (mean), selisih, serta menyajikan data ke dalam diagram batang.',
+          activity: 'Murid menghitung total tangkapan 4 hari (145 kg) dan menentukan persentase jenis ikan terbanyak.'
+        }
+      };
+
+      const curMapel = mapelExamples[appState.selectedMapel];
+
+      return `
+        <div class="flex-1 bg-slate-50 p-4 sm:p-6 lg:p-7 flex flex-col justify-between gap-3">
+          <!-- Header & Label Wajib Data Simulasi -->
+          <div class="flex flex-wrap items-start justify-between gap-2">
+            <div>
+              <span class="px-3 py-1 rounded-lg bg-navy-900 text-white font-bold text-xs uppercase tracking-wider">
+                Bagian 1 • Halaman 4 • Kontekstualisasi Pembelajaran
+              </span>
+              <h2 class="font-display font-extrabold text-lg sm:text-2xl text-navy-900 mt-1">
+                “LITERASI DAN NUMERASI BUKAN HANYA TANGGUNG JAWAB GURU BAHASA INDONESIA DAN MATEMATIKA.”
+              </h2>
+            </div>
+            <div class="bg-amber-100 border border-amber-400 text-amber-950 px-3 py-1.5 rounded-xl text-xs font-bold">
+              ⚠️ Label: Data di bawah ini merupakan <u>data simulasi contoh pembelajaran</u>, bukan data faktual.
+            </div>
+          </div>
+
+          <!-- Konten Utama 2 Kolom -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch flex-1">
+            <!-- Kolom Kiri (5 Kolom): Teks Bacaan Kontekstual Pulau Solor -->
+            <div class="lg:col-span-5 bg-white rounded-2xl border-2 border-navy-800/15 p-4 sm:p-5 shadow-sm flex flex-col justify-between">
+              <div>
+                <div class="flex items-center gap-2.5 mb-3">
+                  <span class="px-3 py-1 rounded-lg bg-eduOrange-600 text-white font-display font-extrabold text-xs">
+                    TEMA KONTEKSTUAL
+                  </span>
+                  <h3 class="font-display font-extrabold text-base sm:text-lg text-navy-900">
+                    “KEHIDUPAN NELAYAN DI PULAU SOLOR”
+                  </h3>
+                </div>
+
+                <!-- Ilustrasi Perahu Nelayan Solor -->
+                <div class="bg-sky-50 rounded-xl p-3 border border-sky-200 mb-3">
+                  <svg viewBox="0 0 320 75" class="w-full h-14">
+                    <path d="M0 55 Q40 48 80 55 T160 55 T240 55 T320 55 V75 H0 Z" fill="#0284c7"/>
+                    <path d="M90 50 L110 62 H195 L215 50 Z" fill="#ea580c"/>
+                    <line x1="150" y1="15" x2="150" y2="50" stroke="#0f172a" stroke-width="3"/>
+                    <polygon points="152,17 195,44 152,44" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+                    <circle cx="275" cy="22" r="12" fill="#facc15"/>
+                  </svg>
+                  <p class="text-xs sm:text-sm text-slate-800 leading-relaxed text-justify mt-1">
+                    <strong>Bacaan Simulasi:</strong> Masyarakat pesisir di wilayah Solor Timur menggantungkan sebagian besar mata pencaharian pada hasil laut di perairan Selat Solor. Setiap pagi pukul 04.30 WITA, para nelayan berangkat menggunakan perahu motor untuk menangkap ikan tongkol, cakalang, dan kerapu. Ketika gelombang laut tenang pada musim timur, hasil tangkapan meningkat, namun saat angin kencang, nelayan beralih memperbaiki jaring dan mengolah ikan asin.
+                  </p>
+                </div>
+              </div>
+
+              <!-- Cek Pemahaman Cepat untuk Guru -->
+              <div class="bg-slate-100 rounded-xl p-3 border border-slate-200">
+                <p class="text-xs font-bold text-navy-900 mb-1.5">Simulasi Soal Literasi-Numerasi Cepat:</p>
+                <p class="text-xs text-slate-700 mb-2">Berdasarkan tabel di samping, pada hari ke berapa total tangkapan tertinggi terjadi?</p>
+                <div class="flex flex-wrap gap-1.5">
+                  <button onclick="answerSolorQuiz('Senin')" class="px-3 py-1 rounded-lg text-xs font-bold border ${appState.solorQuizAnswer === 'Senin' ? 'bg-red-100 border-red-400 text-red-800' : 'bg-white border-slate-300'}">Senin (35 kg)</button>
+                  <button onclick="answerSolorQuiz('Rabu')" class="px-3 py-1 rounded-lg text-xs font-bold border ${appState.solorQuizAnswer === 'Rabu' ? 'bg-eduGreen-600 border-eduGreen-700 text-white' : 'bg-white border-slate-300'}">Rabu (45 kg) ✓</button>
+                  <button onclick="answerSolorQuiz('Kamis')" class="px-3 py-1 rounded-lg text-xs font-bold border ${appState.solorQuizAnswer === 'Kamis' ? 'bg-red-100 border-red-400 text-red-800' : 'bg-white border-slate-300'}">Kamis (37 kg)</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Kolom Kanan (7 Kolom): Tab Aktivitas Literasi, Numerasi, dan Lintas Mapel -->
+            <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm flex flex-col justify-between">
+              <!-- Tab Switcher -->
+              <div>
+                <div class="flex flex-wrap gap-2 pb-3 border-b border-slate-200">
+                  <button onclick="setSolorTab('literasi')" class="btn-touch px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition ${appState.solorTab === 'literasi' ? 'bg-navy-900 text-white shadow' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}">
+                    1. Aktivitas Literasi
+                  </button>
+                  <button onclick="setSolorTab('numerasi')" class="btn-touch px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition ${appState.solorTab === 'numerasi' ? 'bg-eduGreen-600 text-white shadow' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}">
+                    2. Aktivitas Numerasi &amp; Tabel
+                  </button>
+                  <button onclick="setSolorTab('mapel')" class="btn-touch px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition ${appState.solorTab === 'mapel' ? 'bg-eduOrange-600 text-white shadow' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}">
+                    3. Penerapan Lintas Mata Pelajaran
+                  </button>
+                </div>
+
+                <!-- Isi Tab -->
+                <div class="mt-4">
+                  ${appState.solorTab === 'literasi' ? `
+                    <div class="space-y-3">
+                      <h4 class="font-display font-extrabold text-base sm:text-lg text-navy-900">Tahapan Aktivitas Literasi dari Teks Nelayan Solor:</h4>
+                      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div class="p-3.5 rounded-2xl bg-blue-50 border border-blue-200">
+                          <span class="text-xs font-extrabold text-navy-800">Langkah 1 • Membaca Teks</span>
+                          <p class="text-xs sm:text-sm text-slate-700 mt-1">Murid membaca teks tentang aktivitas nelayan Solor Timur secara mandiri atau berpasangan.</p>
+                        </div>
+                        <div class="p-3.5 rounded-2xl bg-blue-50 border border-blue-200">
+                          <span class="text-xs font-extrabold text-navy-800">Langkah 2 • Menemukan Informasi Penting</span>
+                          <p class="text-xs sm:text-sm text-slate-700 mt-1">Mengidentifikasi waktu melaut (04.30 WITA), jenis ikan (tongkol, cakalang, kerapu), dan faktor cuaca.</p>
+                        </div>
+                        <div class="p-3.5 rounded-2xl bg-blue-50 border border-blue-200">
+                          <span class="text-xs font-extrabold text-navy-800">Langkah 3 • Menentukan Gagasan Utama</span>
+                          <p class="text-xs sm:text-sm text-slate-700 mt-1">Merumuskan ide pokok paragraf yaitu ketergantungan dan adaptasi nelayan Solor Timur terhadap musim laut.</p>
+                        </div>
+                        <div class="p-3.5 rounded-2xl bg-blue-50 border border-blue-200">
+                          <span class="text-xs font-extrabold text-navy-800">Langkah 4 • Menyimpulkan Isi Bacaan</span>
+                          <p class="text-xs sm:text-sm text-slate-700 mt-1">Menulis kesimpulan singkat menggunakan bahasa sendiri tentang dinamika ekonomi nelayan pesisir.</p>
+                        </div>
+                      </div>
+                    </div>
+                  ` : ''}
+
+                  ${appState.solorTab === 'numerasi' ? `
+                    <div class="space-y-3">
+                      <div class="flex flex-wrap items-center justify-between gap-2">
+                        <h4 class="font-display font-extrabold text-base text-navy-900">Tabel &amp; Diagram Simulasi Hasil Tangkapan Ikan (kg):</h4>
+                        <span class="text-[11px] font-bold px-2.5 py-0.5 rounded bg-amber-100 text-amber-900">Data Simulasi Pembelajaran</span>
+                      </div>
+
+                      <div class="grid grid-cols-1 md:grid-cols-2 gap-3 items-center">
+                        <!-- Tabel Data -->
+                        <div class="overflow-x-auto border border-slate-200 rounded-xl">
+                          <table class="w-full text-xs text-left">
+                            <thead class="bg-navy-900 text-white">
+                              <tr>
+                                <th class="p-2">Hari</th>
+                                <th class="p-2">Tongkol</th>
+                                <th class="p-2">Cakalang</th>
+                                <th class="p-2 font-extrabold">Total (kg)</th>
+                              </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-200">
+                              <tr><td class="p-2 font-semibold">Senin</td><td class="p-2">20 kg</td><td class="p-2">15 kg</td><td class="p-2 font-bold text-navy-900">35 kg</td></tr>
+                              <tr><td class="p-2 font-semibold">Selasa</td><td class="p-2">18 kg</td><td class="p-2">10 kg</td><td class="p-2 font-bold text-navy-900">28 kg</td></tr>
+                              <tr class="bg-emerald-50"><td class="p-2 font-semibold">Rabu</td><td class="p-2">25 kg</td><td class="p-2">20 kg</td><td class="p-2 font-extrabold text-eduGreen-700">45 kg</td></tr>
+                              <tr><td class="p-2 font-semibold">Kamis</td><td class="p-2">22 kg</td><td class="p-2">15 kg</td><td class="p-2 font-bold text-navy-900">37 kg</td></tr>
+                            </tbody>
+                          </table>
+                        </div>
+
+                        <!-- Diagram Batang Sederhana -->
+                        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3">
+                          <p class="text-[11px] font-bold text-slate-500 mb-2">Diagram Total Tangkapan (kg)</p>
+                          <div class="space-y-2 text-xs font-bold">
+                            <div>
+                              <div class="flex justify-between"><span>Senin</span><span>35 kg</span></div>
+                              <div class="w-full h-2.5 bg-slate-200 rounded-full"><div class="h-full bg-navy-800 rounded-full" style="width:70%"></div></div>
+                            </div>
+                            <div>
+                              <div class="flex justify-between"><span>Selasa</span><span>28 kg</span></div>
+                              <div class="w-full h-2.5 bg-slate-200 rounded-full"><div class="h-full bg-navy-800 rounded-full" style="width:56%"></div></div>
+                            </div>
+                            <div>
+                              <div class="flex justify-between text-eduGreen-700"><span>Rabu</span><span>45 kg</span></div>
+                              <div class="w-full h-2.5 bg-slate-200 rounded-full"><div class="h-full bg-eduGreen-600 rounded-full" style="width:90%"></div></div>
+                            </div>
+                            <div>
+                              <div class="flex justify-between"><span>Kamis</span><span>37 kg</span></div>
+                              <div class="w-full h-2.5 bg-slate-200 rounded-full"><div class="h-full bg-eduOrange-500 rounded-full" style="width:74%"></div></div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-2.5 text-xs text-emerald-950">
+                        <strong>Aktivitas Numerasi Murid:</strong> (1) Membaca tabel hasil tangkapan ikan, (2) Menghitung jumlah total 4 hari = <strong>145 kg</strong>, (3) Membandingkan selisih hari Rabu &amp; Selasa (<strong>17 kg</strong>), (4) Membuat &amp; membaca diagram sederhana.
+                      </div>
+                    </div>
+                  ` : ''}
+
+                  ${appState.solorTab === 'mapel' ? `
+                    <div class="space-y-3">
+                      <h4 class="font-display font-extrabold text-base text-navy-900">Klik Mata Pelajaran untuk Melihat Contoh Penerapan:</h4>
+                      <div class="flex flex-wrap gap-2">
+                        ${['IPA', 'IPS', 'Bahasa Indonesia', 'Matematika'].map(m => `
+                          <button onclick="setSelectedMapel('${m}')" class="px-3.5 py-2 rounded-xl text-xs font-extrabold border transition ${appState.selectedMapel === m ? 'bg-eduOrange-600 text-white border-eduOrange-700 shadow' : 'bg-slate-50 hover:bg-orange-50 text-slate-800 border-slate-200'}">
+                            ${m}
+                          </button>
+                        `).join('')}
+                      </div>
+
+                      <div class="bg-orange-50/70 border border-orange-200 rounded-2xl p-4">
+                        <h5 class="font-display font-extrabold text-base text-eduOrange-800">${curMapel.title}</h5>
+                        <p class="text-xs sm:text-sm text-slate-800 mt-1.5 leading-relaxed">${curMapel.desc}</p>
+                        <div class="mt-2.5 pt-2.5 border-t border-orange-200 text-xs font-semibold text-navy-900">
+                          <strong>Contoh Aktivitas Kelas:</strong> ${curMapel.activity}
+                        </div>
+                      </div>
+                    </div>
+                  ` : ''}
+                </div>
+              </div>
+
+              <!-- Ringkasan Pesan Kunci -->
+              <div class="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+                <span>Konteks lokal Pulau Solor membuat materi lebih dekat &amp; bermakna bagi murid.</span>
+                <span class="font-bold text-navy-900">Semua Guru = Guru Litnum</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    /**
+     * ----------------------------------------------------------------------------
+     * BAGIAN 1 - HALAMAN 5 (INDEX 6): KOMITMEN PENGUATAN LITNUM
+     * ----------------------------------------------------------------------------
+     */
+    function addLitnumCommitment(e) {
+      e.preventDefault();
+      const nameInput = document.getElementById('litnum-teacher-name');
+      const ideaInput = document.getElementById('litnum-custom-idea');
+      const checkboxes = document.querySelectorAll('input[name="litnum-choice"]:checked');
+
+      const choices = Array.from(checkboxes).map(cb => cb.value);
+      const customIdea = ideaInput.value.trim();
+      const teacherName = nameInput.value.trim() || 'Guru SMPN Satap Wulublolong';
+
+      if (choices.length === 0 && !customIdea) {
+        showToast('Silakan pilih minimal satu komitmen atau tuliskan gagasan Anda.');
+        return;
+      }
+
+      appState.litnumCommitments.unshift({
+        id: Date.now(),
+        teacher: teacherName,
+        choices,
+        idea: customIdea,
+        time: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })
+      });
+
+      localStorage.setItem(STORAGE_KEYS.LITNUM_COMMITMENTS, JSON.stringify(appState.litnumCommitments));
+      showToast('Komitmen penguatan Litnum berhasil ditambahkan ke papan!');
+      renderCurrentPage();
+    }
+
+    function deleteLitnumCommitment(id) {
+      appState.litnumCommitments = appState.litnumCommitments.filter(item => item.id !== id);
+      localStorage.setItem(STORAGE_KEYS.LITNUM_COMMITMENTS, JSON.stringify(appState.litnumCommitments));
+      renderCurrentPage();
+    }
+
+    function renderPage6LitnumKomitmen() {
+      return `
+        <div class="flex-1 bg-slate-50 p-4 sm:p-6 lg:p-8 flex flex-col justify-between gap-4">
+          <!-- Header -->
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <span class="px-3 py-1 rounded-lg bg-eduGreen-100 text-eduGreen-800 font-bold text-xs uppercase tracking-wider">
+                Bagian 1 • Halaman 5 • Papan Komitmen Interaktif
+              </span>
+              <h2 class="font-display font-extrabold text-xl sm:text-3xl text-navy-900 mt-1">
+                “APA PERUBAHAN YANG AKAN KITA MULAI SEBAGAI GURU?”
+              </h2>
+            </div>
+
+            <!-- Tombol Wajib Lanjut ke Digitalisasi Pembelajaran -->
+            <button onclick="goToPage(7)" class="btn-touch px-5 py-3 rounded-2xl bg-gradient-to-r from-eduOrange-500 to-eduOrange-600 hover:from-eduOrange-600 hover:to-eduOrange-700 text-white font-display font-extrabold text-xs sm:text-sm shadow-lg flex items-center gap-2">
+              <span>LANJUT KE DIGITALISASI PEMBELAJARAN</span>
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
+            </button>
+          </div>
+
+          <!-- Grid Form Komitmen & Dinding Kartu Komitmen -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 flex-1 items-stretch">
+            <!-- Kiri: Formulir Pilihan & Gagasan Guru -->
+            <form onsubmit="addLitnumCommitment(event)" class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col justify-between gap-3">
+              <div class="space-y-3">
+                <h3 class="font-display font-extrabold text-base text-navy-900">Tulis Komitmen Anda:</h3>
+
+                <div>
+                  <label class="block text-xs font-bold text-slate-600 mb-1">Nama Guru / Mata Pelajaran (Opsional)</label>
+                  <input id="litnum-teacher-name" type="text" placeholder="Contoh: Ibu Maria - Guru IPA" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-navy-800"/>
+                </div>
+
+                <div>
+                  <label class="block text-xs font-bold text-slate-600 mb-1.5">Pilih Aksi Utama yang Akan Dimulai:</label>
+                  <div class="space-y-2">
+                    <label class="flex items-start gap-2.5 p-2.5 rounded-xl bg-blue-50/70 border border-blue-200 cursor-pointer hover:bg-blue-100/60">
+                      <input type="checkbox" name="litnum-choice" value="Mengintegrasikan literasi dan numerasi dalam RPM." class="mt-1 w-4 h-4 accent-navy-900"/>
+                      <span class="text-xs sm:text-sm font-semibold text-navy-900">Mengintegrasikan literasi dan numerasi dalam RPM.</span>
+                    </label>
+                    <label class="flex items-start gap-2.5 p-2.5 rounded-xl bg-emerald-50/70 border border-emerald-200 cursor-pointer hover:bg-emerald-100/60">
+                      <input type="checkbox" name="litnum-choice" value="Membiasakan membaca 15 menit sebelum KBM." class="mt-1 w-4 h-4 accent-eduGreen-600"/>
+                      <span class="text-xs sm:text-sm font-semibold text-navy-900">Membiasakan membaca 15 menit sebelum KBM.</span>
+                    </label>
+                    <label class="flex items-start gap-2.5 p-2.5 rounded-xl bg-orange-50/70 border border-orange-200 cursor-pointer hover:bg-orange-100/60">
+                      <input type="checkbox" name="litnum-choice" value="Mengembangkan pojok baca di kelas." class="mt-1 w-4 h-4 accent-eduOrange-600"/>
+                      <span class="text-xs sm:text-sm font-semibold text-navy-900">Mengembangkan pojok baca di kelas.</span>
+                    </label>
+                  </div>
+                </div>
+
+                <div>
+                  <label class="block text-xs font-bold text-slate-600 mb-1">Komitmen atau Gagasan Konkret Tambahan:</label>
+                  <textarea id="litnum-custom-idea" rows="2" placeholder="Tuliskan langkah konkret yang akan diterapkan di kelas..." class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-navy-800"></textarea>
+                </div>
+              </div>
+
+              <button type="submit" class="btn-touch w-full py-3 rounded-xl bg-navy-900 hover:bg-navy-800 text-white font-display font-bold text-sm shadow">
+                + Tempelkan ke Papan Komitmen
+              </button>
+            </form>
+
+            <!-- Kanan: Dinding Papan Komitmen Guru -->
+            <div class="lg:col-span-7 bg-navy-950 rounded-2xl p-5 text-white flex flex-col justify-between shadow-inner">
+              <div class="flex items-center justify-between pb-3 border-b border-white/10">
+                <div>
+                  <h3 class="font-display font-extrabold text-base sm:text-lg text-emerald-300">
+                    Dinding Komitmen Guru SMPN Satap Wulublolong
+                  </h3>
+                  <p class="text-xs text-slate-300">Tersimpan otomatis di perangkat untuk dokumentasi pengimbasan</p>
+                </div>
+                <span class="px-3 py-1 rounded-full bg-white/10 text-xs font-extrabold">
+                  ${appState.litnumCommitments.length} Komitmen
+                </span>
+              </div>
+
+              <div class="flex-1 overflow-y-auto custom-scroll py-3 max-h-72 grid grid-cols-1 sm:grid-cols-2 gap-3 content-start">
+                ${appState.litnumCommitments.length === 0 ? `
+                  <div class="sm:col-span-2 text-center py-10 px-4 border-2 border-dashed border-white/15 rounded-2xl text-slate-300">
+                    <p class="font-bold text-sm">Belum ada kartu komitmen yang ditempelkan.</p>
+                    <p class="text-xs mt-1 text-slate-400">Ajak bapak/ibu guru memilih aksi nyata dan menuliskan gagasannya di formulir sebelah kiri.</p>
+                  </div>
+                ` : appState.litnumCommitments.map(item => `
+                  <div class="bg-amber-100 text-slate-900 rounded-2xl p-3.5 shadow-md flex flex-col justify-between border-t-4 border-eduOrange-500">
+                    <div>
+                      <div class="flex items-center justify-between gap-2 mb-1.5">
+                        <span class="font-display font-extrabold text-xs text-navy-900 truncate">${escapeHTML(item.teacher)}</span>
+                        <button onclick="deleteLitnumCommitment(${item.id})" title="Hapus" class="text-xs text-slate-500 hover:text-red-600 font-bold">✕</button>
+                      </div>
+                      ${item.choices.length > 0 ? `
+                        <ul class="space-y-1 mb-2">
+                          ${item.choices.map(c => `<li class="text-[11px] font-bold text-eduGreen-800 bg-white/70 px-2 py-0.5 rounded">✓ ${escapeHTML(c)}</li>`).join('')}
+                        </ul>
+                      ` : ''}
+                      ${item.idea ? `<p class="text-xs text-slate-800 italic">“${escapeHTML(item.idea)}”</p>` : ''}
+                    </div>
+                    <p class="text-[10px] text-slate-500 text-right mt-2">Pukul ${item.time}</p>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    /**
+     * ----------------------------------------------------------------------------
+     * BAGIAN 2 - PENGANTAR (INDEX 7): DIGITALISASI PEMBELAJARAN
+     * ----------------------------------------------------------------------------
+     */
+    function renderPage7DigitalPengantar() {
+      const menus = [
+        {
+          num: '01',
+          title: 'Pembuatan Papan Interaktif',
+          desc: 'Merancang media presentasi & aktivitas kelas yang partisipatif dan terstruktur.',
+          targetPage: 8,
+          color: 'bg-navy-900'
+        },
+        {
+          num: '02',
+          title: 'Pembuatan RPM Satu Lembar',
+          desc: 'Menyusun rancangan pembelajaran mendalam yang ringkas, sistematis, dan aplikatif.',
+          targetPage: 9,
+          color: 'bg-eduGreen-600'
+        },
+        {
+          num: '03',
+          title: 'Pembuatan RPM Terintegrasi Litnum Melalui Aplikasi Cloud',
+          desc: 'Memanfaatkan aplikasi berbasis cloud dan bantuan AI untuk merancang pembelajaran Litnum.',
+          targetPage: 10,
+          color: 'bg-eduOrange-600'
+        },
+        {
+          num: '04',
+          title: 'Pembuatan Video Pembelajaran',
+          desc: 'Menghadirkan visualisasi nyata konteks Pulau Solor untuk memperkuat pemahaman murid.',
+          targetPage: 11,
+          color: 'bg-sky-700'
+        }
+      ];
+
+      return `
+        <div class="flex-1 bg-gradient-to-br from-navy-950 via-navy-900 to-navy-800 text-white p-5 sm:p-8 lg:p-10 flex flex-col justify-between gap-5">
+          <!-- Kutipan Pengantar Utama -->
+          <div class="max-w-4xl mx-auto text-center space-y-3">
+            <span class="inline-block px-4 py-1.5 rounded-full bg-eduOrange-500/20 border border-eduOrange-400/40 text-eduOrange-300 font-bold text-xs uppercase tracking-widest">
+              Bagian 2 • Transformasi Digital di Kelas
+            </span>
+            <h2 class="font-display font-extrabold text-xl sm:text-3xl lg:text-4xl leading-snug text-white">
+              “TEKNOLOGI BUKAN SEKADAR ALAT BANTU, MELAINKAN SARANA UNTUK MENCIPTAKAN PEMBELAJARAN YANG LEBIH INTERAKTIF, KREATIF, DAN BERMAKNA.”
+            </h2>
+          </div>
+
+          <!-- Empat Menu Praktik Digitalisasi Pembelajaran -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 max-w-6xl w-full mx-auto my-auto">
+            ${menus.map(m => `
+              <button onclick="goToPage(${m.targetPage})" class="btn-touch text-left bg-white text-slate-900 rounded-3xl p-5 shadow-xl hover:shadow-2xl border-2 border-transparent hover:border-eduOrange-400 flex flex-col justify-between group">
+                <div>
+                  <div class="flex items-center justify-between mb-4">
+                    <span class="w-11 h-11 rounded-2xl ${m.color} text-white font-display font-extrabold text-base flex items-center justify-center shadow">
+                      ${m.num}
+                    </span>
+                    <span class="text-xs font-bold text-slate-400 group-hover:text-eduOrange-600 transition">Buka →</span>
+                  </div>
+                  <h3 class="font-display font-extrabold text-base sm:text-lg text-navy-900 leading-snug mb-2">
+                    ${m.title}
+                  </h3>
+                  <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                    ${m.desc}
+                  </p>
+                </div>
+                <div class="mt-4 pt-3 border-t border-slate-100 text-xs font-extrabold text-eduGreen-700">
+                  Pelajari Praktik ${m.num} →
+                </div>
+              </button>
+            `).join('')}
+          </div>
+
+          <!-- Pintasan ke Demonstrasi & RTL -->
+          <div class="flex flex-wrap items-center justify-center gap-4 text-xs sm:text-sm">
+            <button onclick="goToPage(12)" class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 font-bold text-sky-200">
+              Langsung ke Halaman Demonstrasi Praktik (Hal. 5)
+            </button>
+            <button onclick="goToPage(13)" class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 font-bold text-emerald-300">
+              Refleksi &amp; Rencana Tindak Lanjut (Hal. 6)
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    /**
+     * ----------------------------------------------------------------------------
+     * BAGIAN 2 - HALAMAN 1 (INDEX 8): PEMBUATAN PAPAN INTERAKTIF
+     * ----------------------------------------------------------------------------
+     */
+    function selectBoardFeature(idx) {
+      appState.selectedBoardFeature = idx;
+      renderCurrentPage();
+    }
+
+    function answerMiniBoardQuiz(val) {
+      appState.miniBoardQuiz = val;
+      renderCurrentPage();
+    }
+
+    function renderPage8DigitalPapan() {
+      const components = [
+        { name: 'Menu materi', desc: 'Daftar topik yang dapat diklik langsung sehingga alur belajar fleksibel dan terstruktur.' },
+        { name: 'Tombol navigasi', desc: 'Tombol Beranda, Sebelumnya, dan Berikutnya agar guru mudah mengendalikan layar dari laptop atau smartboard.' },
+        { name: 'Gambar dan ilustrasi', desc: 'Visual kontekstual yang membantu murid membayangkan konsep abstrak secara konkret.' },
+        { name: 'Video pembelajaran', desc: 'Tayangan singkat yang menghadirkan fenomena nyata langsung ke dalam ruang kelas.' },
+        { name: 'Kuis interaktif', desc: 'Pertanyaan cepat berumpan balik langsung untuk mengecek pemahaman murid di tengah pelajaran.' },
+        { name: 'Aktivitas peserta didik', desc: 'Tugas kolaboratif seperti mengelompokkan data, membaca tabel, atau menulis gagasan.' },
+        { name: 'Refleksi', desc: 'Ruang penutup untuk merekam kesimpulan dan perasaan belajar murid di akhir sesi.' }
+      ];
+
+      const steps = [
+        'Menentukan materi dan tujuan pembelajaran.',
+        'Menyusun alur penyajian materi.',
+        'Mendesain tampilan papan interaktif.',
+        'Memasukkan gambar, video, dan aktivitas.',
+        'Membuat tombol navigasi.',
+        'Menguji dan menggunakan aplikasi.'
+      ];
+
+      const activeComp = components[appState.selectedBoardFeature];
+
+      return `
+        <div class="flex-1 bg-slate-50 p-4 sm:p-6 lg:p-7 flex flex-col justify-between gap-4">
+          <!-- Header -->
+          <div>
+            <span class="px-3 py-1 rounded-lg bg-navy-900 text-white font-bold text-xs uppercase tracking-wider">
+              Bagian 2 • Halaman 1 • Media Interaktif Kelas
+            </span>
+            <h2 class="font-display font-extrabold text-xl sm:text-3xl text-navy-900 mt-1">
+              PEMBUATAN PAPAN INTERAKTIF PEMBELAJARAN
+            </h2>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 flex-1 items-stretch">
+            <!-- Kiri (5 Kolom): Pengertian, Manfaat & 6 Langkah Pembuatan -->
+            <div class="lg:col-span-5 flex flex-col gap-3">
+              <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+                <h3 class="font-display font-extrabold text-sm sm:text-base text-navy-900 mb-1.5">Pengertian &amp; Manfaat</h3>
+                <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                  <strong>Papan Interaktif</strong> adalah media pembelajaran digital berbasis layar sentuh atau proyektor yang memadukan teks, visual, multimedia, dan aktivitas partisipatif. Manfaatnya: meningkatkan fokus murid, mempermudah visualisasi konsep, dan mengubah presentasi satu arah menjadi dialog aktif.
+                </p>
+              </div>
+
+              <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex-1">
+                <h3 class="font-display font-extrabold text-sm sm:text-base text-navy-900 mb-2.5">6 Langkah Pembuatan Papan Interaktif:</h3>
+                <div class="space-y-2">
+                  ${steps.map((s, i) => `
+                    <div class="flex items-center gap-2.5 p-2 rounded-xl bg-slate-50 border border-slate-200">
+                      <span class="w-6 h-6 rounded-lg bg-eduOrange-600 text-white font-display font-extrabold text-xs flex items-center justify-center shrink-0">${i + 1}</span>
+                      <span class="text-xs sm:text-sm font-semibold text-slate-800">${s}</span>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+            </div>
+
+            <!-- Kanan (7 Kolom): Contoh Interaktif Komponen Papan Interaktif -->
+            <div class="lg:col-span-7 bg-navy-900 text-white rounded-2xl p-4 sm:p-5 shadow-lg flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between mb-3">
+                  <span class="text-xs font-extrabold uppercase tracking-wider text-eduOrange-300">Simulasi Anatomi Papan Interaktif (Klik Komponen)</span>
+                  <span class="text-[11px] bg-white/10 px-2.5 py-1 rounded-lg">7 Elemen Utama</span>
+                </div>
+
+                <!-- 7 Tombol Komponen -->
+                <div class="flex flex-wrap gap-1.5 mb-4">
+                  ${components.map((c, idx) => `
+                    <button onclick="selectBoardFeature(${idx})" class="btn-touch px-3 py-1.5 rounded-xl text-xs font-bold transition ${idx === appState.selectedBoardFeature ? 'bg-eduGreen-500 text-navy-950 shadow' : 'bg-white/10 hover:bg-white/20 text-white'}">
+                      ${c.name}
+                    </button>
+                  `).join('')}
+                </div>
+
+                <!-- Kotak Penjelasan Komponen Terpilih -->
+                <div class="bg-white/10 border border-white/15 rounded-2xl p-4 mb-3">
+                  <h4 class="font-display font-extrabold text-base text-emerald-300">${activeComp.name}</h4>
+                  <p class="text-xs sm:text-sm text-slate-100 mt-1 leading-relaxed">${activeComp.desc}</p>
+                </div>
+              </div>
+
+              <!-- Contoh Mini Kuis & Refleksi Langsung di Dalam Papan -->
+              <div class="bg-white text-slate-900 rounded-2xl p-3.5">
+                <p class="text-xs font-extrabold text-navy-900 mb-1.5">Contoh Mini Kuis Interaktif di dalam Papan:</p>
+                <p class="text-xs text-slate-700 mb-2">Apa langkah pertama sebelum mendesain tampilan papan interaktif?</p>
+                <div class="flex flex-wrap gap-2">
+                  <button onclick="answerMiniBoardQuiz(true)" class="px-3 py-1.5 rounded-lg text-xs font-bold border ${appState.miniBoardQuiz === true ? 'bg-eduGreen-600 text-white border-eduGreen-700' : 'bg-slate-100 border-slate-300'}">
+                    Menentukan materi &amp; tujuan pembelajaran ✓
+                  </button>
+                  <button onclick="answerMiniBoardQuiz(false)" class="px-3 py-1.5 rounded-lg text-xs font-bold border ${appState.miniBoardQuiz === false ? 'bg-red-100 text-red-800 border-red-300' : 'bg-slate-100 border-slate-300'}">
+                    Langsung mempublikasikan aplikasi
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    /**
+     * ----------------------------------------------------------------------------
+     * BAGIAN 2 - HALAMAN 2 (INDEX 9): PEMBUATAN RPM SATU LEMBAR
+     * ----------------------------------------------------------------------------
+     */
+    function setRpmSubject(subj) {
+      appState.rpmSubject = subj;
+      renderCurrentPage();
+    }
+
+    function renderPage9DigitalRpmSatuLembar() {
+      const examples = {
+        'IPA': {
+          identitas: 'SMPN Satap Wulublolong • Kelas VII • IPA • 2 x 40 Menit',
+          tujuan: 'Peserta didik mampu menganalisis interaksi makhluk hidup di ekosistem pesisir Pulau Solor melalui bacaan informasi dan data pengamatan.',
+          dimensi: 'Bernalar Kritis, Mandiri, Gotong Royong',
+          pedagogis: 'Pembelajaran Berbasis Masalah (Problem-Based Learning) & Diskusi Kelompok',
+          lingkungan: 'Ruang kelas dengan Pojok Baca & lingkungan pesisir sekitar sekolah',
+          digital: 'Papan Interaktif & Tayangan Video Ekosistem Laut Solor',
+          pengalaman: 'Memahami (membaca teks ekosistem) → Mengaplikasi (mengolah tabel populasi ikan) → Merefleksi (menyimpulkan dampak sampah laut)',
+          prinsip: 'Berkesadaran (fokus tujuan), Bermakna (konteks laut Solor), Menggembirakan (kuis kelompok)',
+          asesmen: 'Asesmen awal (pertanyaan pemantik), Formatif (LKPD tabel & infografis), Sumatif (kesimpulan lisan/tulis)'
+        },
+        'IPS': {
+          identitas: 'SMPN Satap Wulublolong • Kelas VIII • IPS • 2 x 40 Menit',
+          tujuan: 'Peserta didik mampu mengidentifikasi potensi ekonomi maritim Kecamatan Solor Timur serta membandingkan data hasil produksi perikanan.',
+          dimensi: 'Bernalar Kritis, Kreatif, Berkebinekaan Global',
+          pedagogis: 'Inquiry Learning & Studi Kasus Kontekstual',
+          lingkungan: 'Kelas kolaboratif & wawancara singkat pelaku usaha lokal',
+          digital: 'Infografis digital & lembar kerja kolaboratif',
+          pengalaman: 'Memahami (artikel ekonomi pesisir) → Mengaplikasi (menghitung selisih hasil jual tangkapan) → Merefleksi (ide penguatan ekonomi lokal)',
+          prinsip: 'Berkesadaran, Bermakna, Menggembirakan',
+          asesmen: 'Observasi diskusi, penilaian analisis tabel ekonomi, dan refleksi diri'
+        },
+        'Bahasa Indonesia': {
+          identitas: 'SMPN Satap Wulublolong • Kelas VII • Bahasa Indonesia • 2 x 40 Menit',
+          tujuan: 'Peserta didik mampu menemukan gagasan utama dan menyimpulkan informasi dari teks laporan hasil observasi bertema budaya bahari Solor.',
+          dimensi: 'Komunikatif, Bernalar Kritis, Mandiri',
+          pedagogis: 'Membaca terbimbing & diskusi pasangan (Think-Pair-Share)',
+          lingkungan: 'Sudut baca kelas yang nyaman dan kaya bahan bacaan lokal',
+          digital: 'Papan interaktif teks digital & rekaman audio narasi',
+          pengalaman: 'Memahami (membaca 15 menit & membedah paragraf) → Mengaplikasi (menulis ringkasan informasi) → Merefleksi (berbagi cerita isi bacaan)',
+          prinsip: 'Berkesadaran, Bermakna, Menggembirakan',
+          asesmen: 'Rubrik ringkasan teks, keaktifan menceritakan kembali isi bacaan'
+        }
+      };
+
+      const cur = examples[appState.rpmSubject];
+
+      return `
+        <div class="flex-1 bg-slate-50 p-4 sm:p-6 lg:p-7 flex flex-col justify-between gap-3">
+          <!-- Header -->
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span class="px-3 py-1 rounded-lg bg-eduGreen-100 text-eduGreen-800 font-bold text-xs uppercase tracking-wider">
+                Bagian 2 • Halaman 2 • Perencanaan Pembelajaran Mendalam
+              </span>
+              <h2 class="font-display font-extrabold text-xl sm:text-3xl text-navy-900 mt-1">
+                PEMBUATAN RPM SATU LEMBAR
+              </h2>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-600 max-w-md">
+              <strong>Konsep RPM:</strong> Rancangan Pembelajaran Mendalam yang ringkas, sistematis, dan mengarahkan guru menghadirkan pengalaman belajar bermakna.
+            </p>
+          </div>
+
+          <!-- Lembar Contoh RPM Satu Lembar Interaktif -->
+          <div class="bg-white rounded-2xl border-2 border-navy-900/15 shadow-md p-4 sm:p-5 flex-1 flex flex-col justify-between">
+            <!-- Pemilih Contoh Mata Pelajaran -->
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-200">
+              <span class="font-display font-extrabold text-sm text-navy-900">Contoh Struktur RPM Satu Lembar Lintas Mapel:</span>
+              <div class="flex gap-1.5">
+                ${['IPA', 'IPS', 'Bahasa Indonesia'].map(s => `
+                  <button onclick="setRpmSubject('${s}')" class="px-3 py-1.5 rounded-xl text-xs font-extrabold transition ${appState.rpmSubject === s ? 'bg-navy-900 text-white shadow' : 'bg-slate-100 hover:bg-slate-200 text-slate-700'}">
+                    Mapel ${s}
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+
+            <!-- 9 Komponen Wajib RPM Satu Lembar -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5 my-3 text-xs">
+              <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+                <span class="font-extrabold text-navy-900 block">1. Identitas</span>
+                <p class="text-slate-700 mt-0.5">${cur.identitas}</p>
+              </div>
+              <div class="p-2.5 rounded-xl bg-blue-50/70 border border-blue-200">
+                <span class="font-extrabold text-navy-900 block">2. Tujuan Pembelajaran</span>
+                <p class="text-slate-700 mt-0.5">${cur.tujuan}</p>
+              </div>
+              <div class="p-2.5 rounded-xl bg-emerald-50/70 border border-emerald-200">
+                <span class="font-extrabold text-eduGreen-800 block">3. Dimensi Profil Lulusan</span>
+                <p class="text-slate-700 mt-0.5">${cur.dimensi}</p>
+              </div>
+
+              <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+                <span class="font-extrabold text-navy-900 block">4. Praktik Pedagogis</span>
+                <p class="text-slate-700 mt-0.5">${cur.pedagogis}</p>
+              </div>
+              <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+                <span class="font-extrabold text-navy-900 block">5. Lingkungan Pembelajaran</span>
+                <p class="text-slate-700 mt-0.5">${cur.lingkungan}</p>
+              </div>
+              <div class="p-2.5 rounded-xl bg-orange-50/70 border border-orange-200">
+                <span class="font-extrabold text-eduOrange-800 block">6. Pemanfaatan Digital</span>
+                <p class="text-slate-700 mt-0.5">${cur.digital}</p>
+              </div>
+
+              <div class="p-2.5 rounded-xl bg-navy-900 text-white md:col-span-2">
+                <span class="font-extrabold text-emerald-300 block">7. Pengalaman Belajar (Memahami, Mengaplikasi, Merefleksi)</span>
+                <p class="text-slate-100 mt-0.5">${cur.pengalaman}</p>
+              </div>
+              <div class="p-2.5 rounded-xl bg-eduGreen-700 text-white">
+                <span class="font-extrabold text-amber-200 block">8. Prinsip Pembelajaran</span>
+                <p class="text-white mt-0.5">${cur.prinsip}</p>
+              </div>
+
+              <div class="p-2.5 rounded-xl bg-slate-100 border border-slate-300 md:col-span-3 flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <span class="font-extrabold text-navy-900">9. Asesmen Pembelajaran: </span>
+                  <span class="text-slate-700">${cur.asesmen}</span>
+                </div>
+                <span class="px-2.5 py-0.5 rounded bg-eduGreen-100 text-eduGreen-800 font-bold">Ringkas • 1 Halaman</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    /**
+     * ----------------------------------------------------------------------------
+     * BAGIAN 2 - HALAMAN 3 (INDEX 10): PEMBUATAN RPM TERINTEGRASI LITNUM MELALUI CLOUD
+     * ----------------------------------------------------------------------------
+     */
+    function triggerAiSimulation() {
+      appState.aiSimulated = !appState.aiSimulated;
+      renderCurrentPage();
+    }
+
+    function renderPage10DigitalRpmCloud() {
+      const cloudSteps = [
+        'Menentukan mata pelajaran dan materi.',
+        'Memasukkan CP dan tujuan pembelajaran.',
+        'Menentukan aktivitas literasi.',
+        'Menentukan aktivitas numerasi.',
+        'Memasukkan prinsip dan pengalaman belajar mendalam.',
+        'Menghasilkan rancangan RPM.',
+        'Meninjau dan mengedit hasil.',
+        'Menyimpan dan membagikan dokumen melalui cloud.'
+      ];
+
+      return `
+        <div class="flex-1 bg-slate-50 p-4 sm:p-6 lg:p-7 flex flex-col justify-between gap-3">
+          <!-- Header -->
+          <div>
+            <span class="px-3 py-1 rounded-lg bg-eduOrange-100 text-eduOrange-800 font-bold text-xs uppercase tracking-wider">
+              Bagian 2 • Halaman 3 • Kolaborasi Cloud &amp; Bantuan AI
+            </span>
+            <h2 class="font-display font-extrabold text-xl sm:text-3xl text-navy-900 mt-1">
+              PEMBUATAN RPM TERINTEGRASI LITNUM MELALUI APLIKASI CLOUD
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-600 mt-0.5">
+              Aplikasi berbasis cloud (seperti Google Docs, Canva, atau generator RPM berbasis web) memudahkan guru menyusun, menyimpan, dan berbagi rancangan pembelajaran secara kolaboratif kapan saja.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 flex-1 items-stretch">
+            <!-- Kiri (6 Kolom): 8 Alur Penyusunan -->
+            <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col justify-between">
+              <h3 class="font-display font-extrabold text-sm sm:text-base text-navy-900 mb-2">
+                8 Alur Penyusunan RPM Litnum Berbasis Cloud:
+              </h3>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 my-auto">
+                ${cloudSteps.map((step, i) => `
+                  <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 flex items-start gap-2.5">
+                    <span class="w-6 h-6 rounded-lg bg-navy-900 text-white font-display font-extrabold text-xs flex items-center justify-center shrink-0">${i + 1}</span>
+                    <span class="text-xs font-semibold text-slate-800 leading-snug">${step}</span>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+
+            <!-- Kanan (6 Kolom): Contoh Penggunaan AI & Peringatan Validasi Guru -->
+            <div class="lg:col-span-6 flex flex-col justify-between gap-3">
+              <div class="bg-navy-900 text-white rounded-2xl p-4 sm:p-5 shadow-md flex-1 flex flex-col justify-between">
+                <div>
+                  <div class="flex items-center justify-between gap-2 mb-2">
+                    <span class="px-2.5 py-1 rounded-lg bg-sky-500/20 text-sky-300 text-xs font-bold">Contoh Bantuan Teknologi AI</span>
+                    <button onclick="triggerAiSimulation()" class="btn-touch px-3 py-1.5 rounded-xl bg-eduGreen-600 hover:bg-eduGreen-500 text-white text-xs font-bold">
+                      ${appState.aiSimulated ? 'Lihat Contoh Prompt' : 'Simulasikan Draf AI →'}
+                    </button>
+                  </div>
+
+                  ${!appState.aiSimulated ? `
+                    <div class="bg-white/10 rounded-xl p-3 border border-white/15 text-xs space-y-1.5">
+                      <p class="font-bold text-eduOrange-300">Contoh Perintah (Prompt) ke Asisten AI:</p>
+                      <p class="text-slate-100 italic leading-relaxed">
+                        “Buatkan draf RPM Satu Lembar mata pelajaran IPA kelas VII SMPN Satap Wulublolong tentang Ekosistem Laut Solor yang mengintegrasikan aktivitas literasi membaca teks informasi dan aktivitas numerasi membaca tabel hasil tangkapan ikan, dengan pengalaman belajar memahami, mengaplikasi, dan merefleksi.”
+                      </p>
+                    </div>
+                  ` : `
+                    <div class="bg-emerald-950/90 rounded-xl p-3 border border-emerald-500/30 text-xs space-y-1">
+                      <p class="font-bold text-emerald-300">Contoh Keluaran Draf AI (Siap Ditinjau Guru):</p>
+                      <p class="text-slate-100">• <strong>Literasi:</strong> Murid menganalisis teks bacaan kondisi terumbu karang Solor Timur.</p>
+                      <p class="text-slate-100">• <strong>Numerasi:</strong> Murid menghitung persentase tutupan karang &amp; membandingkan data 2 titik lokasi.</p>
+                      <p class="text-slate-100">• <strong>Cloud:</strong> Disimpan ke Google Drive sekolah agar dapat diedit bersama MGMP sekolah.</p>
+                    </div>
+                  `}
+                </div>
+
+                <!-- Penekanan Wajib: Guru Harus Memeriksa & Menyesuaikan -->
+                <div class="mt-3 bg-amber-400 text-navy-950 rounded-xl p-3.5 shadow">
+                  <p class="font-display font-extrabold text-xs uppercase tracking-wider flex items-center gap-1.5">
+                    <span>⚠️ PRINSIP UTAMA PENGGUNAAN AI</span>
+                  </p>
+                  <p class="text-xs sm:text-sm font-bold mt-1 leading-snug">
+                    Teknologi AI hanyalah alat bantu mempercepat penyusunan draf. Guru wajib memeriksa, memvalidasi, dan menyesuaikan hasil rancangan dengan kondisi serta kebutuhan nyata peserta didik di SMPN Satap Wulublolong.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    /**
+     * ----------------------------------------------------------------------------
+     * BAGIAN 2 - HALAMAN 4 (INDEX 11): PEMBUATAN VIDEO PEMBELAJARAN
+     * Contoh Tema: “KEHIDUPAN NELAYAN DAN AKTIVITAS PENANGKAPAN IKAN DI WILAYAH SOLOR.”
+     * ----------------------------------------------------------------------------
+     */
+    function selectVideoScene(idx) {
+      appState.videoScene = idx;
+      renderCurrentPage();
+    }
+
+    function renderPage11DigitalVideo() {
+      const benefits = [
+        'Menarik perhatian peserta didik.',
+        'Memvisualisasikan materi.',
+        'Menghadirkan situasi nyata.',
+        'Membantu pemahaman konsep.',
+        'Mendukung pembelajaran mandiri.'
+      ];
+
+      const steps = [
+        'Menentukan topik.',
+        'Menyusun naskah.',
+        'Membuat storyboard.',
+        'Menyiapkan gambar dan ilustrasi.',
+        'Menggunakan aplikasi video atau AI.',
+        'Menambahkan narasi dan teks.',
+        'Mengedit dan mengevaluasi video.',
+        'Membagikan video kepada peserta didik.'
+      ];
+
+      const scenes = [
+        {
+          scene: 'Adegan 1 • Pembuka Kontekstual',
+          visual: 'Suasana pagi di pesisir Solor Timur, perahu nelayan bersiap melaut.',
+          narasi: '“Selamat pagi anak-anak hebat SMPN Satap Wulublolong! Pernahkah kalian memperhatikan bagaimana para nelayan di Solor memperkirakan waktu melaut?”'
+        },
+        {
+          scene: 'Adegan 2 • Integrasi Literasi',
+          visual: 'Teks singkat muncul di layar tentang jenis alat tangkap ramah lingkungan & musim ikan.',
+          narasi: '“Mari kita baca informasi berikut dan temukan tiga faktor utama yang memengaruhi hasil tangkapan ikan di Selat Solor.”'
+        },
+        {
+          scene: 'Adegan 3 • Integrasi Numerasi',
+          visual: 'Animasi tabel & grafik batang hasil tangkapan ikan tongkol dan cakalang.',
+          narasi: '“Perhatikan data berikut! Jika hari Senin diperoleh 35 kg dan Rabu 45 kg, berapa selisih peningkatannya?”'
+        },
+        {
+          scene: 'Adegan 4 • Refleksi & Tugas',
+          visual: 'Pertanyaan diskusi tampil di layar untuk dikerjakan secara berkelompok.',
+          narasi: '“Diskusikan bersama kelompokmu, bagaimana cara menjaga kelestarian laut Solor agar tetap lestari!”'
+        }
+      ];
+
+      const curScene = scenes[appState.videoScene];
+
+      return `
+        <div class="flex-1 bg-slate-50 p-4 sm:p-6 lg:p-7 flex flex-col justify-between gap-3">
+          <!-- Header -->
+          <div>
+            <span class="px-3 py-1 rounded-lg bg-sky-100 text-sky-900 font-bold text-xs uppercase tracking-wider">
+              Bagian 2 • Halaman 4 • Produksi Media Audio-Visual
+            </span>
+            <h2 class="font-display font-extrabold text-xl sm:text-3xl text-navy-900 mt-1">
+              PEMBUATAN VIDEO PEMBELAJARAN
+            </h2>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 flex-1 items-stretch">
+            <!-- Kiri (6 Kolom): 5 Manfaat & 8 Tahapan -->
+            <div class="lg:col-span-6 flex flex-col gap-3">
+              <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+                <h3 class="font-display font-extrabold text-sm text-navy-900 mb-2">5 Manfaat Utama Video Pembelajaran:</h3>
+                <div class="flex flex-wrap gap-1.5">
+                  ${benefits.map(b => `
+                    <span class="px-3 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-eduGreen-800 text-xs font-bold">
+                      ✓ ${b}
+                    </span>
+                  `).join('')}
+                </div>
+              </div>
+
+              <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex-1">
+                <h3 class="font-display font-extrabold text-sm text-navy-900 mb-2">8 Tahapan Pembuatan Video Pembelajaran:</h3>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  ${steps.map((st, idx) => `
+                    <div class="flex items-center gap-2 p-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-800">
+                      <span class="w-5 h-5 rounded-md bg-eduOrange-600 text-white font-extrabold flex items-center justify-center shrink-0">${idx + 1}</span>
+                      <span>${st}</span>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+            </div>
+
+            <!-- Kanan (6 Kolom): Contoh Tema & Storyboard Interaktif -->
+            <div class="lg:col-span-6 bg-navy-900 text-white rounded-2xl p-4 sm:p-5 shadow-lg flex flex-col justify-between">
+              <div>
+                <span class="px-3 py-1 rounded-lg bg-eduOrange-500 text-white font-extrabold text-xs">
+                  CONTOH TEMA VIDEO PEMBELAJARAN
+                </span>
+                <h3 class="font-display font-extrabold text-base sm:text-lg text-white mt-2">
+                  “KEHIDUPAN NELAYAN DAN AKTIVITAS PENANGKAPAN IKAN DI WILAYAH SOLOR.”
+                </h3>
+
+                <!-- Pilihan Adegan Storyboard -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 my-3">
+                  ${scenes.map((sc, i) => `
+                    <button onclick="selectVideoScene(${i})" class="btn-touch px-2.5 py-2 rounded-xl text-xs font-bold text-center transition ${appState.videoScene === i ? 'bg-eduGreen-500 text-navy-950 shadow' : 'bg-white/10 hover:bg-white/20 text-white'}">
+                      Adegan ${i + 1}
+                    </button>
+                  `).join('')}
+                </div>
+
+                <!-- Pratinjau Adegan Storyboard -->
+                <div class="bg-white/10 border border-white/15 rounded-2xl p-4 space-y-2.5">
+                  <div class="flex items-center justify-between">
+                    <span class="font-display font-extrabold text-sm text-emerald-300">${curScene.scene}</span>
+                    <span class="text-[11px] bg-black/30 px-2 py-0.5 rounded text-slate-300">Storyboard &amp; Naskah</span>
+                  </div>
+                  <div class="bg-navy-950/70 rounded-xl p-3 border border-white/10">
+                    <p class="text-[11px] font-bold uppercase text-sky-300">Tampilan Visual:</p>
+                    <p class="text-xs sm:text-sm text-white mt-0.5">${curScene.visual}</p>
+                  </div>
+                  <div class="bg-navy-950/70 rounded-xl p-3 border border-white/10">
+                    <p class="text-[11px] font-bold uppercase text-eduOrange-300">Teks Narasi / Suara:</p>
+                    <p class="text-xs sm:text-sm text-slate-100 italic mt-0.5">${curScene.narasi}</p>
+                  </div>
+                </div>
+              </div>
+
+              <p class="text-xs text-slate-300 mt-3">
+                <strong>Tips Praktis:</strong> Guru dapat menyusun naskah &amp; gambar ilustrasi lalu menggabungkannya menggunakan Canva, CapCut, atau aplikasi video AI.
+              </p>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    /**
+     * ----------------------------------------------------------------------------
+     * BAGIAN 2 - HALAMAN 5 (INDEX 12): DEMONSTRASI PRAKTIK DIGITALISASI
+     * PENTING: Tidak menggunakan tautan palsu! Menggunakan tautan yang dimasukkan pemateri.
+     * ----------------------------------------------------------------------------
+     */
+    function saveDemoLink(key) {
+      const input = document.getElementById(`demo-input-${key}`);
+      if (!input) return;
+      const val = input.value.trim();
+      appState.demoLinks[key] = val;
+      localStorage.setItem(STORAGE_KEYS.DEMO_LINKS, JSON.stringify(appState.demoLinks));
+      if (val) {
+        showToast('Tautan karya pemateri berhasil disimpan!');
+      } else {
+        showToast('Kolom tautan dikosongkan.');
+      }
+      renderCurrentPage();
+    }
+
+    function launchDemoLink(key) {
+      const url = (appState.demoLinks[key] || '').trim();
+      if (!url) {
+        showToast('Belum ada tautan yang dimasukkan pemateri. Silakan tempel tautan Anda terlebih dahulu.');
+        const input = document.getElementById(`demo-input-${key}`);
+        if (input) input.focus();
+        return;
+      }
+      const formattedUrl = /^https?:\/\//i.test(url) ? url : `https://${url}`;
+      window.open(formattedUrl, '_blank', 'noopener,noreferrer');
+    }
+
+    function renderPage12DigitalDemo() {
+      const demos = [
+        {
+          key: 'papan',
+          btnLabel: 'DEMO PAPAN INTERAKTIF',
+          desc: 'Tautan aplikasi/file papan interaktif karya pemateri (Canva, Web App, Google Slides, dll.)',
+          color: 'bg-navy-900 hover:bg-navy-800',
+          border: 'border-navy-800/20'
+        },
+        {
+          key: 'rpm1',
+          btnLabel: 'DEMO RPM SATU LEMBAR',
+          desc: 'Tautan dokumen contoh RPM Satu Lembar (Google Drive, Docs, PDF, dll.)',
+          color: 'bg-eduGreen-600 hover:bg-eduGreen-700',
+          border: 'border-eduGreen-600/25'
+        },
+        {
+          key: 'rpmCloud',
+          btnLabel: 'DEMO RPM TERINTEGRASI LITNUM',
+          desc: 'Tautan aplikasi cloud / generator RPM terintegrasi literasi & numerasi',
+          color: 'bg-eduOrange-600 hover:bg-eduOrange-700',
+          border: 'border-eduOrange-600/25'
+        },
+        {
+          key: 'video',
+          btnLabel: 'DEMO VIDEO PEMBELAJARAN',
+          desc: 'Tautan video pembelajaran kontekstual (Google Drive, YouTube, Canva Video, dll.)',
+          color: 'bg-sky-700 hover:bg-sky-800',
+          border: 'border-sky-700/25'
+        }
+      ];
+
+      return `
+        <div class="flex-1 bg-slate-50 p-4 sm:p-6 lg:p-8 flex flex-col justify-between gap-4">
+          <!-- Header -->
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span class="px-3 py-1 rounded-lg bg-eduOrange-100 text-eduOrange-800 font-bold text-xs uppercase tracking-wider">
+                Bagian 2 • Halaman 5 • Unjuk Karya &amp; Praktik Langsung
+              </span>
+              <h2 class="font-display font-extrabold text-xl sm:text-3xl text-navy-900 mt-1">
+                DEMONSTRASI PRAKTIK DIGITALISASI
+              </h2>
+            </div>
+            <div class="bg-blue-50 border border-blue-200 text-navy-900 px-3.5 py-2 rounded-xl text-xs font-semibold max-w-md">
+              <strong>Petunjuk Pemateri:</strong> Masukkan tautan asli hasil karya Anda (Google Drive, Canva, video, atau aplikasi cloud) pada kolom di bawah, lalu klik tombol <strong>DEMO</strong> untuk membukanya.
+            </div>
+          </div>
+
+          <!-- 4 Kartu Demonstrasi dengan Input Tautan Pemateri -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 my-auto">
+            ${demos.map(d => {
+              const savedUrl = appState.demoLinks[d.key] || '';
+              const hasUrl = savedUrl.trim().length > 0;
+              return `
+                <div class="bg-white rounded-2xl border-2 ${d.border} p-5 shadow-sm flex flex-col justify-between gap-3">
+                  <div>
+                    <div class="flex items-center justify-between gap-2 mb-2">
+                      <span class="text-xs font-extrabold px-2.5 py-1 rounded-lg ${hasUrl ? 'bg-eduGreen-100 text-eduGreen-800' : 'bg-slate-100 text-slate-500'}">
+                        ${hasUrl ? '● Tautan Tersimpan' : '○ Menunggu Tautan Pemateri'}
+                      </span>
+                    </div>
+
+                    <button onclick="launchDemoLink('${d.key}')" class="btn-touch w-full py-3.5 px-4 rounded-2xl ${d.color} text-white font-display font-extrabold text-sm sm:text-base shadow-md flex items-center justify-between">
+                      <span>${d.btnLabel}</span>
+                      <span class="text-xs bg-white/20 px-2.5 py-1 rounded-lg">Buka ↗</span>
+                    </button>
+
+                    <p class="text-xs text-slate-600 mt-2">${d.desc}</p>
+                  </div>
+
+                  <!-- Kolom Input Tautan Pemateri -->
+                  <div class="pt-2 border-t border-slate-100">
+                    <label for="demo-input-${d.key}" class="block text-[11px] font-bold text-slate-500 mb-1">
+                      Tautan Hasil Karya Pemateri:
+                    </label>
+                    <div class="flex gap-2">
+                      <input id="demo-input-${d.key}" type="url" value="${escapeHTML(savedUrl)}" placeholder="Tempel tautan Google Drive / Canva / Cloud di sini..." class="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-xs focus:outline-none focus:border-navy-800"/>
+                      <button onclick="saveDemoLink('${d.key}')" class="btn-touch px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-bold text-xs shrink-0">
+                        Simpan
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    /**
+     * ----------------------------------------------------------------------------
+     * BAGIAN 2 - HALAMAN 6 (INDEX 13): REFLEKSI DAN RENCANA TINDAK LANJUT
+     * ----------------------------------------------------------------------------
+     */
+    function addRtlCommitment(e) {
+      e.preventDefault();
+      const teacher = document.getElementById('rtl-teacher-name').value.trim() || 'Guru SMPN Satap Wulublolong';
+      const practice = document.getElementById('rtl-practice-select').value;
+      const plan = document.getElementById('rtl-plan-text').value.trim();
+
+      if (!plan) {
+        showToast('Silakan tuliskan rencana tindak lanjut yang akan diterapkan di kelas.');
+        return;
+      }
+
+      appState.rtlCommitments.unshift({
+        id: Date.now(),
+        teacher,
+        practice,
+        plan,
+        date: new Date().toLocaleDateString('id-ID')
+      });
+
+      localStorage.setItem(STORAGE_KEYS.RTL_COMMITMENTS, JSON.stringify(appState.rtlCommitments));
+      showToast('Komitmen & Rencana Tindak Lanjut berhasil dicatat!');
+      renderCurrentPage();
+    }
+
+    function deleteRtlCommitment(id) {
+      appState.rtlCommitments = appState.rtlCommitments.filter(x => x.id !== id);
+      localStorage.setItem(STORAGE_KEYS.RTL_COMMITMENTS, JSON.stringify(appState.rtlCommitments));
+      renderCurrentPage();
+    }
+
+    function copyAllCommitments() {
+      const lines = [
+        'REKAP KOMITMEN & RENCANA TINDAK LANJUT PENGIMBASAN GURU',
+        'SMPN SATAP WULUBLONG - KEC. SOLOR TIMUR, KAB. FLORES TIMUR',
+        '------------------------------------------------------------',
+        'A. KOMITMEN PENGUATAN LITERASI & NUMERASI:',
+        ...(appState.litnumCommitments.length
+          ? appState.litnumCommitments.map((c, i) => `${i + 1}. ${c.teacher}: ${c.choices.join('; ')} ${c.idea ? '(' + c.idea + ')' : ''}`)
+          : ['- Belum ada data tercatat']),
+        '',
+        'B. RENCANA TINDAK LANJUT DIGITALISASI PEMBELAJARAN:',
+        ...(appState.rtlCommitments.length
+          ? appState.rtlCommitments.map((r, i) => `${i + 1}. ${r.teacher} [${r.practice}]: ${r.plan}`)
+          : ['- Belum ada data tercatat'])
+      ].join('\n');
+
+      const tempArea = document.createElement('textarea');
+      tempArea.value = lines;
+      document.body.appendChild(tempArea);
+      tempArea.select();
+      try {
+        document.execCommand('copy');
+        showToast('Rekap seluruh komitmen berhasil disalin ke clipboard!');
+      } catch (err) {
+        showToast('Gagal menyalin otomatis. Silakan salin manual.');
+      }
+      document.body.removeChild(tempArea);
+    }
+
+    function renderPage13DigitalRefleksi() {
+      return `
+        <div class="flex-1 bg-slate-50 p-4 sm:p-6 lg:p-7 flex flex-col justify-between gap-4">
+          <!-- Header -->
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span class="px-3 py-1 rounded-lg bg-eduGreen-100 text-eduGreen-800 font-bold text-xs uppercase tracking-wider">
+                Bagian 2 • Halaman 6 • Peneguhan &amp; Tindak Lanjut
+              </span>
+              <h2 class="font-display font-extrabold text-xl sm:text-3xl text-navy-900 mt-1">
+                REFLEKSI DAN RENCANA TINDAK LANJUT
+              </h2>
+            </div>
+            <button onclick="copyAllCommitments()" class="btn-touch px-4 py-2 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-xs font-bold flex items-center gap-1.5 shadow">
+              <span>📋 Salin Rekap Komitmen Guru</span>
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 flex-1 items-stretch">
+            <!-- Kiri (5 Kolom): 3 Pertanyaan Refleksi Utama -->
+            <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm flex flex-col justify-between">
+              <div>
+                <h3 class="font-display font-extrabold text-base text-navy-900 mb-3">
+                  3 Pertanyaan Refleksi Bersama:
+                </h3>
+                <div class="space-y-3">
+                  <div class="p-3.5 rounded-2xl bg-blue-50 border-l-4 border-navy-800">
+                    <span class="text-[11px] font-extrabold text-navy-800 uppercase">Pertanyaan 1</span>
+                    <p class="text-xs sm:text-sm font-bold text-slate-900 mt-0.5">
+                      Bagaimana teknologi dapat membantu meningkatkan kualitas pembelajaran?
+                    </p>
+                  </div>
+                  <div class="p-3.5 rounded-2xl bg-emerald-50 border-l-4 border-eduGreen-600">
+                    <span class="text-[11px] font-extrabold text-eduGreen-800 uppercase">Pertanyaan 2</span>
+                    <p class="text-xs sm:text-sm font-bold text-slate-900 mt-0.5">
+                      Bagaimana kita mengintegrasikan literasi dan numerasi dalam setiap mata pelajaran?
+                    </p>
+                  </div>
+                  <div class="p-3.5 rounded-2xl bg-orange-50 border-l-4 border-eduOrange-600">
+                    <span class="text-[11px] font-extrabold text-eduOrange-800 uppercase">Pertanyaan 3</span>
+                    <p class="text-xs sm:text-sm font-bold text-slate-900 mt-0.5">
+                      Praktik digitalisasi apa yang akan kita terapkan di kelas?
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <div class="mt-3 pt-3 border-t border-slate-100 text-xs text-slate-500">
+                Gunakan papan di samping untuk mendokumentasikan komitmen penerapan nyata setiap guru.
+              </div>
+            </div>
+
+            <!-- Kanan (7 Kolom): Papan Komitmen Guru Interaktif (RTL) -->
+            <div class="lg:col-span-7 bg-white rounded-2xl border-2 border-navy-900/15 p-4 sm:p-5 shadow-sm flex flex-col justify-between gap-3">
+              <form onsubmit="addRtlCommitment(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 bg-slate-50 p-3.5 rounded-2xl border border-slate-200">
+                <div class="sm:col-span-5">
+                  <label class="block text-[11px] font-bold text-slate-600 mb-1">Nama Guru / Mapel</label>
+                  <input id="rtl-teacher-name" type="text" placeholder="Contoh: Pak Yohanes - Matematika" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white"/>
+                </div>
+                <div class="sm:col-span-7">
+                  <label class="block text-[11px] font-bold text-slate-600 mb-1">Praktik Digitalisasi Pilihan</label>
+                  <select id="rtl-practice-select" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold bg-white">
+                    <option value="Papan Interaktif Pembelajaran">1. Papan Interaktif Pembelajaran</option>
+                    <option value="RPM Satu Lembar Terintegrasi Litnum">2. RPM Satu Lembar Terintegrasi Litnum</option>
+                    <option value="Penyusunan RPM Melalui Aplikasi Cloud">3. Penyusunan RPM Melalui Aplikasi Cloud</option>
+                    <option value="Pembuatan Video Pembelajaran Kontekstual">4. Pembuatan Video Pembelajaran Kontekstual</option>
+                  </select>
+                </div>
+                <div class="sm:col-span-9">
+                  <input id="rtl-plan-text" type="text" placeholder="Tuliskan rencana tindak lanjut konkret Anda di kelas..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white"/>
+                </div>
+                <div class="sm:col-span-3">
+                  <button type="submit" class="btn-touch w-full h-full py-2 px-3 rounded-xl bg-eduGreen-600 hover:bg-eduGreen-700 text-white font-bold text-xs shadow">
+                    + Catat RTL
+                  </button>
+                </div>
+              </form>
+
+              <!-- Daftar Komitmen RTL -->
+              <div class="flex-1 overflow-y-auto custom-scroll max-h-56 space-y-2">
+                ${appState.rtlCommitments.length === 0 ? `
+                  <div class="text-center py-8 border-2 border-dashed border-slate-200 rounded-2xl text-slate-400 text-xs">
+                    Belum ada Rencana Tindak Lanjut (RTL) yang tercatat. Silakan isi formulir di atas.
+                  </div>
+                ` : appState.rtlCommitments.map(r => `
+                  <div class="p-3 rounded-xl bg-emerald-50/70 border border-emerald-200 flex items-start justify-between gap-2">
+                    <div>
+                      <div class="flex flex-wrap items-center gap-2">
+                        <span class="font-display font-extrabold text-xs text-navy-900">${escapeHTML(r.teacher)}</span>
+                        <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-navy-900 text-white">${escapeHTML(r.practice)}</span>
+                      </div>
+                      <p class="text-xs text-slate-800 mt-1">${escapeHTML(r.plan)}</p>
+                    </div>
+                    <button onclick="deleteRtlCommitment(${r.id})" class="text-xs text-slate-400 hover:text-red-600 font-bold">✕</button>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    /**
+     * ----------------------------------------------------------------------------
+     * HALAMAN 14: HALAMAN PENUTUP
+     * ----------------------------------------------------------------------------
+     */
+    function renderPage14Penutup() {
+      const totalKomitmen = appState.litnumCommitments.length + appState.rtlCommitments.length;
+
+      return `
+        <div class="flex-1 bg-gradient-to-br from-navy-950 via-navy-900 to-emerald-950 text-white p-6 sm:p-10 lg:p-12 flex flex-col justify-between items-center text-center relative overflow-hidden">
+          <div class="absolute inset-0 edu-grid-bg opacity-10 pointer-events-none"></div>
+
+          <!-- Badge Atas -->
+          <div class="z-10">
+            <span class="px-4 py-1.5 rounded-full bg-white/10 border border-white/20 text-emerald-300 font-bold text-xs tracking-widest uppercase">
+              Penutup Kegiatan Pengimbasan
+            </span>
+          </div>
+
+          <!-- Pesan Utama Penutup -->
+          <div class="max-w-4xl mx-auto space-y-5 my-auto z-10">
+            <h2 class="font-display font-extrabold text-3xl sm:text-5xl text-white leading-tight">
+              “PERUBAHAN PENDIDIKAN DIMULAI DARI KITA.”
+            </h2>
+
+            <p class="text-base sm:text-xl text-sky-100 leading-relaxed font-medium max-w-3xl mx-auto">
+              “Mulai dari membangun budaya membaca, mengintegrasikan literasi dan numerasi dalam pembelajaran, hingga memanfaatkan teknologi untuk menciptakan pengalaman belajar yang lebih bermakna.”
+            </p>
+
+            <!-- Slogan Utama -->
+            <div class="inline-block bg-gradient-to-r from-eduOrange-500 to-eduOrange-600 px-6 sm:px-8 py-3.5 rounded-2xl shadow-xl">
+              <p class="font-display font-extrabold text-base sm:text-2xl tracking-wide text-white">
+                GURU BELAJAR, GURU BERBAGI, GURU BERINOVASI.
+              </p>
+            </div>
+
+            <!-- Identitas Sekolah & Ucapan Terima Kasih -->
+            <div class="pt-3 space-y-1">
+              <p class="font-display font-extrabold text-xl sm:text-2xl text-emerald-300 tracking-wider">
+                SMPN SATAP WULUBLONG
+              </p>
+              <p class="text-xs sm:text-sm text-slate-300">
+                Kecamatan Solor Timur – Kabupaten Flores Timur
+              </p>
+              <p class="font-display font-extrabold text-2xl sm:text-3xl text-white pt-3">
+                TERIMA KASIH.
+              </p>
+            </div>
+          </div>
+
+          <!-- Ringkasan Partisipasi & Tombol Kembali -->
+          <div class="w-full max-w-3xl flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-white/15 z-10 text-xs sm:text-sm">
+            <span class="text-emerald-300 font-bold">
+              Total Komitmen &amp; RTL Tercatat: ${totalKomitmen} Masukan Guru
+            </span>
+            <div class="flex gap-2">
+              <button onclick="copyAllCommitments()" class="btn-touch px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold">
+                📋 Salin Rekap Komitmen
+              </button>
+              <button onclick="goToPage(0)" class="btn-touch px-4 py-2 rounded-xl bg-eduGreen-600 hover:bg-eduGreen-500 text-white font-bold">
+                Kembali ke Beranda
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    /**
+     * ============================================================================
+     * INISIALISASI APLIKASI SAAT HALAMAN DIMUAT
+     * ============================================================================
+     */
+    window.addEventListener('DOMContentLoaded', () => {
+      try {
+        renderCurrentPage();
+      } catch (error) {
+        console.error('Terjadi kesalahan saat merender papan interaktif:', error);
+      }
+    });
+  </script>
+</body>
+</html>
